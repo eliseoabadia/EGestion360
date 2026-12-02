@@ -46,12 +46,13 @@ internal class Program
             ? absoluteApiBaseAddress
             : new Uri(new Uri(builder.HostEnvironment.BaseAddress), apiBaseUrl);
 
-        builder.Services.AddScoped(sp => new HttpClient { BaseAddress = apiBaseAddress });
+        builder.Services.AddTransient<ApiStartupRetryHandler>();
+        builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("ApiClient"));
         builder.Services.AddHttpClient("ApiClient", client =>
         {
             client.BaseAddress = apiBaseAddress;
             client.DefaultRequestHeaders.Add("Accept", "application/json");
-        });
+        }).AddHttpMessageHandler<ApiStartupRetryHandler>();
 
         builder.Services.AddSingleton<ApplicationInstance>();
 

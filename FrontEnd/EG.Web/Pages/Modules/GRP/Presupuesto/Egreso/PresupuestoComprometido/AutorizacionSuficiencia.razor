@@ -37,17 +37,19 @@
             <Columns>
                 <TemplateColumn T="AutorizacionSuficienciaResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.OpenInFull" Color="Color.Info" Size="Size.Small" OnClick="@(() => SelectAutorizacion(cell.Item))">Abrir autorización</MudButton>
-                        <DocumentSupportButton Modulo="Presupuesto_Comprometido"
-                        SubModulo="Autorizacion_Suficiencia"
-                        Controlador="AutorizacionSuficiencia"
-                        EntidadId="@cell.Item.PkidAutorizacionSuficiencia"
-                        FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
-                        RegistroTitulo="@($"Autorización · {TextOrDash(cell.Item.RequisicionDescripcion)} · {cell.Item.FechaAutorizacion:dd/MM/yyyy}")"
-                        RegistroDescripcion="@TextOrDash(cell.Item.RequisicionDescripcion)" />
-                        <MudIconButton Icon="@Icons.Material.Filled.AssignmentTurnedIn" Visible="@CanAuthorize" Disabled="@(cell.Item.Estatus >= 3)" Color="Color.Success" Size="Size.Small" OnClick="@(() => GenerateContrato(cell.Item))" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(cell.Item)" Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditItem(cell.Item.PkidAutorizacionSuficiencia))" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteItem(cell.Item.PkidAutorizacionSuficiencia))" />
+                        <GridRowActions>
+                            <GridActionButton Label="Abrir autorización" Icon="@Icons.Material.Filled.OpenInFull" Color="Color.Info" OnClick="@(() => SelectAutorizacion(cell.Item))" />
+                            <DocumentSupportButton Modulo="Presupuesto_Comprometido"
+                            SubModulo="Autorizacion_Suficiencia"
+                            Controlador="AutorizacionSuficiencia"
+                            EntidadId="@cell.Item.PkidAutorizacionSuficiencia"
+                            FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
+                            RegistroTitulo="@($"Autorización · {TextOrDash(cell.Item.RequisicionDescripcion)} · {cell.Item.FechaAutorizacion:dd/MM/yyyy}")"
+                            RegistroDescripcion="@TextOrDash(cell.Item.RequisicionDescripcion)" />
+                            <MudIconButton Icon="@Icons.Material.Filled.AssignmentTurnedIn" Visible="@CanAuthorize" Disabled="@(cell.Item.Estatus >= 3)" Color="Color.Success" Size="Size.Small" OnClick="@(() => GenerateContrato(cell.Item))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(cell.Item)" Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditItem(cell.Item.PkidAutorizacionSuficiencia))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteItem(cell.Item.PkidAutorizacionSuficiencia))" />
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 
@@ -124,8 +126,10 @@
             <Columns>
                 <TemplateColumn T="AutorizacionSuficienciaDetalleResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(SelectedAutorizacion)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(cell.Item.PkidAutorizacionSuficienciaDetalle))" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(SelectedAutorizacion)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(cell.Item.PkidAutorizacionSuficienciaDetalle))" />
+                        <GridRowActions>
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(SelectedAutorizacion)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(cell.Item.PkidAutorizacionSuficienciaDetalle))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(SelectedAutorizacion)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(cell.Item.PkidAutorizacionSuficienciaDetalle))" />
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="AutorizacionSuficienciaDetalleResponse" Title="Partida" Identifier="__column_1" Sortable="false" Filterable="false">

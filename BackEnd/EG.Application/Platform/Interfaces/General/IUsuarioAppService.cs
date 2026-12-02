@@ -6,6 +6,7 @@ namespace EG.Application.Interfaces.General
 {
     public interface IUsuarioAppService
     {
+        Task AltaPersonaAsync(AltaPersonaRequest request, int empresa, int actor);
         Task<PagedResult<UsuarioResponse>> GetAllAsync();
         Task<UsuarioResponse> GetByIdAsync(int id);
         Task<PagedResult<UsuarioResponse>> GetAllPaginadoAsync(PagedRequest pageRequest, Func<UsuarioResponse, bool> predicate = null);

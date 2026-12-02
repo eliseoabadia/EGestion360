@@ -1,4 +1,7 @@
 .eg-generic-data-grid {
+    --eg-row-action-size: 34px;
+    --eg-row-action-gap: 6px;
+    --eg-row-action-radius: 9px;
     container-name: eg-data-grid;
     container-type: inline-size;
     position: relative;
@@ -167,6 +170,18 @@
     color: var(--mud-palette-text-primary);
     font-size: .84rem;
     line-height: 1.35;
+}
+
+.eg-generic-data-grid ::deep .mud-table-body .mud-table-cell[data-label="Acciones"] {
+    width: 1%;
+    white-space: nowrap;
+}
+
+.eg-generic-data-grid ::deep .mud-table-cell[data-label="Acciones"] .mud-icon-button {
+    width: var(--eg-row-action-size);
+    height: var(--eg-row-action-size);
+    border-radius: var(--eg-row-action-radius);
+    vertical-align: middle;
 }
 
 .eg-generic-data-grid ::deep .mud-table-body .mud-table-row {

@@ -71,7 +71,7 @@
                                         <span>
                                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                                            Color="Color.Primary"
-                                                           Variant="Variant.Outlined"
+                                                           Variant="Variant.Text"
                                                            Size="Size.Small"
                                                            Disabled="@IsLocked(cell.Item)"
                                                            OnClick="@(() => EditItem(cell.Item.PkidRequisicion))"
@@ -315,7 +315,7 @@
             <Columns>
                 <TemplateColumn T="RequisicionPartidaResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <ProgressiveActions Actions="@BuildPartidaActions(cell.Item)" Compact="false" />
+                        <ProgressiveActions Actions="@BuildPartidaActions(cell.Item)" Compact="true" />
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="RequisicionPartidaResponse" Title="Clave" Identifier="PartidaClave" PropertyName="PartidaClave" SortBy="x => x.PartidaClave">

@@ -68,29 +68,31 @@
             <Columns>
                 <TemplateColumn T="ResguardoResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudButton Variant="Variant.Filled" Color="Color.Info" Size="Size.Small" StartIcon="@Icons.Material.Filled.OpenInFull" OnClick="@(() => SelectResguardo(cell.Item))">Abrir resguardo</MudButton>
-                        <DocumentSupportButton Modulo="Patrimonio"
-                        SubModulo="Resguardos"
-                        Controlador="Resguardo"
-                        EntidadId="@cell.Item.PkidResguardo"
-                        FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
-                        RegistroTitulo="@TextOrDash(cell.Item.Folio)"
-                        RegistroDescripcion="@($"{TextOrDash(cell.Item.PersonaNombre)} | {TextOrDash(cell.Item.AreaNombre)}")" />
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
-                        Color="Color.Primary"
-                        Size="Size.Small"
-                        OnClick="@(() => EditItem(cell.Item.PkidResguardo))" />
-                        </MudTooltip>
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@CanDelete"
-                        Color="Color.Error"
-                        Size="Size.Small"
-                        Disabled="@((cell.Item.TotalBienes ?? 0) > 0)"
-                        OnClick="@(() => DeleteItem(cell.Item.PkidResguardo))" />
-                        </MudTooltip>
+                        <GridRowActions>
+                            <GridActionButton Label="Abrir resguardo" Color="Color.Info" Icon="@Icons.Material.Filled.OpenInFull" OnClick="@(() => SelectResguardo(cell.Item))" />
+                            <DocumentSupportButton Modulo="Patrimonio"
+                            SubModulo="Resguardos"
+                            Controlador="Resguardo"
+                            EntidadId="@cell.Item.PkidResguardo"
+                            FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
+                            RegistroTitulo="@TextOrDash(cell.Item.Folio)"
+                            RegistroDescripcion="@($"{TextOrDash(cell.Item.PersonaNombre)} | {TextOrDash(cell.Item.AreaNombre)}")" />
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                            Visible="@CanUpdate"
+                            Color="Color.Primary"
+                            Size="Size.Small"
+                            OnClick="@(() => EditItem(cell.Item.PkidResguardo))" />
+                            </MudTooltip>
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                            Visible="@CanDelete"
+                            Color="Color.Error"
+                            Size="Size.Small"
+                            Disabled="@((cell.Item.TotalBienes ?? 0) > 0)"
+                            OnClick="@(() => DeleteItem(cell.Item.PkidResguardo))" />
+                            </MudTooltip>
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="ResguardoResponse" Title="Folio" Identifier="Folio" PropertyName="Folio" SortBy="x => x.Folio">
@@ -238,13 +240,15 @@
             <Columns>
                 <TemplateColumn T="ResguardoDetalleResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudTooltip Text="Liberar bien">
-                        <MudIconButton Icon="@Icons.Material.Filled.AssignmentReturn"
-                        Visible="@CanUpdate"
-                        Color="Color.Warning"
-                        Size="Size.Small"
-                        OnClick="@(() => LiberarDetalle(cell.Item))" />
-                        </MudTooltip>
+                        <GridRowActions>
+                            <MudTooltip Text="Liberar bien">
+                            <MudIconButton Icon="@Icons.Material.Filled.AssignmentReturn"
+                            Visible="@CanUpdate"
+                            Color="Color.Warning"
+                            Size="Size.Small"
+                            OnClick="@(() => LiberarDetalle(cell.Item))" />
+                            </MudTooltip>
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="ResguardoDetalleResponse" Title="Clave" Identifier="BienClave" PropertyName="BienClave" SortBy="x => x.BienClave">

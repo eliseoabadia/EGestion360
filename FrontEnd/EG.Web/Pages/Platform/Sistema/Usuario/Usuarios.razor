@@ -23,6 +23,11 @@
                     OnCreate="CreateItem"
                     OnRefresh="() => table?.ReloadData()" />
 
+        @if (CanCreate)
+        {
+            <MudButton Color="Color.Primary" OnClick="AltaPersona">Alta de persona</MudButton>
+        }
+
         <GenericDataGrid TItem="UsuarioResponse"
                       @ref="table"
                       Title="Lista de Usuarios"
@@ -85,6 +90,13 @@
         {
             return "el usuario";
         }
+    }
+
+    private async Task AltaPersona()
+    {
+        var dialog = await DialogService.ShowAsync<AltaPersonaDialog>("Alta de persona");
+        var result = await dialog.Result;
+        if (result?.Canceled == false) await table.ReloadData();
     }
 
     private async Task AssingSucursal(int id)

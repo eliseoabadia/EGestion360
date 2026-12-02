@@ -39,18 +39,20 @@
                                   OnSearch="OnSearch">
                         <Columns>
                             <TemplateColumn Resizable="false" T="CLCResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate>
-                                <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.OpenInFull" Color="Color.Info" Size="Size.Small" OnClick="@(() => SelectClc(context.Item))" >Abrir CLC</MudButton>
-                                <DocumentSupportButton Modulo="CuentasXPagar"
-                                                       SubModulo="@SubModuleName"
-                                                       Controlador="CLC"
-                                                       EntidadId="@context.Item.PkidClc"
-                                                       FkidEmpresaSis="@context.Item.FkidEmpresaSis"
-                                                       RegistroTitulo="@TextOrDash(context.Item.NumClc)"
-                                                       RegistroDescripcion="@($"{TextOrDash(context.Item.NumeroContrato)} | {TextOrDash(context.Item.ProveedorNombre)}")" />
-                                <MudIconButton Icon="@Icons.Material.Filled.Payments" Visible="@CanAuthorize" Disabled="@(!CanGenerateCheque(context.Item))" Color="Color.Success" Size="Size.Small" OnClick="@(() => GenerateCheque(context.Item))" />
-                                <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(context.Item)" Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditItem(context.Item.PkidClc))" />
-                                <MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(context.Item)" Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteItem(context.Item.PkidClc))" />
-                            </CellTemplate></TemplateColumn>
+                        <GridRowActions>
+                            <GridActionButton Label="Abrir CLC"  Icon="@Icons.Material.Filled.OpenInFull" Color="Color.Info" OnClick="@(() => SelectClc(context.Item))" />
+                                    <DocumentSupportButton Modulo="CuentasXPagar"
+                                                           SubModulo="@SubModuleName"
+                                                           Controlador="CLC"
+                                                           EntidadId="@context.Item.PkidClc"
+                                                           FkidEmpresaSis="@context.Item.FkidEmpresaSis"
+                                                           RegistroTitulo="@TextOrDash(context.Item.NumClc)"
+                                                           RegistroDescripcion="@($"{TextOrDash(context.Item.NumeroContrato)} | {TextOrDash(context.Item.ProveedorNombre)}")" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Payments" Visible="@CanAuthorize" Disabled="@(!CanGenerateCheque(context.Item))" Color="Color.Success" Size="Size.Small" OnClick="@(() => GenerateCheque(context.Item))" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(context.Item)" Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditItem(context.Item.PkidClc))" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(context.Item)" Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteItem(context.Item.PkidClc))" />
+                        </GridRowActions>
+                    </CellTemplate></TemplateColumn>
                             <PropertyColumn T="CLCResponse" TProperty="string" Property="x => x.NumClc" Title="CLC" Identifier="NumClc" />
                             <PropertyColumn T="CLCResponse" TProperty="string" Property="x => x.NumeroContrato" Title="Contrato" Identifier="NumeroContrato" />
                             <PropertyColumn T="CLCResponse" TProperty="string" Property="x => x.ProveedorNombre" Title="Proveedor" Identifier="ProveedorNombre" />
@@ -98,7 +100,11 @@
                                       SearchStringChanged="(s) => detalleSearch = s"
                                       OnSearch="ReloadDetalles">
                             <Columns>
-                                <TemplateColumn Resizable="false" T="CLCDetalleResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate><MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(context.Item.PkidClcdetalle))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(context.Item.PkidClcdetalle))" /></CellTemplate></TemplateColumn>
+                                <TemplateColumn Resizable="false" T="CLCDetalleResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate>
+                        <GridRowActions>
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(context.Item.PkidClcdetalle))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(context.Item.PkidClcdetalle))" />
+                        </GridRowActions>
+                    </CellTemplate></TemplateColumn>
                                 <PropertyColumn T="CLCDetalleResponse" TProperty="string" Property="x => x.PartidaClaveNombre" Title="Partida" Identifier="PartidaClaveNombre" />
                                 <TemplateColumn Resizable="true" T="CLCDetalleResponse" Title="Total" Identifier="Total"><CellTemplate>@Money(context.Item.Total ?? 0m)</CellTemplate></TemplateColumn>
                                 <PropertyColumn T="CLCDetalleResponse" TProperty="string" Property="x => x.Observaciones" Title="Observaciones" Identifier="Observaciones" />
@@ -113,7 +119,11 @@
                                       SearchStringChanged="(s) => facturaSearch = s"
                                       OnSearch="ReloadFacturas">
                             <Columns>
-                                <TemplateColumn Resizable="false" T="CLCFacturaResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate><MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditFactura(context.Item.PkidClcfactura))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteFactura(context.Item.PkidClcfactura))" /></CellTemplate></TemplateColumn>
+                                <TemplateColumn Resizable="false" T="CLCFacturaResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate>
+                        <GridRowActions>
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditFactura(context.Item.PkidClcfactura))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteFactura(context.Item.PkidClcfactura))" />
+                        </GridRowActions>
+                    </CellTemplate></TemplateColumn>
                                 <PropertyColumn T="CLCFacturaResponse" TProperty="string" Property="x => x.NumFactura" Title="Factura" Identifier="NumFactura" />
                                 <PropertyColumn T="CLCFacturaResponse" TProperty="string" Property="x => x.PartidaClave" Title="Partida" Identifier="PartidaClave" />
                                 <TemplateColumn Resizable="true" T="CLCFacturaResponse" Title="Monto" Identifier="MontoAplicado"><CellTemplate>@Money(context.Item.MontoAplicado)</CellTemplate></TemplateColumn>

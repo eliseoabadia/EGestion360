@@ -110,7 +110,13 @@ try
     builder.Services.AddLoggerGRP(builder.Configuration);
     builder.Services.AddDbContextGRP(builder.Configuration);
     builder.Services.AddApplicationServices(typeof(Program).Assembly);
-    builder.Services.AddDataProtection().SetApplicationName("GE360.Licensing");
+    var protection = builder.Services.AddDataProtection().SetApplicationName("GE360.Licensing");
+    var protectionPath = builder.Configuration["DataProtection:KeyPath"];
+    if (!string.IsNullOrWhiteSpace(protectionPath))
+    {
+        protection.PersistKeysToFileSystem(new DirectoryInfo(protectionPath));
+        if (OperatingSystem.IsWindows()) protection.ProtectKeysWithDpapi();
+    }
     builder.Services.AddSingleton<ILicenseRuntimeState, LicenseRuntimeState>();
     builder.Services.AddSingleton<LicenseMachineStateProtector>();
     builder.Services.AddScoped<ILicensingService, LicensingService>();

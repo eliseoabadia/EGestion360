@@ -60,28 +60,30 @@
             <Columns>
                 <TemplateColumn T="SolicitudSuficienciaResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudButton Variant="Variant.Filled" Color="Color.Info" Size="Size.Small" StartIcon="@Icons.Material.Filled.OpenInFull" OnClick="@(() => SelectSolicitud(cell.Item))">Abrir solicitud</MudButton>
-                        <DocumentSupportButton Modulo="Adquisiciones"
-                        SubModulo="Solicitud_Suficiencia"
-                        Controlador="SolicitudSuficiencia"
-                        EntidadId="@cell.Item.PkidSolicitudSuficiencia"
-                        FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
-                        RegistroTitulo="@($"Solicitud de suficiencia · {cell.Item.FechaSolicitud:dd/MM/yyyy}")"
-                        RegistroDescripcion="@TextOrDash(cell.Item.RequisicionDescripcion)" />
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@(CanUpdate && !cell.Item.BloqueadaPorAutorizacion)"
-                        Color="Color.Primary"
-                        Size="Size.Small"
-                        OnClick="@(() => EditItem(cell.Item.PkidSolicitudSuficiencia))" />
-                        </MudTooltip>
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@(CanDelete && !cell.Item.BloqueadaPorAutorizacion)"
-                        Color="Color.Error"
-                        Size="Size.Small"
-                        OnClick="@(() => DeleteItem(cell.Item.PkidSolicitudSuficiencia))" />
-                        </MudTooltip>
+                        <GridRowActions>
+                            <GridActionButton Label="Abrir solicitud" Color="Color.Info" Icon="@Icons.Material.Filled.OpenInFull" OnClick="@(() => SelectSolicitud(cell.Item))" />
+                            <DocumentSupportButton Modulo="Adquisiciones"
+                            SubModulo="Solicitud_Suficiencia"
+                            Controlador="SolicitudSuficiencia"
+                            EntidadId="@cell.Item.PkidSolicitudSuficiencia"
+                            FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
+                            RegistroTitulo="@($"Solicitud de suficiencia · {cell.Item.FechaSolicitud:dd/MM/yyyy}")"
+                            RegistroDescripcion="@TextOrDash(cell.Item.RequisicionDescripcion)" />
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                            Visible="@(CanUpdate && !cell.Item.BloqueadaPorAutorizacion)"
+                            Color="Color.Primary"
+                            Size="Size.Small"
+                            OnClick="@(() => EditItem(cell.Item.PkidSolicitudSuficiencia))" />
+                            </MudTooltip>
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                            Visible="@(CanDelete && !cell.Item.BloqueadaPorAutorizacion)"
+                            Color="Color.Error"
+                            Size="Size.Small"
+                            OnClick="@(() => DeleteItem(cell.Item.PkidSolicitudSuficiencia))" />
+                            </MudTooltip>
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 

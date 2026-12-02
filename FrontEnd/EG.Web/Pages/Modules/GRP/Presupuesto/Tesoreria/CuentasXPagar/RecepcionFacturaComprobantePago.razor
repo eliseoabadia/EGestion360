@@ -41,18 +41,20 @@
                                   OnSearch="OnSearch">
                         <Columns>
                             <TemplateColumn Resizable="false" T="FacturaResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate>
-                                <MudTooltip Text="Ver partidas"><MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.OpenInFull" Size="Size.Small" Color="Color.Info" OnClick="@(() => SelectFactura(context.Item))" >Abrir factura</MudButton></MudTooltip>
-                                <DocumentSupportButton Modulo="CuentasXPagar"
-                                                       SubModulo="Solicitud_Reintegros"
-                                                       Controlador="Factura"
-                                                       EntidadId="@context.Item.PkidFactura"
-                                                       FkidEmpresaSis="@context.Item.FkidEmpresaSis"
-                                                       RegistroTitulo="@TextOrDash(context.Item.NumFactura)"
-                                                       RegistroDescripcion="@($"{TextOrDash(context.Item.NumeroContrato)} | {TextOrDash(context.Item.ProveedorNombre)}")" />
-                                <MudTooltip Text="Enviar a autorizacion"><MudIconButton Icon="@Icons.Material.Filled.RequestQuote" Visible="@CanAuthorize" Disabled="@(!CanGenerateClc(context.Item))" Size="Size.Small" Color="Color.Success" OnClick="@(() => GenerateClc(context.Item))" /></MudTooltip>
-                                <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit"><MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(context.Item)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditItem(context.Item.PkidFactura))" /></MudTooltip>
-                                <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete"><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(context.Item)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteItem(context.Item.PkidFactura))" /></MudTooltip>
-                            </CellTemplate></TemplateColumn>
+                        <GridRowActions>
+                            <GridActionButton Label="Abrir factura"  Icon="@Icons.Material.Filled.OpenInFull" Color="Color.Info" OnClick="@(() => SelectFactura(context.Item))" />
+                                    <DocumentSupportButton Modulo="CuentasXPagar"
+                                                           SubModulo="Solicitud_Reintegros"
+                                                           Controlador="Factura"
+                                                           EntidadId="@context.Item.PkidFactura"
+                                                           FkidEmpresaSis="@context.Item.FkidEmpresaSis"
+                                                           RegistroTitulo="@TextOrDash(context.Item.NumFactura)"
+                                                           RegistroDescripcion="@($"{TextOrDash(context.Item.NumeroContrato)} | {TextOrDash(context.Item.ProveedorNombre)}")" />
+                                    <MudTooltip Text="Enviar a autorizacion"><MudIconButton Icon="@Icons.Material.Filled.RequestQuote" Visible="@CanAuthorize" Disabled="@(!CanGenerateClc(context.Item))" Size="Size.Small" Color="Color.Success" OnClick="@(() => GenerateClc(context.Item))" /></MudTooltip>
+                                    <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit"><MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(context.Item)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditItem(context.Item.PkidFactura))" /></MudTooltip>
+                                    <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete"><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(context.Item)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteItem(context.Item.PkidFactura))" /></MudTooltip>
+                        </GridRowActions>
+                    </CellTemplate></TemplateColumn>
                             
                             <PropertyColumn T="FacturaResponse" TProperty="string" Property="x => x.NumFactura" Title="Factura" Identifier="NumFactura" />
                             <PropertyColumn T="FacturaResponse" TProperty="string" Property="x => x.NumeroContrato" Title="Contrato" Identifier="NumeroContrato" />
@@ -109,7 +111,11 @@
                                   SearchStringChanged="(s) => detalleSearch = s"
                                   OnSearch="ReloadDetalles">
                         <Columns>
-                            <TemplateColumn Resizable="false" T="FacturaDetalleResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate><MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(SelectedFactura)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(context.Item.PkidFacturaDetalle))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(SelectedFactura)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(context.Item.PkidFacturaDetalle))" /></CellTemplate></TemplateColumn>
+                            <TemplateColumn Resizable="false" T="FacturaDetalleResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate>
+                        <GridRowActions>
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(SelectedFactura)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(context.Item.PkidFacturaDetalle))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(SelectedFactura)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(context.Item.PkidFacturaDetalle))" />
+                        </GridRowActions>
+                    </CellTemplate></TemplateColumn>
                             <PropertyColumn T="FacturaDetalleResponse" TProperty="string" Property="x => x.PartidaClaveNombre" Title="Partida" Identifier="PartidaClaveNombre" />
                             <PropertyColumn T="FacturaDetalleResponse" TProperty="string" Property="x => x.NumeroContrato" Title="Contrato" Identifier="NumeroContrato" />
                             <TemplateColumn Resizable="true" T="FacturaDetalleResponse" Title="Monto" Identifier="MontoAplicado"><CellTemplate>@Money(context.Item.MontoAplicado)</CellTemplate></TemplateColumn>

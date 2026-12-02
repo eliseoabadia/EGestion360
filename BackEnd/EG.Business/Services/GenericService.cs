@@ -1,4 +1,4 @@
-﻿using Mapster;
+using Mapster;
 using EG.Common;
 using EG.Common.GenericModel;
 using EG.Domain.Interfaces;
@@ -497,7 +497,7 @@ namespace EG.Business.Services
         {
             // First try to find Pkid* properties (primary keys)
             var pkidProperty = typeof(TEntity).GetProperties()
-                .FirstOrDefault(p => p.Name.StartsWith("Pkid") && 
+                .FirstOrDefault(p => p.Name.StartsWith("Pkid", StringComparison.OrdinalIgnoreCase) && 
                                     (p.PropertyType == typeof(int) || p.PropertyType == typeof(int?)));
 
             if (pkidProperty != null)
@@ -562,7 +562,7 @@ namespace EG.Business.Services
                             typeof(TDto).GetProperty("PkidPeriodoConteo") ??
                             typeof(TDto).GetProperty("PkidBien") ??
                             typeof(TDto).GetProperty("Id") ??
-                            typeof(TDto).GetProperties().FirstOrDefault(p => p.Name.StartsWith("Pkid"));
+                            typeof(TDto).GetProperties().FirstOrDefault(p => p.Name.StartsWith("Pkid", StringComparison.OrdinalIgnoreCase));
 
             if (idProperty != null)
             {

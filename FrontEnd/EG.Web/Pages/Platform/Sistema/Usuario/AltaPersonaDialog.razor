@@ -1,0 +1,45 @@
+@using EG.Domain.DTOs.Requests.General
+@using EG.Dommain.DTOs.Responses
+@inject IGenericCrudService<UsuarioResponse> Service
+@inject ISnackbar Snackbar
+
+<BaseCrudDialog TItem="UsuarioResponse" Title="Alta de persona" ActionText="Crear" OnConfirm="Guardar">
+    <MudForm @ref="form">
+        <MudSelect T="string" Label="Modalidad" @bind-Value="item.Modalidad">
+            <MudSelectItem Value="@("Usuario")">Solo usuario</MudSelectItem>
+            <MudSelectItem Value="@("UsuarioNomina")">Usuario + nómina</MudSelectItem>
+            <MudSelectItem Value="@("Nomina")">Solo nómina</MudSelectItem>
+        </MudSelect>
+        <MudTextField @bind-Value="item.Clave" Label="Clave de persona (también para iniciar sesión)" MaxLength="15" Required="true" />
+        <MudTextField @bind-Value="item.Nombre" Label="Nombre" MaxLength="50" Required="true" />
+        <MudTextField @bind-Value="item.Paterno" Label="Primer apellido" MaxLength="50" Required="true" />
+        <MudTextField @bind-Value="item.Materno" Label="Segundo apellido" MaxLength="50" />
+        <MudDatePicker @bind-Date="item.Nacimiento" Label="Fecha de nacimiento" Editable="true" Required="true" />
+        <MudDatePicker @bind-Date="item.Inicio" Label="Fecha de inicio" Editable="true" Required="true" />
+        @if (item.Modalidad != "Nomina")
+        {
+            <MudTextField @bind-Value="item.Correo" Label="Correo de acceso" Required="true" MaxLength="250" />
+            <MudTextField @bind-Value="item.Password" Label="Contraseña inicial" InputType="InputType.Password" Required="true" />
+        }
+    </MudForm>
+</BaseCrudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    private MudForm form = null!;
+    private AltaPersonaRequest item = new();
+
+    private async Task Guardar()
+    {
+        await form.Validate();
+        if (!form.IsValid) return;
+        if (item.Modalidad == "Nomina")
+        {
+            item.Password = null;
+            item.Correo = null;
+        }
+        var result = await Service.PostActionAsync("alta-persona", item);
+        Snackbar.Add(result.Message, result.Success ? Severity.Success : Severity.Error);
+        if (result.Success) Dialog.Close(DialogResult.Ok(true));
+    }
+}

@@ -8,6 +8,7 @@ namespace EG.Application.Services.General;
 public class UsuarioAppService(global::EG.Business.Services.General.UsuarioOperationsService service) : global::EG.Application.Interfaces.General.IUsuarioAppService
 
 {
+    public Task AltaPersonaAsync(AltaPersonaRequest request, int empresa, int actor) => service.AltaPersonaAsync(request, empresa, actor);
     public global::System.Threading.Tasks.Task<global::EG.Common.GenericModel.PagedResult<global::EG.Dommain.DTOs.Responses.UsuarioResponse>> GetAllAsync() => service.GetAllAsync();
     public global::System.Threading.Tasks.Task<global::EG.Dommain.DTOs.Responses.UsuarioResponse> GetByIdAsync(global::System.Int32 id) => service.GetByIdAsync(id);
     public global::System.Threading.Tasks.Task<global::EG.Common.GenericModel.PagedResult<global::EG.Dommain.DTOs.Responses.UsuarioResponse>> GetAllPaginadoAsync(global::EG.Common.GenericModel.PagedRequest pageRequest, global::System.Func<global::EG.Dommain.DTOs.Responses.UsuarioResponse,global::System.Boolean> predicate = default) => service.GetAllPaginadoAsync(pageRequest, predicate);

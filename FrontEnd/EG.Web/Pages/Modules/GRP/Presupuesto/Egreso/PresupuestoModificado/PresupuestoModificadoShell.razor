@@ -54,20 +54,22 @@
             <Columns>
                 <TemplateColumn T="EgreAdecuacionResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.OpenInFull" Size="Size.Small" Color="Color.Info" OnClick="@(() => SelectItem(cell.Item))" >Abrir modificación</MudButton>
-                        <MudIconButton Icon="@Icons.Material.Filled.Send" Disabled="@(!CanSendRequest(cell.Item))" Title="@RequestTooltip(cell.Item)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => Workflow(cell.Item, "enviar-solicitud"))" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Undo" Visible="@CanUpdate" Disabled="@(!CanCancelRequest(cell.Item))" Title="Cancelar solicitud y volver a captura" Size="Size.Small" Color="Color.Warning" OnClick="@(() => Workflow(cell.Item, "cancelar-solicitud"))" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Verified" Visible="@CanAuthorize" Disabled="@(!CanAuthorizeItem(cell.Item))" Title="@AuthorizeTooltip(cell.Item)" Size="Size.Small" Color="Color.Success" OnClick="@(() => Workflow(cell.Item, "autorizar"))" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Cancel" Visible="@CanAuthorize" Disabled="@(!CanRejectItem(cell.Item))" Title="Rechazar solicitud" Size="Size.Small" Color="Color.Error" OnClick="@(() => Workflow(cell.Item, "rechazar"))" />
-                        <DocumentSupportButton Modulo="Presupuesto_Modificado"
-                        SubModulo="@SubModuleNameValue"
-                        Controlador="EgreAdecuacion"
-                        EntidadId="@cell.Item.PkidEgreAdecuacion"
-                        FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
-                        RegistroTitulo="@TextOrDash(cell.Item.Clave)"
-                        RegistroDescripcion="@TextOrDash(cell.Item.Justificacion)" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(cell.Item)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditItem(cell.Item.PkidEgreAdecuacion))" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(cell.Item)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteItem(cell.Item.PkidEgreAdecuacion))" />
+                        <GridRowActions>
+                            <GridActionButton Label="Abrir modificación" Icon="@Icons.Material.Filled.OpenInFull" Color="Color.Info" OnClick="@(() => SelectItem(cell.Item))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Send" Disabled="@(!CanSendRequest(cell.Item))" Title="@RequestTooltip(cell.Item)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => Workflow(cell.Item, "enviar-solicitud"))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Undo" Visible="@CanUpdate" Disabled="@(!CanCancelRequest(cell.Item))" Title="Cancelar solicitud y volver a captura" Size="Size.Small" Color="Color.Warning" OnClick="@(() => Workflow(cell.Item, "cancelar-solicitud"))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Verified" Visible="@CanAuthorize" Disabled="@(!CanAuthorizeItem(cell.Item))" Title="@AuthorizeTooltip(cell.Item)" Size="Size.Small" Color="Color.Success" OnClick="@(() => Workflow(cell.Item, "autorizar"))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Cancel" Visible="@CanAuthorize" Disabled="@(!CanRejectItem(cell.Item))" Title="Rechazar solicitud" Size="Size.Small" Color="Color.Error" OnClick="@(() => Workflow(cell.Item, "rechazar"))" />
+                            <DocumentSupportButton Modulo="Presupuesto_Modificado"
+                            SubModulo="@SubModuleNameValue"
+                            Controlador="EgreAdecuacion"
+                            EntidadId="@cell.Item.PkidEgreAdecuacion"
+                            FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
+                            RegistroTitulo="@TextOrDash(cell.Item.Clave)"
+                            RegistroDescripcion="@TextOrDash(cell.Item.Justificacion)" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(cell.Item)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditItem(cell.Item.PkidEgreAdecuacion))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(cell.Item)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteItem(cell.Item.PkidEgreAdecuacion))" />
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="EgreAdecuacionResponse" Title="Clave" Identifier="Clave" PropertyName="Clave" SortBy="x => x.Clave">
@@ -174,7 +176,9 @@
             <Columns>
                 <TemplateColumn T="EgreAdecuacionDetalleResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(cell.Item.PkidEgreAdecuacionDetalle, 1))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(cell.Item.PkidEgreAdecuacionDetalle))" />
+                        <GridRowActions>
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(cell.Item.PkidEgreAdecuacionDetalle, 1))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(cell.Item.PkidEgreAdecuacionDetalle))" />
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="EgreAdecuacionDetalleResponse" Title="Partida" Identifier="__column_1" Sortable="false" Filterable="false">
@@ -209,7 +213,9 @@
             <Columns>
                 <TemplateColumn T="EgreAdecuacionDetalleResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(cell.Item.PkidEgreAdecuacionDetalle, 2))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(cell.Item.PkidEgreAdecuacionDetalle))" />
+                        <GridRowActions>
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(cell.Item.PkidEgreAdecuacionDetalle, 2))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(cell.Item.PkidEgreAdecuacionDetalle))" />
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="EgreAdecuacionDetalleResponse" Title="Partida" Identifier="__column_1" Sortable="false" Filterable="false">
@@ -249,7 +255,9 @@
             <Columns>
                 <TemplateColumn T="EgreAdecuacionDetalleResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(cell.Item.PkidEgreAdecuacionDetalle, DefaultMovimientoId))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(cell.Item.PkidEgreAdecuacionDetalle))" />
+                        <GridRowActions>
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(cell.Item.PkidEgreAdecuacionDetalle, DefaultMovimientoId))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(cell.Item.PkidEgreAdecuacionDetalle))" />
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="EgreAdecuacionDetalleResponse" Title="Tipo" Identifier="__column_1" Sortable="false" Filterable="false">

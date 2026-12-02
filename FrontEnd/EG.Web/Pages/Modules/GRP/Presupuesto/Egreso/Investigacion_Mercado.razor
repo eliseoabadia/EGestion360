@@ -59,33 +59,32 @@
             <Columns>
                 <TemplateColumn T="EstudioMercadoResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudTooltip Text="Ver detalle">
-                        <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.OpenInFull"
-                        Color="Color.Info"
-                        Size="Size.Small"
-                        OnClick="@(() => SelectEstudio(cell.Item))" >Abrir estudio</MudButton>
-                        </MudTooltip>
-                        <DocumentSupportButton Modulo="Planeacion"
-                        SubModulo="Investigacion_Mercado"
-                        Controlador="EstudioMercado"
-                        EntidadId="@cell.Item.PkidEstudioMercado"
-                        FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
-                        RegistroTitulo="@TextOrDash(cell.Item.Nombre)"
-                        RegistroDescripcion="@TextOrDash(cell.Item.Descripcion)" />
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
-                        Color="Color.Primary"
-                        Size="Size.Small"
-                        OnClick="@(() => EditItem(cell.Item.PkidEstudioMercado))" />
-                        </MudTooltip>
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@CanDelete"
-                        Color="Color.Error"
-                        Size="Size.Small"
-                        OnClick="@(() => DeleteItem(cell.Item.PkidEstudioMercado))" />
-                        </MudTooltip>
+                        <GridRowActions>
+                            <GridActionButton Label="Abrir estudio"  Icon="@Icons.Material.Filled.OpenInFull"
+                            Color="Color.Info"
+                            OnClick="@(() => SelectEstudio(cell.Item))" />
+                            <DocumentSupportButton Modulo="Planeacion"
+                            SubModulo="Investigacion_Mercado"
+                            Controlador="EstudioMercado"
+                            EntidadId="@cell.Item.PkidEstudioMercado"
+                            FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
+                            RegistroTitulo="@TextOrDash(cell.Item.Nombre)"
+                            RegistroDescripcion="@TextOrDash(cell.Item.Descripcion)" />
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                            Visible="@CanUpdate"
+                            Color="Color.Primary"
+                            Size="Size.Small"
+                            OnClick="@(() => EditItem(cell.Item.PkidEstudioMercado))" />
+                            </MudTooltip>
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                            Visible="@CanDelete"
+                            Color="Color.Error"
+                            Size="Size.Small"
+                            OnClick="@(() => DeleteItem(cell.Item.PkidEstudioMercado))" />
+                            </MudTooltip>
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 
@@ -228,45 +227,47 @@
             <Columns>
                 <TemplateColumn T="EstudioMercadoDetalleResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <div class="detail-actions">
-                        <MudTooltip Text="Editar bien">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
-                        Color="Color.Primary"
-                        Size="Size.Small"
-                        OnClick="@(() => EditDetalle(cell.Item.PkidEstudioMercadoDetalle))" />
-                        </MudTooltip>
-                        <MudTooltip Text="Eliminar bien">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@CanDelete"
-                        Color="Color.Error"
-                        Size="Size.Small"
-                        OnClick="@(() => DeleteDetalle(cell.Item))" />
-                        </MudTooltip>
-                        <MudTooltip Text="Imprimir solicitud">
-                        <MudIconButton Icon="@Icons.Material.Filled.Print"
-                        Color="Color.Default"
-                        Size="Size.Small"
-                        OnClick="@(() => PrintDetallePending(cell.Item))" />
-                        </MudTooltip>
-                        <MudTooltip Text="@SendSolicitudTooltip(cell.Item)">
-                        <MudIconButton Icon="@Icons.Material.Filled.Email"
-                        Color="Color.Primary"
-                        Size="Size.Small"
-                        Disabled="@(_emailingDetalleId == cell.Item.PkidEstudioMercadoDetalle || cell.Item.SolicitudesCotizacion <= 0 || !cell.Item.PuedeEnviarCotizacion)"
-                        OnClick="@(() => SendSolicitudCorreo(cell.Item))" />
-                        </MudTooltip>
-                        @if (cell.Item.PuedeRechazarCotizacion)
-                        {
-                        <MudTooltip Text="Rechazar envío y habilitar un nuevo intento">
-                        <MudIconButton Icon="@Icons.Material.Filled.Undo"
-                        Color="Color.Warning"
-                        Size="Size.Small"
-                        Disabled="@(_emailingDetalleId == cell.Item.PkidEstudioMercadoDetalle)"
-                        OnClick="@(() => RejectSolicitudCorreo(cell.Item))" />
-                        </MudTooltip>
-                        }
-                        </div>
+                        <GridRowActions>
+                            <div class="detail-actions">
+                            <MudTooltip Text="Editar bien">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                            Visible="@CanUpdate"
+                            Color="Color.Primary"
+                            Size="Size.Small"
+                            OnClick="@(() => EditDetalle(cell.Item.PkidEstudioMercadoDetalle))" />
+                            </MudTooltip>
+                            <MudTooltip Text="Eliminar bien">
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                            Visible="@CanDelete"
+                            Color="Color.Error"
+                            Size="Size.Small"
+                            OnClick="@(() => DeleteDetalle(cell.Item))" />
+                            </MudTooltip>
+                            <MudTooltip Text="Imprimir solicitud">
+                            <MudIconButton Icon="@Icons.Material.Filled.Print"
+                            Color="Color.Default"
+                            Size="Size.Small"
+                            OnClick="@(() => PrintDetallePending(cell.Item))" />
+                            </MudTooltip>
+                            <MudTooltip Text="@SendSolicitudTooltip(cell.Item)">
+                            <MudIconButton Icon="@Icons.Material.Filled.Email"
+                            Color="Color.Primary"
+                            Size="Size.Small"
+                            Disabled="@(_emailingDetalleId == cell.Item.PkidEstudioMercadoDetalle || cell.Item.SolicitudesCotizacion <= 0 || !cell.Item.PuedeEnviarCotizacion)"
+                            OnClick="@(() => SendSolicitudCorreo(cell.Item))" />
+                            </MudTooltip>
+                            @if (cell.Item.PuedeRechazarCotizacion)
+                            {
+                            <MudTooltip Text="Rechazar envío y habilitar un nuevo intento">
+                            <MudIconButton Icon="@Icons.Material.Filled.Undo"
+                            Color="Color.Warning"
+                            Size="Size.Small"
+                            Disabled="@(_emailingDetalleId == cell.Item.PkidEstudioMercadoDetalle)"
+                            OnClick="@(() => RejectSolicitudCorreo(cell.Item))" />
+                            </MudTooltip>
+                            }
+                            </div>
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 

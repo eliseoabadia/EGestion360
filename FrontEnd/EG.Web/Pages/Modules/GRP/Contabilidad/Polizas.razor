@@ -56,60 +56,59 @@
                         <Columns>
                             <TemplateColumn T="PolizaResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false">
                                 <CellTemplate>
-                                <MudTooltip Text="Ver detalle">
-                                    <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.OpenInFull"
-                                                   Color="Color.Info"
-                                                   Size="Size.Small"
-                                                   OnClick="@(() => SelectPoliza(context.Item))" >Abrir póliza</MudButton>
-                                </MudTooltip>
-                                <DocumentSupportButton Modulo="Contabilidad"
-                                                       SubModulo="Polizas"
-                                                       Controlador="Poliza"
-                                                       EntidadId="@context.Item.PkidPoliza"
-                                                       RegistroTitulo="@TextOrDash(context.Item.ClavePoliza)"
-                                                       RegistroDescripcion="@TextOrDash(context.Item.NombrePoliza)" />
-                                <MudTooltip Text="@FirmaTooltip(context.Item)">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Send"
-                                                   Color="Color.Success"
-                                                   Size="Size.Small"
-                                                   Disabled="@(!CanUpdate || _preparingFirmaPolizaId == context.Item.PkidPoliza || !context.Item.PuedeEnviarFirma)"
-                                                   OnClick="@(() => PrepararPolizaParaFirma(context.Item, true))" />
-                                </MudTooltip>
-                                @if (CanUpdate && context.Item.PuedeRechazarFirma)
-                                {
-                                    <MudTooltip Text="Rechazar envío y habilitar un nuevo intento">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Undo"
-                                                       Color="Color.Warning"
+                                    <GridRowActions>
+                                        <GridActionButton Label="Abrir póliza"  Icon="@Icons.Material.Filled.OpenInFull"
+                                                       Color="Color.Info"
+                                                       OnClick="@(() => SelectPoliza(context.Item))" />
+                                    <DocumentSupportButton Modulo="Contabilidad"
+                                                           SubModulo="Polizas"
+                                                           Controlador="Poliza"
+                                                           EntidadId="@context.Item.PkidPoliza"
+                                                           RegistroTitulo="@TextOrDash(context.Item.ClavePoliza)"
+                                                           RegistroDescripcion="@TextOrDash(context.Item.NombrePoliza)" />
+                                    <MudTooltip Text="@FirmaTooltip(context.Item)">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Send"
+                                                       Color="Color.Success"
                                                        Size="Size.Small"
-                                                       Disabled="@(_preparingFirmaPolizaId == context.Item.PkidPoliza)"
-                                                       OnClick="@(() => RechazarEnvioFirma(context.Item))" />
+                                                       Disabled="@(!CanUpdate || _preparingFirmaPolizaId == context.Item.PkidPoliza || !context.Item.PuedeEnviarFirma)"
+                                                       OnClick="@(() => PrepararPolizaParaFirma(context.Item, true))" />
                                     </MudTooltip>
-                                }
-                                <ReportOpenButton ReportName="@PolizaReportName"
-                                                  EntityId="@context.Item.PkidPoliza"
-                                                  Title="@($"Reporte poliza {context.Item.ClavePoliza}")"
-                                                  Tooltip="Ver reporte de poliza"
-                                                  Color="Color.Secondary"
-                                                  Visible="@CanView" />
-                                <ReportDesignerOpenButton ReportName="@PolizaReportName"
-                                                          Title="Disenador reporte poliza"
-                                                          Tooltip="Editar diseno del reporte de poliza"
-                                                          Color="Color.Primary"
-                                                          Visible="@CanUpdate" />
-                                <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                                                   Visible="@CanUpdate"
-                                                   Color="Color.Primary"
-                                                   Size="Size.Small"
-                                                   OnClick="@(() => EditItem(context.Item.PkidPoliza))" />
-                                </MudTooltip>
-                                <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                                                   Visible="@CanDelete"
-                                                   Color="Color.Error"
-                                                   Size="Size.Small"
-                                                   OnClick="@(() => DeleteItem(context.Item.PkidPoliza))" />
-                                </MudTooltip>
+                                    @if (CanUpdate && context.Item.PuedeRechazarFirma)
+                                    {
+                                        <MudTooltip Text="Rechazar envío y habilitar un nuevo intento">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Undo"
+                                                           Color="Color.Warning"
+                                                           Size="Size.Small"
+                                                           Disabled="@(_preparingFirmaPolizaId == context.Item.PkidPoliza)"
+                                                           OnClick="@(() => RechazarEnvioFirma(context.Item))" />
+                                        </MudTooltip>
+                                    }
+                                    <ReportOpenButton ReportName="@PolizaReportName"
+                                                      EntityId="@context.Item.PkidPoliza"
+                                                      Title="@($"Reporte poliza {context.Item.ClavePoliza}")"
+                                                      Tooltip="Ver reporte de poliza"
+                                                      Color="Color.Secondary"
+                                                      Visible="@CanView" />
+                                    <ReportDesignerOpenButton ReportName="@PolizaReportName"
+                                                              Title="Disenador reporte poliza"
+                                                              Tooltip="Editar diseno del reporte de poliza"
+                                                              Color="Color.Primary"
+                                                              Visible="@CanUpdate" />
+                                    <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                                       Visible="@CanUpdate"
+                                                       Color="Color.Primary"
+                                                       Size="Size.Small"
+                                                       OnClick="@(() => EditItem(context.Item.PkidPoliza))" />
+                                    </MudTooltip>
+                                    <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                       Visible="@CanDelete"
+                                                       Color="Color.Error"
+                                                       Size="Size.Small"
+                                                       OnClick="@(() => DeleteItem(context.Item.PkidPoliza))" />
+                                    </MudTooltip>
+                                    </GridRowActions>
                                 </CellTemplate>
                             </TemplateColumn>
                             
@@ -301,20 +300,22 @@
             <Columns>
                 <TemplateColumn T="PolizaDetalleResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudTooltip Text="Editar movimiento">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
-                        Color="Color.Primary"
-                        Size="Size.Small"
-                        OnClick="@(() => EditDetalle(cell.Item.PkidPolizaDetalle))" />
-                        </MudTooltip>
-                        <MudTooltip Text="Eliminar movimiento">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@CanDelete"
-                        Color="Color.Error"
-                        Size="Size.Small"
-                        OnClick="@(() => DeleteDetalle(cell.Item))" />
-                        </MudTooltip>
+                        <GridRowActions>
+                            <MudTooltip Text="Editar movimiento">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                            Visible="@CanUpdate"
+                            Color="Color.Primary"
+                            Size="Size.Small"
+                            OnClick="@(() => EditDetalle(cell.Item.PkidPolizaDetalle))" />
+                            </MudTooltip>
+                            <MudTooltip Text="Eliminar movimiento">
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                            Visible="@CanDelete"
+                            Color="Color.Error"
+                            Size="Size.Small"
+                            OnClick="@(() => DeleteDetalle(cell.Item))" />
+                            </MudTooltip>
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 

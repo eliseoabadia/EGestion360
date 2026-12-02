@@ -554,7 +554,16 @@
             return _requesterAreaCache;
         }
 
-        var response = await Http.GetFromJsonAsync<EG.Common.GenericModel.PagedResult<UsuarioAreaResponse>>(PurchasingModule.RequestersEndpoint);
+        EG.Common.GenericModel.PagedResult<UsuarioAreaResponse>? response;
+        try
+        {
+            response = await Http.GetFromJsonAsync<EG.Common.GenericModel.PagedResult<UsuarioAreaResponse>>(PurchasingModule.RequestersEndpoint);
+        }
+        catch (HttpRequestException ex)
+        {
+            Snackbar.Add(UserFacingExceptionMessages.ForDisplay(AppLoggerFactory, ex), Severity.Error);
+            return new List<UsuarioAreaResponse>();
+        }
         if (response?.Success != true)
         {
             return response?.Items?.ToList() ?? new List<UsuarioAreaResponse>();

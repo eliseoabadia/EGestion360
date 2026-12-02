@@ -52,27 +52,26 @@
             <Columns>
                 <TemplateColumn T="SolicitudSuficienciaResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudTooltip Text="Ver detalle">
-                        <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.OpenInFull"
-                        Color="Color.Info"
-                        Size="Size.Small"
-                        OnClick="@(() => SelectSolicitud(cell.Item))" >Abrir solicitud</MudButton>
-                        </MudTooltip>
-                        <DocumentSupportButton Modulo="Presupuesto_Comprometido"
-                        SubModulo="Solicitud_Suficiencia"
-                        Controlador="SolicitudSuficiencia"
-                        EntidadId="@cell.Item.PkidSolicitudSuficiencia"
-                        FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
-                        RegistroTitulo="@($"Solicitud de suficiencia · {cell.Item.FechaSolicitud:dd/MM/yyyy}")"
-                        RegistroDescripcion="@TextOrDash(cell.Item.RequisicionDescripcion)" />
-                        <MudTooltip Text="Autorizar">
-                        <MudIconButton Icon="@Icons.Material.Filled.Verified"
-                        Visible="@CanAuthorize"
-                        Disabled="@IsAuthorized(cell.Item)"
-                        Color="Color.Success"
-                        Size="Size.Small"
-                        OnClick="@(() => AuthorizeSolicitud(cell.Item))" />
-                        </MudTooltip>
+                        <GridRowActions>
+                            <GridActionButton Label="Abrir solicitud"  Icon="@Icons.Material.Filled.OpenInFull"
+                            Color="Color.Info"
+                            OnClick="@(() => SelectSolicitud(cell.Item))" />
+                            <DocumentSupportButton Modulo="Presupuesto_Comprometido"
+                            SubModulo="Solicitud_Suficiencia"
+                            Controlador="SolicitudSuficiencia"
+                            EntidadId="@cell.Item.PkidSolicitudSuficiencia"
+                            FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
+                            RegistroTitulo="@($"Solicitud de suficiencia · {cell.Item.FechaSolicitud:dd/MM/yyyy}")"
+                            RegistroDescripcion="@TextOrDash(cell.Item.RequisicionDescripcion)" />
+                            <MudTooltip Text="Autorizar">
+                            <MudIconButton Icon="@Icons.Material.Filled.Verified"
+                            Visible="@CanAuthorize"
+                            Disabled="@IsAuthorized(cell.Item)"
+                            Color="Color.Success"
+                            Size="Size.Small"
+                            OnClick="@(() => AuthorizeSolicitud(cell.Item))" />
+                            </MudTooltip>
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 

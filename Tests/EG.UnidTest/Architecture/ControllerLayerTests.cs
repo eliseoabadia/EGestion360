@@ -77,6 +77,8 @@ public sealed class ControllerLayerTests
         var forbidden = new[] { "EG.Business", "EG.Infraestructure", "EG.Infrastructure", "Microsoft.EntityFrameworkCore", "Microsoft.Data.SqlClient" };
         var violations = controllers.SelectMany(type => type.GetConstructors()
             .SelectMany(constructor => constructor.GetParameters())
+            .Concat(type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                .SelectMany(method => method.GetParameters()))
             .Where(parameter => forbidden.Any(prefix => parameter.ParameterType.Namespace?.StartsWith(prefix, StringComparison.Ordinal) == true))
             .Select(parameter => $"{type.Name}: {parameter.ParameterType.FullName}"));
 

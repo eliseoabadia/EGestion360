@@ -226,7 +226,16 @@
             if (!MenuStateService.TryGetItems(userId, out var menuItems))
             {
                 var result = await NavigateService.GetMenuAsync(userId);
-                menuItems = NormalizeMenuItems(result?.Items);
+                if (result?.Success != true)
+                {
+                    _moduleCards = new();
+                    _loadError = string.IsNullOrWhiteSpace(result?.Message)
+                        ? "No se pudo cargar el menu. Intenta actualizar los modulos."
+                        : result.Message;
+                    return;
+                }
+
+                menuItems = NormalizeMenuItems(result.Items);
                 MenuStateService.Initialize(userId, menuItems);
             }
 

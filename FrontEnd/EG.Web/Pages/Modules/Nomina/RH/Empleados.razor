@@ -37,30 +37,27 @@
                 <Columns>
                     <TemplateColumn T="NominaRhEmpleadoResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false" CellClass="rh-main-actions" HeaderClass="rh-main-actions">
                         <CellTemplate Context="cell">
-                        <div class="rh-action-buttons" @onclick:stopPropagation="true">
-                            <MudTooltip Text="Ver detalle del empleado">
-                                <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.OpenInFull"
-                                               Color="Color.Info"
-                                               Size="Size.Small"
-                                               OnClick="@(() => OpenEmployeeDetails(cell.Item))" >Abrir expediente</MudButton>
-                            </MudTooltip>
-                            <MudTooltip Text="Editar empleado">
-                                <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                                               Color="Color.Primary"
-                                               Size="Size.Small"
-                                               Visible="@CanUpdate"
-                                               Disabled="@IsBusy"
-                                               OnClick="@(() => EditItem(cell.Item.Id))" />
-                            </MudTooltip>
-                            <MudTooltip Text="Eliminar empleado">
-                                <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
-                                               Color="Color.Error"
-                                               Size="Size.Small"
-                                               Visible="@CanDelete"
-                                               Disabled="@IsBusy"
-                                               OnClick="@(() => DeleteItem(cell.Item.Id))" />
-                            </MudTooltip>
-                        </div>
+                            <GridRowActions>
+                                <GridActionButton Label="Abrir expediente" Icon="@Icons.Material.Filled.OpenInFull"
+                                                   Color="Color.Info"
+                                                   OnClick="@(() => OpenEmployeeDetails(cell.Item))" />
+                                <MudTooltip Text="Editar empleado">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                                   Color="Color.Primary"
+                                                   Size="Size.Small"
+                                                   Visible="@CanUpdate"
+                                                   Disabled="@IsBusy"
+                                                   OnClick="@(() => EditItem(cell.Item.Id))" />
+                                </MudTooltip>
+                                <MudTooltip Text="Eliminar empleado">
+                                    <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
+                                                   Color="Color.Error"
+                                                   Size="Size.Small"
+                                                   Visible="@CanDelete"
+                                                   Disabled="@IsBusy"
+                                                   OnClick="@(() => DeleteItem(cell.Item.Id))" />
+                                </MudTooltip>
+                            </GridRowActions>
                         </CellTemplate>
                     </TemplateColumn>
                     <TemplateColumn T="NominaRhEmpleadoResponse" Title="Empleado" Identifier="Empleado" PropertyName="Empleado" SortBy="x => x.Empleado"><CellTemplate Context="cell"><strong @ondblclick="@(() => OpenEmployeeDetails(cell.Item))">@cell.Item.Empleado</strong></CellTemplate></TemplateColumn>

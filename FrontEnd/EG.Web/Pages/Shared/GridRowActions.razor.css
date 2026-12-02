@@ -1,0 +1,14 @@
+.eg-grid-row-actions {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: var(--eg-row-action-gap, 6px);
+    vertical-align: middle;
+}
+
+.eg-grid-row-actions ::deep .mud-icon-button {
+    flex: 0 0 auto;
+    width: var(--eg-row-action-size, 34px);
+    height: var(--eg-row-action-size, 34px);
+    border-radius: var(--eg-row-action-radius, 9px);
+}

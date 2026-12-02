@@ -75,38 +75,40 @@
             <Columns>
                 <TemplateColumn T="OrdenCompraResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudButton Variant="Variant.Filled" Color="Color.Info" Size="Size.Small" StartIcon="@Icons.Material.Filled.OpenInFull" OnClick="@(() => SelectOrden(cell.Item))">Abrir orden</MudButton>
-                        <DocumentSupportButton Modulo="Adquisiciones"
-                        SubModulo="OrdenCompra"
-                        Controlador="OrdenCompra"
-                        EntidadId="@cell.Item.PkidOrdenCompra"
-                        FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
-                        RegistroTitulo="@TextOrDash(cell.Item.NumeroOrdenCompra)"
-                        RegistroDescripcion="@($"{TextOrDash(cell.Item.ProveedorNombre)} | {TextOrDash(cell.Item.Descripcion)}")" />
-                        <MudTooltip Text="Autorizar">
-                        <MudIconButton Icon="@Icons.Material.Filled.Verified"
-                        Visible="@CanAuthorize"
-                        Disabled="@(!CanAuthorizeItem(cell.Item))"
-                        Color="Color.Success"
-                        Size="Size.Small"
-                        OnClick="@(() => AutorizarOrden(cell.Item))" />
-                        </MudTooltip>
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
-                        Disabled="@IsLocked(cell.Item)"
-                        Color="Color.Primary"
-                        Size="Size.Small"
-                        OnClick="@(() => EditItem(cell.Item.PkidOrdenCompra))" />
-                        </MudTooltip>
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@CanDelete"
-                        Disabled="@IsLocked(cell.Item)"
-                        Color="Color.Error"
-                        Size="Size.Small"
-                        OnClick="@(() => DeleteItem(cell.Item.PkidOrdenCompra))" />
-                        </MudTooltip>
+                        <GridRowActions>
+                            <GridActionButton Label="Abrir orden" Color="Color.Info" Icon="@Icons.Material.Filled.OpenInFull" OnClick="@(() => SelectOrden(cell.Item))" />
+                            <DocumentSupportButton Modulo="Adquisiciones"
+                            SubModulo="OrdenCompra"
+                            Controlador="OrdenCompra"
+                            EntidadId="@cell.Item.PkidOrdenCompra"
+                            FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
+                            RegistroTitulo="@TextOrDash(cell.Item.NumeroOrdenCompra)"
+                            RegistroDescripcion="@($"{TextOrDash(cell.Item.ProveedorNombre)} | {TextOrDash(cell.Item.Descripcion)}")" />
+                            <MudTooltip Text="Autorizar">
+                            <MudIconButton Icon="@Icons.Material.Filled.Verified"
+                            Visible="@CanAuthorize"
+                            Disabled="@(!CanAuthorizeItem(cell.Item))"
+                            Color="Color.Success"
+                            Size="Size.Small"
+                            OnClick="@(() => AutorizarOrden(cell.Item))" />
+                            </MudTooltip>
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                            Visible="@CanUpdate"
+                            Disabled="@IsLocked(cell.Item)"
+                            Color="Color.Primary"
+                            Size="Size.Small"
+                            OnClick="@(() => EditItem(cell.Item.PkidOrdenCompra))" />
+                            </MudTooltip>
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                            Visible="@CanDelete"
+                            Disabled="@IsLocked(cell.Item)"
+                            Color="Color.Error"
+                            Size="Size.Small"
+                            OnClick="@(() => DeleteItem(cell.Item.PkidOrdenCompra))" />
+                            </MudTooltip>
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="OrdenCompraResponse" Title="Numero" Identifier="NumeroOrdenCompra" PropertyName="NumeroOrdenCompra" SortBy="x => x.NumeroOrdenCompra">
@@ -279,22 +281,24 @@
             <Columns>
                 <TemplateColumn T="OrdenCompraDetalleResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
-                        Disabled="@IsSelectedLocked"
-                        Size="Size.Small"
-                        Color="Color.Primary"
-                        OnClick="@(() => EditDetalle(cell.Item.PkidOrdenCompraDetalle))" />
-                        </MudTooltip>
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@CanDelete"
-                        Disabled="@IsSelectedLocked"
-                        Size="Size.Small"
-                        Color="Color.Error"
-                        OnClick="@(() => DeleteDetalle(cell.Item))" />
-                        </MudTooltip>
+                        <GridRowActions>
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                            Visible="@CanUpdate"
+                            Disabled="@IsSelectedLocked"
+                            Size="Size.Small"
+                            Color="Color.Primary"
+                            OnClick="@(() => EditDetalle(cell.Item.PkidOrdenCompraDetalle))" />
+                            </MudTooltip>
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                            Visible="@CanDelete"
+                            Disabled="@IsSelectedLocked"
+                            Size="Size.Small"
+                            Color="Color.Error"
+                            OnClick="@(() => DeleteDetalle(cell.Item))" />
+                            </MudTooltip>
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="OrdenCompraDetalleResponse" Title="Clave" Identifier="TipoBienCodigoClave" PropertyName="TipoBienCodigoClave" SortBy="x => x.TipoBienCodigoClave">
@@ -346,22 +350,24 @@
             <Columns>
                 <TemplateColumn T="OrdenCompraPartidaResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
-                        Disabled="@IsSelectedLocked"
-                        Size="Size.Small"
-                        Color="Color.Primary"
-                        OnClick="@(() => EditPartida(cell.Item.PkidOrdenCompraPartida))" />
-                        </MudTooltip>
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@CanDelete"
-                        Disabled="@IsSelectedLocked"
-                        Size="Size.Small"
-                        Color="Color.Error"
-                        OnClick="@(() => DeletePartida(cell.Item))" />
-                        </MudTooltip>
+                        <GridRowActions>
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                            Visible="@CanUpdate"
+                            Disabled="@IsSelectedLocked"
+                            Size="Size.Small"
+                            Color="Color.Primary"
+                            OnClick="@(() => EditPartida(cell.Item.PkidOrdenCompraPartida))" />
+                            </MudTooltip>
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                            Visible="@CanDelete"
+                            Disabled="@IsSelectedLocked"
+                            Size="Size.Small"
+                            Color="Color.Error"
+                            OnClick="@(() => DeletePartida(cell.Item))" />
+                            </MudTooltip>
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="OrdenCompraPartidaResponse" Title="Partida" Identifier="PartidaClave" PropertyName="PartidaClave" SortBy="x => x.PartidaClave">

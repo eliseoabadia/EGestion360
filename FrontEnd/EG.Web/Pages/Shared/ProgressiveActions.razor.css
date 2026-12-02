@@ -2,7 +2,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 5px;
+    gap: var(--eg-row-action-gap, 6px);
     max-width: 100%;
 }
 
@@ -11,11 +11,16 @@
     min-width: 0;
 }
 
+.eg-progressive-actions.is-compact {
+    flex-wrap: nowrap;
+    max-width: none;
+}
+
 .eg-progressive-actions ::deep .eg-progressive-primary-icon,
 .eg-progressive-actions ::deep .eg-progressive-menu {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
+    width: var(--eg-row-action-size, 34px);
+    height: var(--eg-row-action-size, 34px);
+    border-radius: var(--eg-row-action-radius, 9px);
 }
 
 .eg-progressive-actions ::deep .eg-progressive-primary-button {
@@ -30,13 +35,14 @@
 .eg-progressive-supplemental {
     display: inline-flex;
     align-items: center;
+    gap: var(--eg-row-action-gap, 6px);
     min-width: 0;
 }
 
 .eg-progressive-supplemental ::deep .mud-icon-button {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
+    width: var(--eg-row-action-size, 34px);
+    height: var(--eg-row-action-size, 34px);
+    border-radius: var(--eg-row-action-radius, 9px);
 }
 
 .eg-progressive-menu-copy {

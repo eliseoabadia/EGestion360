@@ -68,31 +68,33 @@
             <Columns>
                 <TemplateColumn T="InventarioResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudButton Variant="Variant.Filled" Color="Color.Info" Size="Size.Small" StartIcon="@Icons.Material.Filled.OpenInFull" OnClick="@(() => SelectInventario(cell.Item))">Abrir inventario</MudButton>
-                        <DocumentSupportButton Modulo="Patrimonio"
-                        SubModulo="Inventarios"
-                        Controlador="Inventario"
-                        EntidadId="@cell.Item.PkidInventario"
-                        FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
-                        RegistroTitulo="@TextOrDash(cell.Item.Folio)"
-                        RegistroDescripcion="@($"{TextOrDash(cell.Item.AreaNombre)} | {TextOrDash(cell.Item.CalendarioFolio)}")" />
+                        <GridRowActions>
+                            <GridActionButton Label="Abrir inventario" Color="Color.Info" Icon="@Icons.Material.Filled.OpenInFull" OnClick="@(() => SelectInventario(cell.Item))" />
+                            <DocumentSupportButton Modulo="Patrimonio"
+                            SubModulo="Inventarios"
+                            Controlador="Inventario"
+                            EntidadId="@cell.Item.PkidInventario"
+                            FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
+                            RegistroTitulo="@TextOrDash(cell.Item.Folio)"
+                            RegistroDescripcion="@($"{TextOrDash(cell.Item.AreaNombre)} | {TextOrDash(cell.Item.CalendarioFolio)}")" />
 
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
-                        Disabled="@IsLocked(cell.Item)"
-                        Color="Color.Primary"
-                        Size="Size.Small"
-                        OnClick="@(() => EditItem(cell.Item.PkidInventario))" />
-                        </MudTooltip>
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@CanDelete"
-                        Disabled="@IsLocked(cell.Item)"
-                        Color="Color.Error"
-                        Size="Size.Small"
-                        OnClick="@(() => DeleteItem(cell.Item.PkidInventario))" />
-                        </MudTooltip>
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                            Visible="@CanUpdate"
+                            Disabled="@IsLocked(cell.Item)"
+                            Color="Color.Primary"
+                            Size="Size.Small"
+                            OnClick="@(() => EditItem(cell.Item.PkidInventario))" />
+                            </MudTooltip>
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                            Visible="@CanDelete"
+                            Disabled="@IsLocked(cell.Item)"
+                            Color="Color.Error"
+                            Size="Size.Small"
+                            OnClick="@(() => DeleteItem(cell.Item.PkidInventario))" />
+                            </MudTooltip>
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="InventarioResponse" Title="Folio" Identifier="Folio" PropertyName="Folio" SortBy="x => x.Folio">
@@ -249,22 +251,24 @@
             <Columns>
                 <TemplateColumn T="InventarioDetalleResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudTooltip Text="Editar bien">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
-                        Disabled="@IsSelectedLocked"
-                        Color="Color.Primary"
-                        Size="Size.Small"
-                        OnClick="@(() => EditDetalle(cell.Item.PkidInventarioDetalle))" />
-                        </MudTooltip>
-                        <MudTooltip Text="Eliminar bien">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@CanDelete"
-                        Disabled="@IsSelectedLocked"
-                        Color="Color.Error"
-                        Size="Size.Small"
-                        OnClick="@(() => DeleteDetalle(cell.Item))" />
-                        </MudTooltip>
+                        <GridRowActions>
+                            <MudTooltip Text="Editar bien">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                            Visible="@CanUpdate"
+                            Disabled="@IsSelectedLocked"
+                            Color="Color.Primary"
+                            Size="Size.Small"
+                            OnClick="@(() => EditDetalle(cell.Item.PkidInventarioDetalle))" />
+                            </MudTooltip>
+                            <MudTooltip Text="Eliminar bien">
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                            Visible="@CanDelete"
+                            Disabled="@IsSelectedLocked"
+                            Color="Color.Error"
+                            Size="Size.Small"
+                            OnClick="@(() => DeleteDetalle(cell.Item))" />
+                            </MudTooltip>
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="InventarioDetalleResponse" Title="Clave" Identifier="BienClave" PropertyName="BienClave" SortBy="x => x.BienClave">

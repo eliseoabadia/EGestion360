@@ -64,20 +64,22 @@
                               OnSearch="OnSearch">
                     <Columns>
                         <TemplateColumn T="IngreAdecuacionResponse" Title="Acciones" Resizable="false" Sortable="false" Filterable="false" Hideable="false"><CellTemplate>
-                            <MudTooltip Text="Abrir tablero"><MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Dashboard" Size="Size.Small" Color="Color.Info" OnClick="@(() => SelectItem(context.Item))" >Abrir modificación</MudButton></MudTooltip>
-                            <MudTooltip Text="@RequestTooltip(context.Item)"><MudIconButton Icon="@Icons.Material.Filled.Send" Disabled="@(!CanSendRequest(context.Item))" Size="Size.Small" Color="Color.Primary" OnClick="@(() => Workflow(context.Item, "enviar-solicitud"))" /></MudTooltip>
-                            <MudTooltip Text="Autorizar"><MudIconButton Icon="@Icons.Material.Filled.Verified" Visible="@CanAuthorize" Disabled="@(!CanAuthorizeItem(context.Item))" Size="Size.Small" Color="Color.Success" OnClick="@(() => Workflow(context.Item, "autorizar"))" /></MudTooltip>
-                            <MudTooltip Text="Rechazar y reabrir"><MudIconButton Icon="@Icons.Material.Filled.Undo" Visible="@(CanAuthorize && IsRequestSent(context.Item))" Disabled="@context.Item.Autorizado" Size="Size.Small" Color="Color.Warning" OnClick="@(() => Workflow(context.Item, "rechazar"))" /></MudTooltip>
-                            <DocumentSupportButton Modulo="Presupuesto_Modificado"
-                                                   SubModulo="@SubModuleNameValue"
-                                                   Controlador="IngreAdecuacion"
-                                                   EntidadId="@context.Item.PkidIngreAdecuacion"
-                                                   FkidEmpresaSis="@SucursalStateService.EmpresaId"
-                                                   RegistroTitulo="@TextOrDash(context.Item.Clave)"
-                                                   RegistroDescripcion="@TextOrDash(context.Item.Justificacion)" />
-                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit"><MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsCaptureLocked(context.Item)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditItem(context.Item.PkidIngreAdecuacion))" /></MudTooltip>
-                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete"><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsCaptureLocked(context.Item)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteItem(context.Item.PkidIngreAdecuacion))" /></MudTooltip>
-                        </CellTemplate></TemplateColumn>
+                        <GridRowActions>
+                            <GridActionButton Label="Abrir modificación" Icon="@Icons.Material.Filled.Dashboard" Color="Color.Info" OnClick="@(() => SelectItem(context.Item))" />
+                                <MudTooltip Text="@RequestTooltip(context.Item)"><MudIconButton Icon="@Icons.Material.Filled.Send" Disabled="@(!CanSendRequest(context.Item))" Size="Size.Small" Color="Color.Primary" OnClick="@(() => Workflow(context.Item, "enviar-solicitud"))" /></MudTooltip>
+                                <MudTooltip Text="Autorizar"><MudIconButton Icon="@Icons.Material.Filled.Verified" Visible="@CanAuthorize" Disabled="@(!CanAuthorizeItem(context.Item))" Size="Size.Small" Color="Color.Success" OnClick="@(() => Workflow(context.Item, "autorizar"))" /></MudTooltip>
+                                <MudTooltip Text="Rechazar y reabrir"><MudIconButton Icon="@Icons.Material.Filled.Undo" Visible="@(CanAuthorize && IsRequestSent(context.Item))" Disabled="@context.Item.Autorizado" Size="Size.Small" Color="Color.Warning" OnClick="@(() => Workflow(context.Item, "rechazar"))" /></MudTooltip>
+                                <DocumentSupportButton Modulo="Presupuesto_Modificado"
+                                                       SubModulo="@SubModuleNameValue"
+                                                       Controlador="IngreAdecuacion"
+                                                       EntidadId="@context.Item.PkidIngreAdecuacion"
+                                                       FkidEmpresaSis="@SucursalStateService.EmpresaId"
+                                                       RegistroTitulo="@TextOrDash(context.Item.Clave)"
+                                                       RegistroDescripcion="@TextOrDash(context.Item.Justificacion)" />
+                                <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit"><MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsCaptureLocked(context.Item)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditItem(context.Item.PkidIngreAdecuacion))" /></MudTooltip>
+                                <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete"><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsCaptureLocked(context.Item)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteItem(context.Item.PkidIngreAdecuacion))" /></MudTooltip>
+                        </GridRowActions>
+                    </CellTemplate></TemplateColumn>
                         <TemplateColumn T="IngreAdecuacionResponse" Title="Clave" Identifier="Clave" Resizable="true"><CellTemplate><strong>@TextOrDash(context.Item.Clave)</strong><br /><small>@TextOrDash(context.Item.TipoAdecuacionDescripcion)</small></CellTemplate></TemplateColumn>
                         <TemplateColumn T="IngreAdecuacionResponse" Title="Fecha" Identifier="Fecha" Resizable="true"><CellTemplate>@context.Item.Fecha.ToString("dd/MM/yyyy")</CellTemplate></TemplateColumn>
                         <PropertyColumn T="IngreAdecuacionResponse" TProperty="string" Property="x => x.Justificacion" Title="Justificación" Identifier="Justificacion" />
@@ -155,9 +157,11 @@
                                           OnSearch="ReloadDetalle">
                                 <Columns>
                                     <TemplateColumn T="IngreAdecuacionDetalleResponse" Title="Acciones" Resizable="false" Sortable="false" Filterable="false" Hideable="false"><CellTemplate>
-                                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => OpenDetalle(context.Item.PkidIngreAdecuacionDetalle, context.Item.FkidTipoMovimientoPres))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(context.Item.PkidIngreAdecuacionDetalle))" />
-                                    </CellTemplate></TemplateColumn>
+                        <GridRowActions>
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => OpenDetalle(context.Item.PkidIngreAdecuacionDetalle, context.Item.FkidTipoMovimientoPres))" />
+                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(context.Item.PkidIngreAdecuacionDetalle))" />
+                        </GridRowActions>
+                    </CellTemplate></TemplateColumn>
                                     <TemplateColumn T="IngreAdecuacionDetalleResponse" Title="Tipo" Identifier="Tipo" Resizable="true"><CellTemplate><MudChip T="string" Size="Size.Small" Color="@(context.Item.FkidTipoMovimientoPres == 3 ? Color.Success : Color.Warning)">@TextOrDash(context.Item.TipoMovimientoDescripcion)</MudChip></CellTemplate></TemplateColumn>
                                     <TemplateColumn T="IngreAdecuacionDetalleResponse" Title="Posición presupuestal" Identifier="PosicionPresupuestal" Resizable="true"><CellTemplate><strong>@TextOrDash(context.Item.PosicionPresupuestal)</strong><br /><small>@TextOrDash(context.Item.IngresoAutorizadoDescripcion)</small></CellTemplate></TemplateColumn>
                                     <TemplateColumn T="IngreAdecuacionDetalleResponse" Title="Fecha" Identifier="Fecha" Resizable="true"><CellTemplate>@context.Item.Fecha.ToString("dd/MM/yyyy")</CellTemplate></TemplateColumn>

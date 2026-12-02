@@ -43,24 +43,23 @@
             <Columns>
                 <TemplateColumn T="PbrPresupuestoProgramaResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <DocumentSupportButton Modulo="PBR"
-                        SubModulo="Presupuestos"
-                        Controlador="PbrPresupuestoPrograma"
-                        EntidadId="@cell.Item.PkidPresupuestoPrograma"
-                        RegistroTitulo="@($"{TextOrDash(cell.Item.ProgramaDescripcion)} · {cell.Item.Anio}")"
-                        RegistroDescripcion="@TextOrDash(cell.Item.ProgramaDescripcion)" />
-                        <MudTooltip Text="Ver partidas">
-                        <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.OpenInFull"
-                        Color="Color.Info"
-                        Size="Size.Small"
-                        OnClick="@(() => SelectPresupuesto(cell.Item))" >Abrir presupuesto</MudButton>
-                        </MudTooltip>
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Color="Color.Primary"
-                        Size="Size.Small"
-                        OnClick="@(() => OpenPresupuestoDialog(cell.Item.PkidPresupuestoPrograma))" />
-                        </MudTooltip>
+                        <GridRowActions>
+                            <GridActionButton Label="Abrir presupuesto" Icon="@Icons.Material.Filled.OpenInFull"
+                            Color="Color.Info"
+                            OnClick="@(() => SelectPresupuesto(cell.Item))" />
+                            <DocumentSupportButton Modulo="PBR"
+                            SubModulo="Presupuestos"
+                            Controlador="PbrPresupuestoPrograma"
+                            EntidadId="@cell.Item.PkidPresupuestoPrograma"
+                            RegistroTitulo="@($"{TextOrDash(cell.Item.ProgramaDescripcion)} · {cell.Item.Anio}")"
+                            RegistroDescripcion="@TextOrDash(cell.Item.ProgramaDescripcion)" />
+                            <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                            Color="Color.Primary"
+                            Size="Size.Small"
+                            OnClick="@(() => OpenPresupuestoDialog(cell.Item.PkidPresupuestoPrograma))" />
+                            </MudTooltip>
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="PbrPresupuestoProgramaResponse" Title="Programa" Identifier="ProgramaDescripcion" PropertyName="ProgramaDescripcion" SortBy="x => x.ProgramaDescripcion">
@@ -131,8 +130,10 @@
             <Columns>
                 <TemplateColumn T="PbrPartidaGastoResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" Size="Size.Small" OnClick="@(() => OpenPartidaDialog(cell.Item.PkidPartidaGasto))" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" OnClick="@(() => DeletePartidaAsync(cell.Item))" />
+                        <GridRowActions>
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" Size="Size.Small" OnClick="@(() => OpenPartidaDialog(cell.Item.PkidPartidaGasto))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" OnClick="@(() => DeletePartidaAsync(cell.Item))" />
+                        </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="PbrPartidaGastoResponse" Title="Programa" Identifier="ProgramaDescripcion" PropertyName="ProgramaDescripcion" SortBy="x => x.ProgramaDescripcion">

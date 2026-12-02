@@ -1,0 +1,8 @@
+<div class="eg-grid-row-actions" role="group" aria-label="Acciones del registro"
+     @onclick:stopPropagation="true" @ondblclick:stopPropagation="true">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

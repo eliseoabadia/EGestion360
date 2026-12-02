@@ -14,12 +14,33 @@ namespace EG.Business.Services.General
     {
         private readonly GenericService<Usuario, UsuarioDto, UsuarioResponse> _service;
         private readonly GenericService<VwUsuarioEmpresa, UsuarioDto, UsuarioResponse> _serviceView;
-        public UsuarioOperationsService(GenericService<Usuario, UsuarioDto, UsuarioResponse> service, GenericService<VwUsuarioEmpresa, UsuarioDto, UsuarioResponse> serviceView)
+        private readonly EGestionContext _context;
+        public UsuarioOperationsService(GenericService<Usuario, UsuarioDto, UsuarioResponse> service, GenericService<VwUsuarioEmpresa, UsuarioDto, UsuarioResponse> serviceView, EGestionContext context)
         {
             _service = service;
             _serviceView = serviceView;
+            _context = context;
             ConfigureService();
             ConfigureValidations();
+        }
+
+        public async Task AltaPersonaAsync(AltaPersonaRequest request, int empresa, int actor)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            System.ComponentModel.DataAnnotations.Validator.ValidateObject(request,
+                new System.ComponentModel.DataAnnotations.ValidationContext(request), validateAllProperties: true);
+            if (empresa <= 0 || actor <= 0)
+                throw new System.ComponentModel.DataAnnotations.ValidationException("Se requieren empresa y usuario de creación.");
+            var credencial = request.Modalidad != "Nomina" ? EG.Common.CriptoSecurity.Encrypt(request.Password!) : null;
+            try
+            {
+                await _context.Database.ExecuteSqlInterpolatedAsync(
+                    $"EXEC NOM.AltaPersonaModalidad {request.Modalidad}, {request.Clave.Trim()}, {request.Nombre.Trim()}, {request.Paterno.Trim()}, {request.Materno?.Trim()}, {request.Nacimiento}, {request.Inicio}, {request.Correo?.Trim()}, {credencial}, {empresa}, {actor}");
+            }
+            catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number is >= 51403 and <= 51409)
+            {
+                throw new System.ComponentModel.DataAnnotations.ValidationException(ex.Message, ex);
+            }
         }
 
         private void ConfigureService()
@@ -196,6 +217,7 @@ namespace EG.Business.Services.General
                 if (dto.FkidEmpresaSis <= 0)
                     throw new ArgumentException("Debe seleccionar una empresa");
                 // Preparar DTO
+                dto.AspNetUserId = Guid.NewGuid().ToString("D");
                 dto.FechaCreacion = DateTime.Now;
                 dto.UsuarioCreacion = usuarioActual;
                 dto.Activo = true;
@@ -223,7 +245,14 @@ namespace EG.Business.Services.General
                 await _service.AddAsync(dto);
                 // Obtener usuario creado
                 var usuarioCreado = await _serviceView.GetByIdAsync(dto.PkIdUsuario, idPropertyName: "PkIdUsuario");
-                return usuarioCreado;
+                return usuarioCreado ?? new UsuarioResponse
+                {
+                    PkIdUsuario = dto.PkIdUsuario,
+                    IdEmpresa = dto.FkidEmpresaSis,
+                    IdPersona = dto.FkidPersonaNom,
+                    PayrollId = dto.PayrollId,
+                    UsuarioActivo = dto.Activo
+                };
             }
             catch (Exception ex)
             {

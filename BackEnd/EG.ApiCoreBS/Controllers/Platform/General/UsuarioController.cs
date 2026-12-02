@@ -101,6 +101,34 @@ namespace EG.ApiCoreBS.Controllers.General
             }
         }
 
+        [HttpPost("alta-persona")]
+        [Authorize(Policy = "Sistema|Usuario|new")]
+        public async Task<ActionResult<PagedResult<UsuarioResponse>>> AltaPersona(
+            [FromBody] AltaPersonaRequest request,
+            [FromServices] IAuthorizationService authorization)
+        {
+            var empresa = _userContext.GetCurrentEmpresaId();
+            var actor = _userContext.GetCurrentUserId();
+            if (empresa <= 0 || actor <= 0)
+                return Forbid();
+
+            if (request.Modalidad != "Usuario" &&
+                !(await authorization.AuthorizeAsync(User, "Nomina|Empleados|new")).Succeeded)
+                return Forbid();
+
+            var conAcceso = request.Modalidad != "Nomina";
+            try
+            {
+                await _appService.AltaPersonaAsync(request, empresa, actor);
+                return Ok(new PagedResult<UsuarioResponse> { Success = true, Message = conAcceso
+                    ? "Persona y cuenta creadas. Asigna el rol y la sucursal para habilitar el inicio de sesión."
+                    : "Persona registrada en nómina." });
+            }
+            catch (System.ComponentModel.DataAnnotations.ValidationException ex)
+            {
+                return BadRequest(Error(ex.Message, ApiResponseCode.InvalidData));
+            }
+        }
         [HttpPost]
         public async Task<ActionResult<PagedResult<UsuarioResponse>>> Create([FromBody] UsuarioResponse request)
         {
