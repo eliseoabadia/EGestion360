@@ -1,0 +1,7 @@
+
+(1 rows affected)
+Id          EstadoAnterior EstadoNuevo ModificacionAnterior                   UsuarioAnterior
+----------- -------------- ----------- -------------------------------------- ---------------
+       1012              3           1                                   NULL            NULL
+
+(1 rows affected)

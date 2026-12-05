@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using EG.Business.Interfaces;
 using EG.Business.Services.Adquisicion;
+using EG.Business.Services.Almacen;
 using EG.Business.Services;
 using EG.Common.GenericModel;
 using EG.Common.Modules;
@@ -358,8 +359,23 @@ namespace EG.Business.Services.Patrimonio
             decimal cantidadRecibida,
             int usuarioActual)
         {
+            try
+            {
+                return _context.Database.CurrentTransaction != null
+                    ? await RegistrarRecepcionCoreAsync(detalleOrdenCompraId, cantidadRecibida, usuarioActual)
+                    : await _context.Database.CreateExecutionStrategy().ExecuteAsync(() => RegistrarRecepcionCoreAsync(detalleOrdenCompraId, cantidadRecibida, usuarioActual));
+            }
+            catch (InvalidOperationException ex) { return Failure<BienResponse>(ex.Message, "INVALID_RECEIPT"); }
+            catch (Exception) { return Failure<BienResponse>("No se pudo registrar la recepción. Actualiza y revisa el saldo antes de reintentar."); }
+        }
+
+        private async Task<PagedResult<BienResponse>> RegistrarRecepcionCoreAsync(int detalleOrdenCompraId, decimal cantidadRecibida, int usuarioActual)
+        {
+            await using var transaction = _context.Database.CurrentTransaction == null ? await _context.Database.BeginTransactionAsync() : null;
+            await OrderReceiptWriter.LockAsync(_context, _userContext, detalleOrdenCompraId);
             var companyId = _userContext.GetCurrentEmpresaId();
             var detalle = await _context.OrdenCompraDetalles
+                .AsNoTracking()
                 .Include(x => x.FkidOrdenCompraOrcoNavigation)
                 .FirstOrDefaultAsync(x => x.PkidOrdenCompraDetalle == detalleOrdenCompraId && x.Activo);
 
@@ -397,10 +413,9 @@ namespace EG.Business.Services.Patrimonio
                 return Failure<BienResponse>($"No puede reducir la recepcion por debajo de los {bienesGenerados} bienes ya generados.");
             }
 
-            detalle.CantidadRecibida = cantidadRecibida;
-            detalle.FechaModificacion = DateTime.Now;
-            detalle.UsuarioModificacion = usuarioActual;
-            await _context.SaveChangesAsync();
+            await OrderReceiptWriter.ApplyAsync(_context, _userContext, detalleOrdenCompraId,
+                cantidadRecibida - detalle.CantidadRecibida, usuarioActual);
+            if (transaction != null) await transaction.CommitAsync();
 
             return new PagedResult<BienResponse>
             {

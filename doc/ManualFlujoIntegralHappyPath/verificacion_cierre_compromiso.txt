@@ -1,0 +1,12 @@
+PKIdContrato|NumeroContrato|MontoTotal|Estatus|FKIdPoliza_CONTA|FKIdPolizaLiberacion_CONTA
+------------|--------------|----------|-------|----------------|--------------------------
+2014|HP261202-COMPRA01|110.0000|3|3036|4043
+Remanente
+---------
+.0000
+PKIdPoliza|ClavePoliza|Autorizado|Movimientos|Debe|Haber
+----------|-----------|----------|-----------|----|-----
+4043|LR2014|1|2|10.0000|10.0000
+PKIdCheque|NumeroCheque|Estatus|FechaConfirmacionCobro
+----------|------------|-------|----------------------
+1012|HP261204-PAG01|1|NULL

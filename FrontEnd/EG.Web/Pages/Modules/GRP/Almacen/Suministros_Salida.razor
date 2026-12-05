@@ -130,7 +130,10 @@
             <Columns>
                 <TemplateColumn T="DetalleSolicitudSalidaResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.EditNote" Visible="@CanAuthorize" Disabled="@(selectedSolicitud == null || !CanWork(selectedSolicitud))" OnClick="@(() => EditarDetalle(cell.Item))">Registrar entrega</MudButton>
+                        @if (CanAuthorize)
+                        {
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Filled.EditNote"  Disabled="@(selectedSolicitud == null || !CanWork(selectedSolicitud))" OnClick="@(() => EditarDetalle(cell.Item))">Registrar entrega</MudButton>
+                        }
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="DetalleSolicitudSalidaResponse" Title="Bien" Identifier="TipoBienDescripcion" PropertyName="TipoBienDescripcion" SortBy="x => x.TipoBienDescripcion">

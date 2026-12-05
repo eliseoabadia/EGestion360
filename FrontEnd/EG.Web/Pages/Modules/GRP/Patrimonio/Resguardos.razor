@@ -78,19 +78,25 @@
                             RegistroTitulo="@TextOrDash(cell.Item.Folio)"
                             RegistroDescripcion="@($"{TextOrDash(cell.Item.PersonaNombre)} | {TextOrDash(cell.Item.AreaNombre)}")" />
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                            Visible="@CanUpdate"
+
                             Color="Color.Primary"
                             Size="Size.Small"
                             OnClick="@(() => EditItem(cell.Item.PkidResguardo))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            @if (CanDelete)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                            Visible="@CanDelete"
+
                             Color="Color.Error"
                             Size="Size.Small"
                             Disabled="@((cell.Item.TotalBienes ?? 0) > 0)"
                             OnClick="@(() => DeleteItem(cell.Item.PkidResguardo))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>
@@ -162,12 +168,15 @@
                         @(SelectedResguardo.TotalBienes ?? 0) bienes
                     </MudChip>
                     <MudTooltip Text="Editar resguardo">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                        Color="Color.Primary"
                                        Size="Size.Small"
-                                       Visible="@CanUpdate"
+
                                        OnClick="@(() => EditItem(SelectedResguardo.PkidResguardo))"
                                        Class="ml-2" />
+                        }
                     </MudTooltip>
                     <DocumentSupportButton Modulo="Patrimonio"
                                            SubModulo="Resguardos"
@@ -242,11 +251,14 @@
                     <CellTemplate Context="cell">
                         <GridRowActions>
                             <MudTooltip Text="Liberar bien">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.AssignmentReturn"
-                            Visible="@CanUpdate"
+
                             Color="Color.Warning"
                             Size="Size.Small"
                             OnClick="@(() => LiberarDetalle(cell.Item))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>

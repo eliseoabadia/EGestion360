@@ -335,7 +335,7 @@ namespace EG.Business.Services.Almacen
                 .Select(x => x.PkidArea!.Value)
                 .Distinct()
                 .ToListAsync();
-            if (areasUsuario.Count > 0 &&
+            if (!EG.Common.Security.SystemRoles.IsSuperAdmin(_userContext.GetUserPrincipal()) &&
                 (!areasUsuario.Contains(response.FkidAreaSolicitaSis.Value) || !areasUsuario.Contains(response.FkidAreaEntregaSis.Value)))
             {
                 return Failure<SolicitudSalidaResponse>("Las áreas seleccionadas deben estar asignadas al usuario actual.", "AREA_FORBIDDEN");

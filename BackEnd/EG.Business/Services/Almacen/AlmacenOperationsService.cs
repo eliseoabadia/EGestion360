@@ -92,10 +92,17 @@ namespace EG.Business.Services.Almacen
                 await AdjustOrderReceiptAsync(response.FkidDetalleOrdenCompraOrco, response.Cantidad, usuarioActual);
                 _context.Almacens.Add(entity);
                 await _context.SaveChangesAsync();
-                if (transaction is not null)
-                    await transaction.CommitAsync();
-                await NotifyPendingReceiptAsync(response.FkidDetalleOrdenCompraOrco, usuarioActual);
                 var result = await GetByIdAsync(entity.PkidAlmacen);
+                if (!result.Success)
+                    throw new InvalidOperationException("No se pudo comprobar la entrada registrada. Actualiza la consulta antes de reintentar.");
+                if (transaction is not null)
+                {
+                    await transaction.CommitAsync();
+                    // Do not call notification procedures while an external
+                    // transaction is still provisional: their error handling can
+                    // roll back that transaction. Its owner coordinates the notice.
+                    await NotifyPendingReceiptAsync(response.FkidDetalleOrdenCompraOrco, usuarioActual);
+                }
                 result.Message = "Movimiento de almacen registrado correctamente.";
                 return result;
                 });
@@ -472,7 +479,9 @@ namespace EG.Business.Services.Almacen
             var movimientos = await _context.Almacens.AsNoTracking()
                 .Where(x => x.Activo && x.AplicaAlmacen && x.FkidEmpresaSis == empresaId && x.FkidAnioSis == anioId)
                 .GroupBy(x => new { x.FkidTipoBienAlma, x.FkidUnidadesAlma })
-                .Select(g => new { g.Key.FkidTipoBienAlma, g.Key.FkidUnidadesAlma, Cantidad = g.Sum(x => x.Cantidad), Costo = g.Sum(x => x.Costo ?? 0m) })
+                .Select(g => new { g.Key.FkidTipoBienAlma, g.Key.FkidUnidadesAlma, Cantidad = g.Sum(x => x.Cantidad),
+                    Costo = g.Sum(x => x.Cantidad == 0m ? 0m : x.CostoUnitario.HasValue
+                        ? x.Cantidad * x.CostoUnitario.Value : x.Costo ?? 0m) })
                 .ToListAsync();
 
             var cierres = await _context.CierreInventarios.AsNoTracking()
@@ -590,7 +599,9 @@ namespace EG.Business.Services.Almacen
                 .Where(x =>
                     x.PkidOrdenCompraDetalle == response.FkidDetalleOrdenCompraOrco.Value && x.Activo &&
                     x.FkidOrdenCompraOrcoNavigation.Activo &&
-                    x.FkidOrdenCompraOrcoNavigation.FkidEstatusOrdenCompraOrco >= 2 &&
+                    (x.FkidOrdenCompraOrcoNavigation.FkidEstatusOrdenCompraOrco == 2 ||
+                     x.FkidOrdenCompraOrcoNavigation.FkidEstatusOrdenCompraOrco == 3 ||
+                     x.FkidOrdenCompraOrcoNavigation.FkidEstatusOrdenCompraOrco == 4) &&
                     x.FkidOrdenCompraOrcoNavigation.FkidEmpresaSis == response.FkidEmpresaSis &&
                     x.FkidOrdenCompraOrcoNavigation.FkidRequisicionOrcoNavigation.FkidAnioSis == response.FkidAnioSis)
                 .Select(x => new

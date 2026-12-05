@@ -57,9 +57,18 @@
                         <GridRowActions>
                             <GridActionButton Label="Abrir modificación" Icon="@Icons.Material.Filled.OpenInFull" Color="Color.Info" OnClick="@(() => SelectItem(cell.Item))" />
                             <MudIconButton Icon="@Icons.Material.Filled.Send" Disabled="@(!CanSendRequest(cell.Item))" Title="@RequestTooltip(cell.Item)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => Workflow(cell.Item, "enviar-solicitud"))" />
-                            <MudIconButton Icon="@Icons.Material.Filled.Undo" Visible="@CanUpdate" Disabled="@(!CanCancelRequest(cell.Item))" Title="Cancelar solicitud y volver a captura" Size="Size.Small" Color="Color.Warning" OnClick="@(() => Workflow(cell.Item, "cancelar-solicitud"))" />
-                            <MudIconButton Icon="@Icons.Material.Filled.Verified" Visible="@CanAuthorize" Disabled="@(!CanAuthorizeItem(cell.Item))" Title="@AuthorizeTooltip(cell.Item)" Size="Size.Small" Color="Color.Success" OnClick="@(() => Workflow(cell.Item, "autorizar"))" />
-                            <MudIconButton Icon="@Icons.Material.Filled.Cancel" Visible="@CanAuthorize" Disabled="@(!CanRejectItem(cell.Item))" Title="Rechazar solicitud" Size="Size.Small" Color="Color.Error" OnClick="@(() => Workflow(cell.Item, "rechazar"))" />
+                            @if (CanUpdate)
+                            {
+                            <MudIconButton Icon="@Icons.Material.Filled.Undo"  Disabled="@(!CanCancelRequest(cell.Item))" Title="Cancelar solicitud y volver a captura" Size="Size.Small" Color="Color.Warning" OnClick="@(() => Workflow(cell.Item, "cancelar-solicitud"))" />
+                            }
+                            @if (CanAuthorize)
+                            {
+                            <MudIconButton Icon="@Icons.Material.Filled.Verified"  Disabled="@(!CanAuthorizeItem(cell.Item))" Title="@AuthorizeTooltip(cell.Item)" Size="Size.Small" Color="Color.Success" OnClick="@(() => Workflow(cell.Item, "autorizar"))" />
+                            }
+                            @if (CanAuthorize)
+                            {
+                            <MudIconButton Icon="@Icons.Material.Filled.Cancel"  Disabled="@(!CanRejectItem(cell.Item))" Title="Rechazar solicitud" Size="Size.Small" Color="Color.Error" OnClick="@(() => Workflow(cell.Item, "rechazar"))" />
+                            }
                             <DocumentSupportButton Modulo="Presupuesto_Modificado"
                             SubModulo="@SubModuleNameValue"
                             Controlador="EgreAdecuacion"
@@ -67,8 +76,14 @@
                             FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
                             RegistroTitulo="@TextOrDash(cell.Item.Clave)"
                             RegistroDescripcion="@TextOrDash(cell.Item.Justificacion)" />
-                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(cell.Item)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditItem(cell.Item.PkidEgreAdecuacion))" />
-                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(cell.Item)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteItem(cell.Item.PkidEgreAdecuacion))" />
+                            @if (CanUpdate)
+                            {
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"  Disabled="@IsLocked(cell.Item)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditItem(cell.Item.PkidEgreAdecuacion))" />
+                            }
+                            @if (CanDelete)
+                            {
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"  Disabled="@IsLocked(cell.Item)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteItem(cell.Item.PkidEgreAdecuacion))" />
+                            }
                         </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
@@ -138,9 +153,18 @@
                                                RegistroTitulo="@TextOrDash(Selected.Clave)"
                                                RegistroDescripcion="@TextOrDash(Selected.Justificacion)" />
                         <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Send" Disabled="@(Selected == null || !CanSendSelected)" OnClick="@(() => Workflow(Selected!, "enviar-solicitud"))">Solicitar autorizacion</MudButton>
-                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Undo" Visible="@CanUpdate" Disabled="@(Selected == null || !CanCancelSelected)" OnClick="@(() => Workflow(Selected!, "cancelar-solicitud"))">Cancelar solicitud</MudButton>
-                        <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Verified" Visible="@CanAuthorize" Disabled="@(Selected == null || !CanAuthorizeSelected)" OnClick="@(() => Workflow(Selected!, "autorizar"))">Autorizar</MudButton>
-                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Cancel" Visible="@CanAuthorize" Disabled="@(Selected == null || !CanRejectSelected)" OnClick="@(() => Workflow(Selected!, "rechazar"))">Rechazar</MudButton>
+                        @if (CanUpdate)
+                        {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Undo"  Disabled="@(Selected == null || !CanCancelSelected)" OnClick="@(() => Workflow(Selected!, "cancelar-solicitud"))">Cancelar solicitud</MudButton>
+                        }
+                        @if (CanAuthorize)
+                        {
+                        <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Verified"  Disabled="@(Selected == null || !CanAuthorizeSelected)" OnClick="@(() => Workflow(Selected!, "autorizar"))">Autorizar</MudButton>
+                        }
+                        @if (CanAuthorize)
+                        {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Cancel"  Disabled="@(Selected == null || !CanRejectSelected)" OnClick="@(() => Workflow(Selected!, "rechazar"))">Rechazar</MudButton>
+                        }
                         @if (CanCreate)
                         {
                             <MudButton Variant="Variant.Outlined" Color="Color.Success" StartIcon="@Icons.Material.Filled.AddCircleOutline" Disabled="@(SelectedLocked || (!AllowBothMovements && DefaultMovimientoId != 1))" OnClick="@(() => AddDetalle(1))">Ampliacion</MudButton>
@@ -169,7 +193,10 @@
                                 <div class="board-panel-header">
                                     <span>Ampliaciones</span>
                                     <strong>@Money(AmpliacionesTotal)</strong>
-                                    <MudIconButton Icon="@Icons.Material.Filled.AddCircleOutline" Visible="@CanCreate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Success" OnClick="@(() => AddDetalle(1))" />
+                                    @if (CanCreate)
+                                    {
+                                    <MudIconButton Icon="@Icons.Material.Filled.AddCircleOutline"  Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Success" OnClick="@(() => AddDetalle(1))" />
+                                    }
                                 </div>
                                 <div class="board-scroll">
                                     <GenericDataGrid FillAvailableHeight="false" TItem="EgreAdecuacionDetalleResponse" @ref="aumentosTable" Title="Ampliaciones" ServerDataFunc="LoadAumentosData" SearchString="@detalleSearch" SearchStringChanged="s => detalleSearch = s" OnSearch="ReloadDetalle" ShowExportButton="false">
@@ -177,7 +204,13 @@
                 <TemplateColumn T="EgreAdecuacionDetalleResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
                         <GridRowActions>
-                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(cell.Item.PkidEgreAdecuacionDetalle, 1))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(cell.Item.PkidEgreAdecuacionDetalle))" />
+                            @if (CanUpdate)
+                            {
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"  Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(cell.Item.PkidEgreAdecuacionDetalle, 1))" />@if (CanDelete)
+{
+
+                            }<MudIconButton Icon="@Icons.Material.Filled.Delete"  Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(cell.Item.PkidEgreAdecuacionDetalle))" />
+}
                         </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
@@ -206,7 +239,10 @@
                                 <div class="board-panel-header">
                                     <span>Reducciones</span>
                                     <strong>@Money(ReduccionesTotal)</strong>
-                                    <MudIconButton Icon="@Icons.Material.Filled.RemoveCircleOutline" Visible="@CanCreate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Warning" OnClick="@(() => AddDetalle(2))" />
+                                    @if (CanCreate)
+                                    {
+                                    <MudIconButton Icon="@Icons.Material.Filled.RemoveCircleOutline"  Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Warning" OnClick="@(() => AddDetalle(2))" />
+                                    }
                                 </div>
                                 <div class="board-scroll">
                                     <GenericDataGrid FillAvailableHeight="false" TItem="EgreAdecuacionDetalleResponse" @ref="reduccionesTable" Title="Reducciones" ServerDataFunc="LoadReduccionesData" SearchString="@detalleSearch" SearchStringChanged="s => detalleSearch = s" OnSearch="ReloadDetalle" ShowExportButton="false">
@@ -214,7 +250,13 @@
                 <TemplateColumn T="EgreAdecuacionDetalleResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
                         <GridRowActions>
-                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(cell.Item.PkidEgreAdecuacionDetalle, 2))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(cell.Item.PkidEgreAdecuacionDetalle))" />
+                            @if (CanUpdate)
+                            {
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"  Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(cell.Item.PkidEgreAdecuacionDetalle, 2))" />@if (CanDelete)
+{
+
+                            }<MudIconButton Icon="@Icons.Material.Filled.Delete"  Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(cell.Item.PkidEgreAdecuacionDetalle))" />
+}
                         </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
@@ -248,7 +290,10 @@
                                 <div class="board-panel-header">
                                     <span>Movimientos</span>
                                     <strong>@Money(Math.Abs(_detalles.Sum(x => x.Total ?? 0m)))</strong>
-                                    <MudIconButton Icon="@Icons.Material.Filled.AddCircleOutline" Visible="@CanCreate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Success" OnClick="@(() => AddDetalle(DefaultMovimientoId))" />
+                                    @if (CanCreate)
+                                    {
+                                    <MudIconButton Icon="@Icons.Material.Filled.AddCircleOutline"  Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Success" OnClick="@(() => AddDetalle(DefaultMovimientoId))" />
+                                    }
                                 </div>
                                 <div class="board-scroll">
                                     <GenericDataGrid FillAvailableHeight="false" TItem="EgreAdecuacionDetalleResponse" @ref="detalleTable" Title="Detalle" ServerDataFunc="LoadDetalleData" SearchString="@detalleSearch" SearchStringChanged="s => detalleSearch = s" OnSearch="ReloadDetalle" ShowExportButton="false">
@@ -256,7 +301,13 @@
                 <TemplateColumn T="EgreAdecuacionDetalleResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
                         <GridRowActions>
-                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(cell.Item.PkidEgreAdecuacionDetalle, DefaultMovimientoId))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(cell.Item.PkidEgreAdecuacionDetalle))" />
+                            @if (CanUpdate)
+                            {
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"  Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(cell.Item.PkidEgreAdecuacionDetalle, DefaultMovimientoId))" />@if (CanDelete)
+{
+
+                            }<MudIconButton Icon="@Icons.Material.Filled.Delete"  Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(cell.Item.PkidEgreAdecuacionDetalle))" />
+}
                         </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>

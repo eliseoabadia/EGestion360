@@ -1,0 +1,4 @@
+﻿Resultado                                            Clave1     Clave2    
+---------------------------------------------------- ---------- ----------
+PASS: clave ocupada omitida y dos reservas distintas 14         15        
+PASS: contador de prueba revertido

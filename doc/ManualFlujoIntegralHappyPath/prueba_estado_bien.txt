@@ -1,0 +1,9 @@
+ResultJson                                                                                                                                                                                                                                                      
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+{"Tipo":"OK","Mensaje":"Bien registrado correctamente.","Liga":"idBien:18297"}                                                                                                                                                                                  
+PASS: localizado sin resguardo permanece disponible
+ResultJson                                                                                                                                                                                                                                                      
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+{"Tipo":"OK","Mensaje":"Bien registrado correctamente.","Liga":"idBien:18298"}                                                                                                                                                                                  
+PASS: resguardo inicial genera estado y detalle consistentes
+ROLLBACK: ninguna alta de esta prueba queda guardada

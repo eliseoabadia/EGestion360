@@ -1,4 +1,4 @@
-﻿using EG.Business.Services.Adquisicion;
+using EG.Business.Services.Adquisicion;
 using EG.Business.Services.PresupuestoModificado;
 using EG.Business.Services;
 using EG.Common.Exceptions;
@@ -638,7 +638,7 @@ namespace EG.Business.Services.CuentasXPagar
         }
     }
 
-    public class ChequeOperationsService : StoredProcedureCrudOperationsService<Cheque, VwCheque, ChequeDto, ChequeResponse>, global::EG.Business.Interfaces.Operations.IChequeOperations
+    public partial class ChequeOperationsService : StoredProcedureCrudOperationsService<Cheque, VwCheque, ChequeDto, ChequeResponse>, global::EG.Business.Interfaces.Operations.IChequeOperations
     {
         private readonly EGestionContext _context;
         private readonly IUserContextService _userContext;
@@ -653,7 +653,9 @@ namespace EG.Business.Services.CuentasXPagar
         {
             if (!await CurrentIds().AnyAsync(x => x == id))
                 return Failure<ChequeResponse>("Cheque no encontrado en la empresa y ejercicio activos.", "NOT_FOUND");
-            return await base.GetByIdAsync(id);
+            var result = await base.GetByIdAsync(id);
+            await HydrateCobroAsync(result);
+            return result;
         }
 
         public override async Task<PagedResult<ChequeResponse>> GetAllPaginadoAsync(PagedRequest request)
@@ -681,13 +683,21 @@ namespace EG.Business.Services.CuentasXPagar
             var validation = await ValidateChequeAsync(response, null);
             if (validation != null)
                 return validation;
-            response.Estatus = 3;
+            response.Estatus = 1;
             var strategy = _context.Database.CreateExecutionStrategy();
             return await strategy.ExecuteAsync(async () =>
             {
-                await using var transaction = await _context.Database.BeginTransactionAsync();
+                await using var transaction = _context.Database.CurrentTransaction is null ? await _context.Database.BeginTransactionAsync() : null;
                 try
                 {
+                    // Serialize payment creation for this CLC before creating its journal.
+                    var payable = await _context.Clcs.FromSqlInterpolated($"SELECT * FROM PRES.CLC WITH (UPDLOCK, HOLDLOCK) WHERE PKIdCLC={response.FkidClcPres} AND FKIdEmpresa_SIS={response.FkidEmpresaSis}")
+                        .AsNoTracking().SingleOrDefaultAsync();
+                    if (payable is null || !payable.Activo || payable.Estatus != 3)
+                    {
+                        if (transaction != null) await transaction.RollbackAsync();
+                        return Failure<ChequeResponse>("La CLC ya cambió o ya tiene su pago registrado. Recarga antes de continuar.", "INVALID_STATUS");
+                    }
                     var clcContratoId = await _context.Clcs.AsNoTracking().Where(x => x.PkidClc == response.FkidClcPres).Select(x => x.FkidContratoPres).FirstAsync();
                     var poliza = await CuentasXPagarBudgetPosting.CreateAsync(_context, clcContratoId, response.FechaEmision, CuentasXPagarBudgetStage.Pagado, response.Partidas.Select(x => (x.FkidPartidaConta, x.MontoPagado)), usuarioActual);
                     response.FkidPolizaConta = poliza.PkidPoliza;
@@ -695,7 +705,7 @@ namespace EG.Business.Services.CuentasXPagar
                     response.PkidCheque = result.Data?.PkidCheque ?? result.Items?.FirstOrDefault()?.PkidCheque ?? response.PkidCheque;
                     if (!result.Success || response.PkidCheque <= 0)
                     {
-                        await transaction.RollbackAsync();
+                        if (transaction != null) await transaction.RollbackAsync();
                         return result;
                     }
 
@@ -710,12 +720,12 @@ namespace EG.Business.Services.CuentasXPagar
                     clc.FechaModificacion = DateTime.Now;
                     clc.UsuarioModificacion = usuarioActual;
                     await _context.SaveChangesAsync();
-                    await transaction.CommitAsync();
+                    if (transaction != null) await transaction.CommitAsync();
                     return await GetByIdAsync(response.PkidCheque);
                 }
                 catch (Exception ex)
                 {
-                    await transaction.RollbackAsync();
+                    if (transaction != null) await transaction.RollbackAsync();
                     return Failure<ChequeResponse>($"No fue posible registrar la provision completa: {ex.GetBaseException().Message}", "TRANSACTION_FAILED");
                 }
             });
@@ -729,7 +739,7 @@ namespace EG.Business.Services.CuentasXPagar
             var current = await _context.Cheques.AsNoTracking().FirstOrDefaultAsync(x => x.PkidCheque == id && x.Activo && x.FkidEmpresaSis == empresaId.Value);
             if (current == null)
                 return Failure<ChequeResponse>("Cheque o transferencia no encontrado.", "NOT_FOUND");
-            if (current.Estatus >= 2)
+            if (current.Estatus >= 2 || current.FkidPolizaConta > 0)
                 return Failure<ChequeResponse>("La provision de pago ya fue autorizada y no puede modificarse.", "LOCKED");
             var validation = await ValidateChequeAsync(response, id);
             return validation ?? await base.UpdateAsync(id, response, usuarioActual);
@@ -743,7 +753,7 @@ namespace EG.Business.Services.CuentasXPagar
             var current = await _context.Cheques.AsNoTracking().FirstOrDefaultAsync(x => x.PkidCheque == id && x.Activo && x.FkidEmpresaSis == empresaId.Value);
             if (current == null)
                 return Failure<bool>("Cheque o transferencia no encontrado.", "NOT_FOUND");
-            if (current.Estatus >= 2)
+            if (current.Estatus >= 2 || current.FkidPolizaConta > 0)
                 return Failure<bool>("La provision de pago ya fue autorizada y no puede eliminarse.", "LOCKED");
             return await base.DeleteAsync(id);
         }
@@ -759,7 +769,7 @@ namespace EG.Business.Services.CuentasXPagar
             var cheque = await _context.Cheques.AsNoTracking().FirstOrDefaultAsync(x => x.PkidCheque == id && x.FkidEmpresaSis == empresaId.Value);
             if (cheque == null)
                 return Failure<ChequeResponse>("Cheque o transferencia no encontrado.", "NOT_FOUND");
-            if (cheque.Estatus < 2)
+            if (cheque.Estatus < 2 && cheque.FkidPolizaConta <= 0)
                 return Failure<ChequeResponse>("El cheque todavía es editable; el regreso completo aplica después de su autorización.", "BUSINESS_RULE");
             try
             {
@@ -886,7 +896,7 @@ namespace EG.Business.Services.CuentasXPagar
         public override async Task<PagedResult<bool>> DeleteAsync(int id)
         {
             var company = _userContext.GetCurrentEmpresaId();
-            var editable = await _context.ChequePartidas.AsNoTracking().AnyAsync(x => x.PkidChequePartida == id && x.Activo && x.FkidEmpresaSis == company && x.FkidChequePresNavigation.Activo && x.FkidChequePresNavigation.Estatus < 2 && x.FkidChequePresNavigation.FkidEmpresaSis == company);
+            var editable = await _context.ChequePartidas.AsNoTracking().AnyAsync(x => x.PkidChequePartida == id && x.Activo && x.FkidEmpresaSis == company && x.FkidChequePresNavigation.Activo && x.FkidChequePresNavigation.Estatus < 2 && x.FkidChequePresNavigation.FkidPolizaConta <= 0 && x.FkidChequePresNavigation.FkidEmpresaSis == company);
             return editable ? await base.DeleteAsync(id) : Failure<bool>("La partida no existe o el cheque ya no es editable.", "LOCKED");
         }
 
@@ -896,7 +906,7 @@ namespace EG.Business.Services.CuentasXPagar
             response.FkidEmpresaSis = company;
             if (response.MontoPagado <= 0)
                 return Failure<ChequePartidaResponse>("El monto pagado debe ser mayor a cero.", "VALIDATION");
-            var cheque = await _context.Cheques.AsNoTracking().FirstOrDefaultAsync(x => x.PkidCheque == response.FkidChequePres && x.Activo && x.Estatus < 2 && x.FkidEmpresaSis == company);
+            var cheque = await _context.Cheques.AsNoTracking().FirstOrDefaultAsync(x => x.PkidCheque == response.FkidChequePres && x.Activo && x.Estatus < 2 && x.FkidPolizaConta <= 0 && x.FkidEmpresaSis == company);
             if (cheque == null)
                 return Failure<ChequePartidaResponse>("El cheque no existe o ya no es editable.", "LOCKED");
             var detalle = await _context.Clcdetalles.AsNoTracking().FirstOrDefaultAsync(x => x.PkidClcdetalle == response.FkidClcdetallePres && x.FkidClcPres == cheque.FkidClcPres && x.FkidEmpresaSis == company && x.Activo);

@@ -1,4 +1,4 @@
-﻿@page "/Contratos/Estado_Contrato"
+@page "/Contratos/Estado_Contrato"
 @page "/Adquisiciones/Contratos/Estado_Contrato"
 @page "/Adquisiciones/Contratos/Registro_Compromiso"
 @using System.Globalization
@@ -88,35 +88,47 @@
                         RegistroTitulo="@TextOrDash(cell.Item.NumeroContrato)"
                         RegistroDescripcion="@($"{TextOrDash(cell.Item.ProveedorNombre)} | {TextOrDash(cell.Item.Descripcion)}")"
                         CanManage="@(!IsLocked(cell.Item))" />
+                        @if (CanAuthorize)
+                        {
                         <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Verified"
-                        Visible="@CanAuthorize"
+
                         Disabled="@(!CanAuthorizeItem(cell.Item))"
                         Color="Color.Success"
                         Size="Size.Small"
                         OnClick="@(() => Autorizar(cell.Item))" >Autorizar contrato</MudButton>
+                        }
                         <MudTooltip Text="Liberar remanente y cerrar">
+                        @if (CanAuthorize)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.PriceCheck"
-                        Visible="@CanAuthorize"
+
                         Disabled="@(!CanReleaseItem(cell.Item))"
                         Color="Color.Warning"
                         Size="Size.Small"
                         OnClick="@(() => LiberarRemanente(cell.Item))" />
+                        }
                         </MudTooltip>
                         <MudTooltip Text="Editar borrador">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Rule"
-                        Visible="@CanUpdate"
+
                         Disabled="@IsLocked(cell.Item)"
                         Color="Color.Primary"
                         Size="Size.Small"
                         OnClick="@(() => EditItem(cell.Item.PkidContrato))" />
+                        }
                         </MudTooltip>
                         <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                        @if (CanDelete)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@CanDelete"
+
                         Disabled="@IsLocked(cell.Item)"
                         Color="Color.Error"
                         Size="Size.Small"
                         OnClick="@(() => DeleteItem(cell.Item.PkidContrato))" />
+                        }
                         </MudTooltip>
                     </CellTemplate>
                 </TemplateColumn>

@@ -47,7 +47,7 @@
             <GenericDataGrid FillAvailableHeight="false" TItem="AlmacenResponse"
                           @ref="table"
                           Title="Existencias"
-                          SearchPlaceholder="Buscar por clave, bien, area, factura o lote..."
+                          SearchPlaceholder="Buscar por clave, bien, CUCOP o CABMS..."
                           ShowExportButton="@CanExport"
                           ServerDataFunc="LoadServerData"
                           ExportFunc="ExportToExcel"
@@ -64,7 +64,7 @@
                     <CellTemplate Context="cell">
                         <div class="main-cell">@TextOrDash(cell.Item.TipoBienDescripcion)</div>
                         <span>@TextOrDash(cell.Item.TipoBienClave)</span>
-                        <span>@TextOrDash(cell.Item.AreaNombre)</span>
+
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="AlmacenResponse" Title="Disponible" Identifier="Cantidad" PropertyName="Cantidad" SortBy="x => x.Cantidad">
@@ -79,25 +79,19 @@
                         <span>CU @Qty(cell.Item.CostoUnitario ?? 0m)</span>
                     </CellTemplate>
                 </TemplateColumn>
-                <TemplateColumn T="AlmacenResponse" Title="Ingreso" Identifier="FechaEntrada" PropertyName="FechaEntrada" SortBy="x => x.FechaEntrada">
+                <TemplateColumn T="AlmacenResponse" Title="Clasificación" Identifier="Clasificacion" Sortable="false" Filterable="false">
                     <CellTemplate Context="cell">
-                        <div class="main-cell">@cell.Item.FechaEntrada.ToString("dd/MM/yyyy")</div>
-                        <span>@DateOrDash(cell.Item.FechaCaducidad)</span>
-                    </CellTemplate>
-                </TemplateColumn>
-                <TemplateColumn T="AlmacenResponse" Title="Referencia" Identifier="__column_5" Sortable="false" Filterable="false">
-                    <CellTemplate Context="cell">
-                        <div class="main-cell">@TextOrDash(cell.Item.Factura)</div>
-                        <span>@TextOrDash(cell.Item.Remision)</span>
-                        <span>@TextOrDash(cell.Item.Lote)</span>
+                        <div class="main-cell">Partida @TextOrDash(cell.Item.PartidaClave)</div>
+                        <span>CUCOP @TextOrDash(cell.Item.Cucop)</span>
+                        <span>CABMS @TextOrDash(cell.Item.Cabms)</span>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="AlmacenResponse" Title="Estado" Identifier="__column_6" Sortable="false" Filterable="false">
                     <CellTemplate Context="cell">
-                        <MudChip T="string" Size="Size.Small" Color="@(cell.Item.Cantidad > 0 ? Color.Success : Color.Error)">
-                        @(cell.Item.Cantidad > 0 ? "Disponible" : "Sin existencia")
+                        <MudChip T="string" Size="Size.Small" Color="@(cell.Item.Cantidad <= 0 ? Color.Error : cell.Item.EstadoExistencia == "Disponible" ? Color.Success : Color.Warning)">
+                        @TextOrDash(cell.Item.EstadoExistencia)
                         </MudChip>
-                        <span>@TextOrDash(cell.Item.MotivoDescripcion)</span>
+
                     </CellTemplate>
                 </TemplateColumn>
             </Columns>
@@ -181,6 +175,7 @@
             var response = await Service.GetAllPaginadoAsync(CurrentPage, PageSize, SearchString, SortLabel, SortDirection, filters);
             Elements = response?.Items?.ToList() ?? new List<AlmacenResponse>();
             TotalCount = response?.Success == true ? response.TotalCount : 0;
+            await InvokeAsync(StateHasChanged);
             return new TableData<AlmacenResponse> { Items = Elements, TotalItems = TotalCount };
         }
         finally
@@ -197,14 +192,13 @@
         {
             x.Clave,
             Bien = x.TipoBienDescripcion,
-            Area = x.AreaNombre,
+            Partida = x.PartidaClave,
+            x.Cucop,
+            x.Cabms,
             x.Cantidad,
             x.CostoUnitario,
             x.Costo,
-            Fecha = x.FechaEntrada.ToString("dd/MM/yyyy"),
-            x.Factura,
-            x.Remision,
-            x.Lote
+            x.EstadoExistencia
         });
     }
 

@@ -264,7 +264,7 @@ namespace EG.ApiCoreBS.Controllers.Platform.FirmaDocumental
 
         private byte[] ExportPolizaPdf(int polizaId, int usuarioActual, int? empresaId)
         {
-            var reportIdentifier = $"{ReportKeys.Poliza}?pk={polizaId}&IdEmpleado={usuarioActual}";
+            var reportIdentifier = $"{ReportKeys.Poliza}?pk={polizaId}&IdEmpleado={usuarioActual}&SoloPoliza=true";
             if (empresaId.HasValue)
             {
                 reportIdentifier += $"&IdEmpresa={empresaId.Value}";

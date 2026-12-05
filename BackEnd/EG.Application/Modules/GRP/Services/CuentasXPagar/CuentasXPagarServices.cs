@@ -80,6 +80,7 @@ public class CLCFacturaAppService(global::EG.Business.Services.CuentasXPagar.CLC
 public class ChequeAppService(global::EG.Business.Services.CuentasXPagar.ChequeOperationsService service) : global::EG.Application.Interfaces.Adquisicion.IAdquisicionCrudAppService<global::EG.Domain.DTOs.Responses.CuentasXPagar.ChequeResponse>, global::EG.Application.Interfaces.CuentasXPagar.IChequeAppService
 
 {
+    public Task<global::EG.Common.GenericModel.PagedResult<global::EG.Domain.DTOs.Responses.CuentasXPagar.ChequeResponse>> ConfirmarCobroAsync(int id, global::EG.Domain.DTOs.Requests.CuentasXPagar.ConfirmarCobroRequest request) => service.ConfirmarCobroAsync(id, request);
     public global::System.Threading.Tasks.Task<global::EG.Common.GenericModel.PagedResult<global::EG.Domain.DTOs.Responses.CuentasXPagar.ChequeResponse>> GetAllAsync() => service.GetAllAsync();
     public global::System.Threading.Tasks.Task<global::EG.Common.GenericModel.PagedResult<global::EG.Domain.DTOs.Responses.CuentasXPagar.ChequeResponse>> GetByIdAsync(global::System.Int32 id) => service.GetByIdAsync(id);
     public global::System.Threading.Tasks.Task<global::EG.Common.GenericModel.PagedResult<global::EG.Domain.DTOs.Responses.CuentasXPagar.ChequeResponse>> GetAllPaginadoAsync(global::EG.Common.GenericModel.PagedRequest request) => service.GetAllPaginadoAsync(request);

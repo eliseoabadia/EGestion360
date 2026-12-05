@@ -6,6 +6,7 @@ namespace EG.Business.Interfaces;
 
 public interface IPolizaOperations
 {
+    Task<PagedResult<bool>> AutorizarAsync(int id);
     Task<PagedResult<PolizaResponse>> GetAllAsync();
     Task<PagedResult<PolizaResponse>> GetByIdAsync(int id);
     Task<PagedResult<PolizaResponse>> CreateAsync(PolizaResponse response, int usuarioActual);

@@ -8,6 +8,7 @@ namespace EG.ApiCoreBS.Services.Contabilidad;
 
 public sealed class PolizaService(IPolizaOperations service) : IPolizaService
 {
+    public Task<PagedResult<bool>> AutorizarAsync(int id) => service.AutorizarAsync(id);
     public Task<PagedResult<PolizaResponse>> GetAllAsync() => service.GetAllAsync();
     public Task<PagedResult<PolizaResponse>> GetByIdAsync(int id) => service.GetByIdAsync(id);
     public Task<PagedResult<PolizaResponse>> CreateAsync(PolizaResponse response, int usuarioActual) => service.CreateAsync(response, usuarioActual);

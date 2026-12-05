@@ -1,0 +1,31 @@
+@using EG.Domain.DTOs.Requests.CuentasXPagar
+@using EG.Web.Pages.Shared
+@using MudBlazor
+
+<BaseCrudDialog TItem="ConfirmarCobroRequest" Title="Confirmar cobro" ActionText="Confirmar cobro" OnConfirm="ConfirmAsync">
+    <MudText Typo="Typo.body2" Class="mb-3">@NumeroCheque. Confirma únicamente con la comprobación del cobro. Esta acción registra la confirmación y no envía instrucciones al banco.</MudText>
+    <MudForm @ref="form">
+        <MudDatePicker @bind-Date="date" Label="Fecha de cobro" Required="true" RequiredError="Indica la fecha del cobro." Variant="Variant.Outlined" />
+        <MudTextField T="string" @bind-Value="reference" Immediate="true" Label="Referencia bancaria del cobro" Required="true" RequiredError="Indica la referencia de comprobación." MaxLength="200" Variant="Variant.Outlined" Class="mt-3" />
+    </MudForm>
+    @if (!string.IsNullOrWhiteSpace(error)) { <MudAlert Severity="Severity.Warning" Class="mt-3">@error</MudAlert> }
+</BaseCrudDialog>
+
+@code {
+    [Parameter] public string NumeroCheque { get; set; } = "";
+    [Parameter] public DateTime FechaEmision { get; set; }
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+    private MudForm form = null!;
+    private DateTime? date;
+    private string reference = "";
+    private string? error;
+    private async Task ConfirmAsync()
+    {
+        await form.Validate();
+        if (!form.IsValid || date is null) return;
+        if (date.Value.Date < FechaEmision.Date || date.Value.Date > DateTime.Today)
+        { error = "La fecha debe estar entre la emisión del cheque y hoy."; return; }
+        if (string.IsNullOrWhiteSpace(reference)) { error = "Indica la referencia de comprobación."; return; }
+        MudDialog.Close(DialogResult.Ok(new ConfirmarCobroRequest { FechaCobro = DateOnly.FromDateTime(date.Value), Referencia = reference.Trim() }));
+    }
+}

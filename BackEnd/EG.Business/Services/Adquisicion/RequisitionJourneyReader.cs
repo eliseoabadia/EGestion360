@@ -32,11 +32,13 @@ public static class RequisitionJourneyReader
             && requisition.Any(r => r.PkidRequisicion == x.FkidRequisicionOrco));
         result.Steps.Add(new("Cotización", quotes > 0, quotes > 0 ? $"{quotes} registrada(s)" : "Sin cotización registrada"));
         result.Steps.Add(new("Suficiencia", await authorizations.AnyAsync(), "Palomita cuando existe autorización vigente"));
-        result.Steps.Add(new("Compromiso", await commitments.AnyAsync(x => x.Estatus == 2), "Palomita cuando existe compromiso autorizado"));
+        result.Steps.Add(new("Compromiso", await commitments.AnyAsync(x => x.Estatus == 2 || x.Estatus == 3), "Compromiso autorizado o concluido"));
         var orderCount = await orders.CountAsync();
         var authorizedOrders = await orders.CountAsync(x => x.FkidEstatusOrdenCompraOrco == 2);
+        var partialOrders = await orders.CountAsync(x => x.FkidEstatusOrdenCompraOrco == 3);
+        var completedOrders = await orders.CountAsync(x => x.FkidEstatusOrdenCompraOrco == 4);
         result.Steps.Add(new("Orden de compra", orderCount > 0,
-            orderCount == 0 ? "Sin orden registrada" : $"{orderCount} creada(s); {authorizedOrders} por surtir"));
+            orderCount == 0 ? "Sin orden registrada" : $"{orderCount} creada(s); {authorizedOrders} por surtir; {partialOrders} parcial(es); {completedOrders} surtida(s)"));
         var lines = context.OrdenCompraDetalles.AsNoTracking().Where(x => x.Activo
             && orders.Any(o => o.PkidOrdenCompra == x.FkidOrdenCompraOrco));
         var hasLines = await lines.AnyAsync();

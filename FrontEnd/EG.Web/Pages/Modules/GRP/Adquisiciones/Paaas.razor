@@ -1,4 +1,4 @@
-﻿@page "/Adquisiciones/Programa_Anual"
+@page "/Adquisiciones/Programa_Anual"
 @using System.Globalization
 @using EG.Domain.DTOs.Responses.Adquisicion
 @using EG.Web.Pages.Shared
@@ -67,18 +67,24 @@
                             RegistroTitulo="@cell.Item.Descripcion"
                             RegistroDescripcion="@($"{TextOrDash(cell.Item.ClaveNombre)} · {TextOrDash(cell.Item.AreaNombre)}")" />
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            @if (CanUpdate && !cell.Item.BloqueadoPorEstudioMercado)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                            Visible="@(CanUpdate && !cell.Item.BloqueadoPorEstudioMercado)"
+
                             Color="Color.Primary"
                             Size="Size.Small"
                             OnClick="@(() => EditItem(cell.Item.PkidPaaas))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            @if (CanDelete && !cell.Item.BloqueadoPorEstudioMercado)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                            Visible="@(CanDelete && !cell.Item.BloqueadoPorEstudioMercado)"
+
                             Color="Color.Error"
                             Size="Size.Small"
                             OnClick="@(() => DeleteItem(cell.Item.PkidPaaas))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>
@@ -175,11 +181,14 @@
                                                       Color="Color.Primary"
                                                       Visible="@CanUpdate" />
                             <MudTooltip Text="Editar programa">
+                                @if (CanUpdate && !SelectedPaaa.BloqueadoPorEstudioMercado)
+                                {
                                 <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                                Color="Color.Primary"
                                                Size="Size.Small"
-                                               Visible="@(CanUpdate && !SelectedPaaa.BloqueadoPorEstudioMercado)"
+
                                                OnClick="@(() => EditItem(SelectedPaaa.PkidPaaas))" />
+                                }
                             </MudTooltip>
 
                         </div>
@@ -272,11 +281,14 @@
                             OnClick="@(() => SelectPartida(cell.Item))" />
                             </MudTooltip>
                             <MudTooltip Text="Eliminar partida">
+                            @if (CanDelete && !SelectedPaaa.BloqueadoPorEstudioMercado)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                            Visible="@(CanDelete && !SelectedPaaa.BloqueadoPorEstudioMercado)"
+
                             Color="Color.Error"
                             Size="Size.Small"
                             OnClick="@(() => DeletePartida(cell.Item))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>
@@ -325,18 +337,24 @@
                     <CellTemplate Context="cell">
                         <GridRowActions>
                             <MudTooltip Text="Editar bien o servicio">
+                            @if (CanUpdate && !SelectedPaaa.BloqueadoPorEstudioMercado)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                            Visible="@(CanUpdate && !SelectedPaaa.BloqueadoPorEstudioMercado)"
+
                             Color="Color.Primary"
                             Size="Size.Small"
                             OnClick="@(() => EditBien(cell.Item))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="Eliminar bien o servicio">
+                            @if (CanDelete && !SelectedPaaa.BloqueadoPorEstudioMercado)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                            Visible="@(CanDelete && !SelectedPaaa.BloqueadoPorEstudioMercado)"
+
                             Color="Color.Error"
                             Size="Size.Small"
                             OnClick="@(() => DeleteBien(cell.Item))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>

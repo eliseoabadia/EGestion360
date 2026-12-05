@@ -1,4 +1,4 @@
-﻿@page "/rh/configuracion/sexo"
+@page "/rh/configuracion/sexo"
 @page "/sis/sexo"
 @page "/rh/configuracion/tipo-sangre"
 @page "/sis/tiposangre"
@@ -91,10 +91,16 @@
                       CellValueFunc="@((item, column) => NominaCatalogUi.FormatValue(column.GetValue(item)))">
             <RowActions Context="item">
                 <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
-                <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Color="Color.Primary" Size="Size.Small" Disabled="@IsBusy" OnClick="@(() => EditItem(item.PkidCatalogoSimple))" />
+                @if (CanUpdate)
+                {
+                <MudIconButton Icon="@Icons.Material.Filled.Edit"  Color="Color.Primary" Size="Size.Small" Disabled="@IsBusy" OnClick="@(() => EditItem(item.PkidCatalogoSimple))" />
+                }
                 </MudTooltip>
                 <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
-                <MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Color="Color.Error" Size="Size.Small" Disabled="@IsBusy" OnClick="@(() => DeleteItem(item.PkidCatalogoSimple))" />
+                @if (CanDelete)
+                {
+                <MudIconButton Icon="@Icons.Material.Filled.Delete"  Color="Color.Error" Size="Size.Small" Disabled="@IsBusy" OnClick="@(() => DeleteItem(item.PkidCatalogoSimple))" />
+                }
                 </MudTooltip>
             </RowActions>
         </GenericDataGrid>

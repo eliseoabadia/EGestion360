@@ -9,7 +9,8 @@ namespace EG.UnidTest.Business;
 
 public sealed class OrderReceiptSqlTests
 {
-    private const string Connection = "Data Source=.;Initial Catalog=GestionEmpresarial;Integrated Security=True;TrustServerCertificate=True;Application Name=EGestion360-Receipt-Test;Connect Timeout=5";
+    private static readonly string Connection = Environment.GetEnvironmentVariable("EG_DEV_SQL_TEST_CONNECTION")
+        ?? "Data Source=.;Initial Catalog=GestionEmpresarial;Integrated Security=True;TrustServerCertificate=True;Application Name=EGestion360-Receipt-Test;Connect Timeout=5";
     private static readonly string Prefix = "EG_DEV_RECEIPT_" + Guid.NewGuid().ToString("N");
 
     [DevelopmentSqlFact]
@@ -22,25 +23,26 @@ public sealed class OrderReceiptSqlTests
         {
             await ExecuteAsync(connection, $"""
                 CREATE TABLE dbo.[{Prefix}Req] (Id int PRIMARY KEY, YearId int NOT NULL);
-                CREATE TABLE dbo.[{Prefix}Order] (Id int PRIMARY KEY, CompanyId int NOT NULL, ReqId int NOT NULL, StatusId int NOT NULL, Active bit NOT NULL);
+                CREATE TABLE dbo.[{Prefix}Order] (Id int PRIMARY KEY, CompanyId int NOT NULL, ReqId int NOT NULL, StatusId int NOT NULL, Active bit NOT NULL, FechaModificacion datetime2 NULL, UsuarioModificacion int NULL);
                 CREATE TABLE dbo.[{Prefix}Detail] (Id int PRIMARY KEY, OrderId int NOT NULL, Requested decimal(20,4) NOT NULL, Received decimal(20,4) NOT NULL, Active bit NOT NULL, ModifiedAt datetime2 NULL, ModifiedBy int NULL);
                 INSERT dbo.[{Prefix}Req] VALUES (1,2026);
-                INSERT dbo.[{Prefix}Order] VALUES (1,7,1,2,1);
+                INSERT dbo.[{Prefix}Order] VALUES (1,7,1,2,1,NULL,NULL);
                 INSERT dbo.[{Prefix}Detail] VALUES (1,1,5,0,1,NULL,NULL);
+                INSERT dbo.[{Prefix}Detail] VALUES (2,1,2,0,1,NULL,NULL),(3,1,100,0,0,NULL,NULL);
                 """);
 
             // Modelo y escritor reales; sólo se remapean tres tablas a fixtures
             // vacíos y propios. No se copian ni modifican documentos existentes.
             await using (var warmup = CreateContext()) { _ = warmup.Model; }
             var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            var attempts = Enumerable.Range(0, 16).Select(async _ =>
+            var attempts = Enumerable.Range(0, 20).Select(async attempt =>
             {
                 await using var context = CreateContext();
                 await gate.Task;
                 await using var transaction = await context.Database.BeginTransactionAsync();
                 try
                 {
-                    await OrderReceiptWriter.ApplyAsync(context, new FixedUserContext(42, 7, 2026), 1, 1m, 42);
+                    await OrderReceiptWriter.ApplyAsync(context, new FixedUserContext(42, 7, 2026), attempt < 16 ? 1 : 2, 1m, 42);
                     await transaction.CommitAsync();
                     return true;
                 }
@@ -52,18 +54,22 @@ public sealed class OrderReceiptSqlTests
             }).ToArray();
             gate.SetResult();
             var results = await Task.WhenAll(attempts);
-            Assert.Equal(5, results.Count(accepted => accepted));
-            Assert.Equal(11, results.Count(accepted => !accepted));
+            Assert.Equal(7, results.Count(accepted => accepted));
+            Assert.Equal(13, results.Count(accepted => !accepted));
             Assert.Equal(5m, await ReadReceivedAsync(connection));
+            Assert.Equal(4, await ReadStatusAsync(connection));
 
             await ExecuteAsync(connection, $"UPDATE dbo.[{Prefix}Detail] SET Received=0;");
+            await ExecuteAsync(connection, $"UPDATE dbo.[{Prefix}Order] SET StatusId=2;");
             await using (var context = CreateContext())
             {
                 await using var transaction = await context.Database.BeginTransactionAsync();
                 await OrderReceiptWriter.ApplyAsync(context, new FixedUserContext(42, 7, 2026), 1, 3m, 42);
+                Assert.Equal(3, await context.OrdenCompras.Select(x => x.FkidEstatusOrdenCompraOrco).SingleAsync());
                 await transaction.RollbackAsync();
             }
             Assert.Equal(0m, await ReadReceivedAsync(connection));
+            Assert.Equal(2, await ReadStatusAsync(connection));
 
             foreach (var scenario in new[] { (99, 2026, 1m), (7, 2030, 1m), (7, 2026, -1m), (7, 2026, 6m) })
             {
@@ -73,6 +79,17 @@ public sealed class OrderReceiptSqlTests
                     context, new FixedUserContext(42, scenario.Item1, scenario.Item2), 1, scenario.Item3, 42));
                 await transaction.RollbackAsync();
                 Assert.Equal(0m, await ReadReceivedAsync(connection));
+                Assert.Equal(2, await ReadStatusAsync(connection));
+            }
+            foreach (var status in new[] { 1, 5 })
+            {
+                await ExecuteAsync(connection, $"UPDATE dbo.[{Prefix}Order] SET StatusId={status};");
+                await using var context = CreateContext();
+                await using var transaction = await context.Database.BeginTransactionAsync();
+                await Assert.ThrowsAsync<InvalidOperationException>(() => OrderReceiptWriter.ApplyAsync(context, new FixedUserContext(42,7,2026), 1, 1m,42));
+                await transaction.RollbackAsync();
+                Assert.Equal(0m, await ReadReceivedAsync(connection));
+                Assert.Equal(status, await ReadStatusAsync(connection));
             }
         }
         finally
@@ -91,6 +108,12 @@ public sealed class OrderReceiptSqlTests
     {
         await using var command = new SqlCommand($"SELECT Received FROM dbo.[{Prefix}Detail] WHERE Id=1", connection);
         return Convert.ToDecimal(await command.ExecuteScalarAsync());
+    }
+
+    private static async Task<int> ReadStatusAsync(SqlConnection connection)
+    {
+        await using var command = new SqlCommand($"SELECT StatusId FROM dbo.[{Prefix}Order] WHERE Id=1", connection);
+        return Convert.ToInt32(await command.ExecuteScalarAsync());
     }
 
     private static FixtureContext CreateContext() => new(new DbContextOptionsBuilder<EGestionContext>()

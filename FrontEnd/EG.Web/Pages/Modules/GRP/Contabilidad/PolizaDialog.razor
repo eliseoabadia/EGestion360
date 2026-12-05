@@ -115,10 +115,7 @@
                                         Amber="true">
                             @if (Id.HasValue)
                             {
-                                <MudSwitch T="bool"
-                                           @bind-Value="_autorizado"
-                                           Label="Autorizada"
-                                           Color="Color.Success" />
+                                <MudText Typo="Typo.body2">La autorización se realiza desde la acción Autorizar póliza, con validación del servidor.</MudText>
                             }
                             else
                             {

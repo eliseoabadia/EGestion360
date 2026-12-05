@@ -307,6 +307,15 @@ public static class ScreenGuidanceCatalog
             new ModuleGuidanceLink[] { new("Contabilidad", "Polizas", "/Contabilidad/Polizas", "Revisar pólizas") }),
             "/Contabilidad/Cierre_Mensual");
         Add(result, new(
+            "Revisión y autorización contable",
+            "Abre la póliza y revisa cada movimiento, el debe, el haber y la diferencia antes de autorizar.",
+            [
+                "Busca por folio o documento de origen y abre la póliza.",
+                "Autorizar póliza valida empresa, ejercicio y balance; conserva el folio y protege sus movimientos.",
+                "Enviar a firma corresponde a un proceso independiente de la autorización contable.",
+            ], null, null),
+            "/Contabilidad/Autorizacion_Polizas");
+        Add(result, new(
             "Parámetros del reporte",
             "Selecciona el reporte y revisa los filtros disponibles antes de abrirlo.",
             [
@@ -316,7 +325,6 @@ public static class ScreenGuidanceCatalog
             ],
             null,
             null),
-            "/Contabilidad/Autorizacion_Polizas",
             "/Contabilidad/Balanza_Comprobacion",
             "/Contabilidad/Auxiliares",
             "/Contabilidad/Reportes_Contabilidad",

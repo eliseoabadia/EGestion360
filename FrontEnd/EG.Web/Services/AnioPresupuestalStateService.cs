@@ -8,6 +8,8 @@ namespace EG.Web.Services
     {
         private const string ANIO_KEY = "anio_presupuestal_seleccionado";
         private readonly IJSRuntime _jsRuntime;
+        private readonly HttpClient? _httpClient;
+        private const string ANIO_HEADER = "X-Anio-Presupuestal-Id";
         private readonly SemaphoreSlim storageGate = new(1, 1);
         private int selectionVersion;
 
@@ -22,9 +24,10 @@ namespace EG.Web.Services
                 : $"{AnioClave} - {AnioDescripcion}"
             : string.Empty;
 
-        public AnioPresupuestalStateService(IJSRuntime jsRuntime)
+        public AnioPresupuestalStateService(IJSRuntime jsRuntime, HttpClient? httpClient = null)
         {
             _jsRuntime = jsRuntime;
+            _httpClient = httpClient;
         }
 
         public async Task InitializeAsync()
@@ -52,6 +55,7 @@ namespace EG.Web.Services
                 AnioId = anio.Id;
                 AnioClave = anio.Clave;
                 AnioDescripcion = anio.Descripcion ?? string.Empty;
+                ApplyAnioHeader();
             }
             catch
             {
@@ -68,6 +72,7 @@ namespace EG.Web.Services
             AnioId = null;
             AnioClave = null;
             AnioDescripcion = string.Empty;
+            ApplyAnioHeader();
         }
 
         public async Task SetAnioAsync(int anioId, int? anioClave, string? anioDescripcion)
@@ -77,6 +82,7 @@ namespace EG.Web.Services
             AnioId = anioId;
             AnioClave = anioClave;
             AnioDescripcion = anioDescripcion ?? string.Empty;
+            ApplyAnioHeader();
 
             var anio = new AnioPresupuestalSeleccionado
             {
@@ -102,6 +108,15 @@ namespace EG.Web.Services
         {
             var clave = TryParseClave(item.Text);
             await SetAnioAsync(item.Id, clave, GetDescripcion(item.Text));
+        }
+
+        private void ApplyAnioHeader()
+        {
+            if (_httpClient == null) return;
+            _httpClient.DefaultRequestHeaders.Remove(ANIO_HEADER);
+            if (AnioId is > 0)
+                _httpClient.DefaultRequestHeaders.Add(ANIO_HEADER,
+                    AnioId.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
         public async Task ClearAnioAsync()

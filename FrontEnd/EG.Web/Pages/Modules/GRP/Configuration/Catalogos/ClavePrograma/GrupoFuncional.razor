@@ -25,7 +25,13 @@
                       SearchStringChanged="(s) => SearchString = s"
                       OnSearch="OnSearch">
 
-            <Columns><TemplateColumn Resizable="false" T="GfResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate><MudTooltip Text="Editar grupo funcional"><MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditItem(context.Item.PkidGf))" /></MudTooltip><MudTooltip Text="Eliminar grupo funcional"><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteItem(context.Item.PkidGf))" /></MudTooltip></CellTemplate></TemplateColumn><PropertyColumn T="GfResponse" TProperty="int" Property="x => x.Clave" Title="Clave" Identifier="Clave" /><PropertyColumn T="GfResponse" TProperty="string" Property="x => x.Descripcion" Title="Descripción" Identifier="Descripcion" /></Columns>
+            <Columns><TemplateColumn Resizable="false" T="GfResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate><MudTooltip Text="Editar grupo funcional">@if (CanUpdate)
+{
+<MudIconButton Icon="@Icons.Material.Filled.Edit"  Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditItem(context.Item.PkidGf))" />
+}</MudTooltip><MudTooltip Text="Eliminar grupo funcional">@if (CanDelete)
+{
+<MudIconButton Icon="@Icons.Material.Filled.Delete"  Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteItem(context.Item.PkidGf))" />
+}</MudTooltip></CellTemplate></TemplateColumn><PropertyColumn T="GfResponse" TProperty="int" Property="x => x.Clave" Title="Clave" Identifier="Clave" /><PropertyColumn T="GfResponse" TProperty="string" Property="x => x.Descripcion" Title="Descripción" Identifier="Descripcion" /></Columns>
         </GenericDataGrid>
     </MudContainer>
 </AccessVerification>

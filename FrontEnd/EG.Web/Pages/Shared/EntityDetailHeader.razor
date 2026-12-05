@@ -31,20 +31,26 @@
         else
         {
             <MudTooltip Text="@EditTooltip">
+                @if (CanUpdate)
+                {
                 <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                               Visible="@CanUpdate"
+
                                Disabled="@IsBusy"
                                Color="Color.Primary"
                                Size="Size.Small"
                                OnClick="OnEdit" />
+                }
             </MudTooltip>
             <MudTooltip Text="@DeleteTooltip">
+                @if (CanDelete)
+                {
                 <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
-                               Visible="@CanDelete"
+
                                Disabled="@IsBusy"
                                Color="Color.Error"
                                Size="Size.Small"
                                OnClick="OnDelete" />
+                }
             </MudTooltip>
         }
     </div>

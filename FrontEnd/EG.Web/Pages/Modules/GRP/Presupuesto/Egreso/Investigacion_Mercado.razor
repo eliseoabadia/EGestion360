@@ -71,18 +71,24 @@
                             RegistroTitulo="@TextOrDash(cell.Item.Nombre)"
                             RegistroDescripcion="@TextOrDash(cell.Item.Descripcion)" />
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                            Visible="@CanUpdate"
+
                             Color="Color.Primary"
                             Size="Size.Small"
                             OnClick="@(() => EditItem(cell.Item.PkidEstudioMercado))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            @if (CanDelete)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                            Visible="@CanDelete"
+
                             Color="Color.Error"
                             Size="Size.Small"
                             OnClick="@(() => DeleteItem(cell.Item.PkidEstudioMercado))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>
@@ -141,12 +147,15 @@
                         @StatusText(SelectedEstudio.Estatus)
                     </MudChip>
                     <MudTooltip Text="Editar estudio">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                        Color="Color.Primary"
                                        Size="Size.Small"
-                                       Visible="@CanUpdate"
+
                                        OnClick="@(() => EditItem(SelectedEstudio.PkidEstudioMercado))"
                                        Class="ml-2" />
+                        }
                     </MudTooltip>
                     <DocumentSupportButton Modulo="Planeacion"
                                            SubModulo="Investigacion_Mercado"
@@ -167,18 +176,24 @@
                 </MudPaper>
                 <OperationActionPanel Compact="true" Title="Bienes y respuestas del estudio" Description="Los bienes se cargan al abrir. Captura los conceptos y recibe las cotizaciones en el mismo flujo." Icon="@Icons.Material.Filled.PriceCheck">
                     <Actions>
+                        @if (CanCreate)
+                        {
                         <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.AddCircleOutline"
                                        Color="Color.Success"
                                        Size="Size.Small"
-                                       Visible="@CanCreate"
+
                                        OnClick="AddDetalle"
                                         >Capturar bienes</MudButton>
+                        }
+                        @if (CanUpdate)
+                        {
                         <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.AttachMoney"
                                        Color="Color.Primary"
                                        Size="Size.Small"
-                                       Visible="@CanUpdate"
+
                                        OnClick="OpenRecepcionCotizaciones"
                                         >Recibir cotizaciones</MudButton>
+                        }
                     </Actions>
                     <HelpContent>
                         <ol><li>Usa Capturar bienes para preparar los conceptos del estudio seleccionado.</li><li>Busca un bien en la tabla para revisar sus solicitudes y respuestas.</li><li>Recibir cotizaciones abre la captura de montos; los envíos por correo conservan su estado y permisos.</li></ol>
@@ -230,18 +245,24 @@
                         <GridRowActions>
                             <div class="detail-actions">
                             <MudTooltip Text="Editar bien">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                            Visible="@CanUpdate"
+
                             Color="Color.Primary"
                             Size="Size.Small"
                             OnClick="@(() => EditDetalle(cell.Item.PkidEstudioMercadoDetalle))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="Eliminar bien">
+                            @if (CanDelete)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                            Visible="@CanDelete"
+
                             Color="Color.Error"
                             Size="Size.Small"
                             OnClick="@(() => DeleteDetalle(cell.Item))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="Imprimir solicitud">
                             <MudIconButton Icon="@Icons.Material.Filled.Print"

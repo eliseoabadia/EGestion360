@@ -46,15 +46,24 @@
                                                            FkidEmpresaSis="@context.Item.FkidEmpresaSis"
                                                            RegistroTitulo="@TextOrDash(context.Item.NumeroCheque)"
                                                            RegistroDescripcion="@TextOrDash(context.Item.Concepto)" />
-                                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(context.Item)" Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditItem(context.Item.PkidCheque))" />
-                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(context.Item)" Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteItem(context.Item.PkidCheque))" />
+                                    @if (CanUpdate)
+                                    {
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit"  Disabled="@IsLocked(context.Item)" Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditItem(context.Item.PkidCheque))" />
+                                    }
+                                    @if (CanDelete)
+                                    {
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete"  Disabled="@IsLocked(context.Item)" Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteItem(context.Item.PkidCheque))" />
+                                    }
                                     <MudTooltip Text="Regresar hasta solicitud de suficiencia y generar pólizas de reversión">
+                                        @if (CanUpdate && IsLocked(context.Item))
+                                        {
                                         <MudIconButton Icon="@Icons.Material.Filled.Undo"
-                                                       Visible="@(CanUpdate && IsLocked(context.Item))"
+
                                                        Disabled="@(returningChequeId.HasValue)"
                                                        Color="Color.Warning"
                                                        Size="Size.Small"
                                                        OnClick="@(() => RegresarASolicitud(context.Item))" />
+                                        }
                                     </MudTooltip>
                         </GridRowActions>
                     </CellTemplate></TemplateColumn>
@@ -82,19 +91,38 @@
                 </MudPaper>
                 <OperationActionPanel Title="Partidas del cheque o transferencia" Description="Consulta beneficiario, importe y distribución antes de continuar con el pago." Icon="@Icons.Material.Filled.Payments">
                     <Actions>
-                        <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.PlaylistAdd" Visible="@CanCreate" Disabled="@IsLocked(SelectedCheque)" Color="Color.Success" Size="Size.Small" OnClick="AddPartida"  >Agregar partida</MudButton>
+                        @if (CanAuthorize && SelectedCheque.Estatus is 1 or 2 && SelectedCheque.FkidPolizaConta > 0)
+                        {
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.FactCheck"
+                                       Disabled="@confirmingCobro" OnClick="ConfirmarCobro">Confirmar cobro</MudButton>
+                        }
+                        @if (CanCreate)
+                        {
+                        <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.PlaylistAdd"  Disabled="@IsLocked(SelectedCheque)" Color="Color.Success" Size="Size.Small" OnClick="AddPartida"  >Agregar partida</MudButton>
+                        }
+                        @if (CanUpdate && IsLocked(SelectedCheque))
+                        {
                         <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.Undo"
-                                       Visible="@(CanUpdate && IsLocked(SelectedCheque))"
+
                                        Disabled="@(returningChequeId.HasValue)"
                                        Color="Color.Warning"
                                        Size="Size.Small"
                                        OnClick="@(() => RegresarASolicitud(SelectedCheque))"
                                         >Regresar a solicitud</MudButton>
+                        }
                     </Actions>
                     <HelpContent>
                         <ol><li>Las partidas se cargan al abrir el pago.</li><li>Agregar partida utiliza el cheque o transferencia seleccionado y respeta el bloqueo del proceso.</li><li>Regresar a solicitud conserva la confirmación y las validaciones existentes; revisa su efecto antes de aceptar.</li></ol>
                     </HelpContent>
                 </OperationActionPanel>
+                @if (SelectedCheque.FechaConfirmacionCobro.HasValue)
+                {
+                    <MudText Typo="Typo.body2">Cobro confirmado: @SelectedCheque.FechaCobro?.ToString("dd/MM/yyyy"). Referencia: @SelectedCheque.ReferenciaCobro. Usuario: @SelectedCheque.UsuarioConfirmacionCobro.</MudText>
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">El registro contable no confirma el cobro bancario. No hay una confirmación de cobro registrada.</MudAlert>
+                }
 
                 <MudPaper Elevation="1" Class="pa-3" Style="border-radius:8px;">
                     <MudGrid><MudItem xs="4"><MudText Typo="Typo.caption">Importe</MudText><MudText Typo="Typo.body2" Style="font-weight:700">@Money(SelectedCheque.ImporteTotal)</MudText></MudItem><MudItem xs="8"><MudText Typo="Typo.caption">Poliza</MudText><MudText Typo="Typo.body2">@TextOrDash(SelectedCheque.ClavePoliza)</MudText></MudItem></MudGrid>
@@ -110,7 +138,13 @@
                         <Columns>
                             <TemplateColumn Resizable="false" T="ChequePartidaResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate>
                         <GridRowActions>
-                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(SelectedCheque)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditPartida(context.Item.PkidChequePartida))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(SelectedCheque)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeletePartida(context.Item.PkidChequePartida))" />
+                            @if (CanUpdate)
+                            {
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"  Disabled="@IsLocked(SelectedCheque)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditPartida(context.Item.PkidChequePartida))" />@if (CanDelete)
+{
+
+                            }<MudIconButton Icon="@Icons.Material.Filled.Delete"  Disabled="@IsLocked(SelectedCheque)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeletePartida(context.Item.PkidChequePartida))" />
+}
                         </GridRowActions>
                     </CellTemplate></TemplateColumn>
                             <PropertyColumn T="ChequePartidaResponse" TProperty="string" Property="x => x.PartidaClaveNombre" Title="Partida" Identifier="PartidaClaveNombre" />
@@ -131,6 +165,7 @@
     private GenericDataGrid<ChequePartidaResponse> partidaTable = null!;
     private ChequeResponse? SelectedCheque;
     private int? returningChequeId;
+    private bool confirmingCobro;
     private string partidaSearch = string.Empty;
     private static readonly System.Globalization.CultureInfo Culture = System.Globalization.CultureInfo.InvariantCulture;
 
@@ -154,8 +189,24 @@
     protected override IEnumerable<object> MapToExcelData(IEnumerable<ChequeResponse> items) => items.Select(x => new { x.NumeroCheque, x.NumClc, x.NumeroContrato, Fecha = x.FechaEmision.ToString("dd/MM/yyyy"), x.ImporteTotal, x.EstatusDescripcion });
     protected override async Task<string> GetItemNameForDelete(int id) => (await Service.GetByIdAsync(id))?.Data?.NumeroCheque ?? "el cheque";
     protected override async Task ReloadData() { if (table != null) await table.ReloadData(); }
-    private bool IsLocked(ChequeResponse item) => item.Estatus >= 2;
-    private async Task SelectCheque(ChequeResponse item) { SelectedCheque = item; await InvokeAsync(StateHasChanged); }
+    private bool IsLocked(ChequeResponse item) => item.Estatus >= 2 || item.FkidPolizaConta > 0;
+    private async Task SelectCheque(ChequeResponse item) { SelectedCheque = (await Service.GetByIdAsync(item.PkidCheque))?.Data ?? item; await InvokeAsync(StateHasChanged); }
+    private async Task ConfirmarCobro()
+    {
+        if (SelectedCheque is null || confirmingCobro) return;
+        var id = SelectedCheque.PkidCheque;
+        var parameters = new DialogParameters { ["NumeroCheque"] = SelectedCheque.NumeroCheque, ["FechaEmision"] = SelectedCheque.FechaEmision.ToDateTime(TimeOnly.MinValue) };
+        var dialog = await DialogService.ShowAsync<ConfirmarCobroDialog>("Confirmar cobro", parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if ((await dialog.Result) is not { Canceled: false, Data: EG.Domain.DTOs.Requests.CuentasXPagar.ConfirmarCobroRequest request }) return;
+        confirmingCobro = true;
+        try
+        {
+            var result = await Service.PostActionAsync($"{id}/confirmar-cobro", request);
+            Snackbar.Add(result.Message ?? (result.Success ? "Cobro confirmado." : "No fue posible confirmar el cobro."), result.Success ? Severity.Success : Severity.Error);
+            SelectedCheque = (await Service.GetByIdAsync(id))?.Data ?? SelectedCheque;
+        }
+        finally { confirmingCobro = false; }
+    }
     private async Task BackToTable() { SelectedCheque = null; if (table != null) await table.ReloadData(); }
     private static string TextOrDash(string? value) => string.IsNullOrWhiteSpace(value) ? "-" : value;
     private static string Money(decimal value) => value.ToString("$0.00", Culture);

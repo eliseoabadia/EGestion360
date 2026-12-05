@@ -94,28 +94,37 @@
                             RegistroTitulo="@TextOrDash(cell.Item.Clave)"
                             RegistroDescripcion="@($"{TextOrDash(cell.Item.Descripcion)} | {TextOrDash(cell.Item.TipoBienDescripcion)}")" />
                             <MudTooltip Text="Asignar resguardo">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.AssignmentInd"
-                            Visible="@CanUpdate"
+
                             Disabled="@(cell.Item.EstaResguardado == true)"
                             Color="Color.Success"
                             Size="Size.Small"
                             OnClick="@(() => OpenAsignarResguardoDialog(cell.Item))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="Dar baja">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.RemoveCircleOutline"
-                            Visible="@CanUpdate"
+
                             Disabled="@cell.Item.TieneBajaActiva"
                             Color="Color.Error"
                             Size="Size.Small"
                             OnClick="@(() => OpenBajaDialog(cell.Item))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="@(cell.Item.BloqueadoOperacion ? cell.Item.MotivoBloqueo : EG.Common.ApplicationText.Actions.Edit)">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                            Visible="@CanUpdate"
+
                             Disabled="@cell.Item.BloqueadoOperacion"
                             Color="Color.Primary"
                             Size="Size.Small"
                             OnClick="@(() => EditItem(cell.Item.PkidBien))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>
@@ -192,38 +201,50 @@
                         @(SelectedBien.EstaResguardado == true ? $"Resguardo {SelectedBien.Resguardo}" : "Sin resguardo")
                     </MudChip>
                     <MudTooltip Text="Asignar resguardo">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.AssignmentInd"
                                        Color="Color.Success"
                                        Size="Size.Small"
-                                       Visible="@CanUpdate"
+
                                        Disabled="@(SelectedBien.EstaResguardado == true)"
                                        OnClick="@(() => OpenAsignarResguardoDialog(SelectedBien))"
                                        Class="ml-2" />
+                        }
                     </MudTooltip>
                     <MudTooltip Text="Liberar resguardo">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.AssignmentReturn"
                                        Color="Color.Warning"
                                        Size="Size.Small"
-                                       Visible="@CanUpdate"
+
                                        Disabled="@(SelectedBien.EstaResguardado != true)"
                                        OnClick="LiberarResguardo"
                                        Class="ml-1" />
+                        }
                     </MudTooltip>
                     <MudTooltip Text="Dar baja">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.RemoveCircleOutline"
                                        Color="Color.Error"
                                        Size="Size.Small"
-                                       Visible="@CanUpdate"
+
                                        OnClick="@(() => OpenBajaDialog(SelectedBien))"
                                        Class="ml-1" />
+                        }
                     </MudTooltip>
                     <MudTooltip Text="Editar bien">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                        Color="Color.Primary"
                                        Size="Size.Small"
-                                       Visible="@CanUpdate"
+
                                        OnClick="@(() => EditItem(SelectedBien.PkidBien))"
                                        Class="ml-1" />
+                        }
                     </MudTooltip>
                     <DocumentSupportButton Modulo="Patrimonio"
                                            @key="@($"bien-detail-doc-{SelectedBien.PkidBien}")"
@@ -295,11 +316,14 @@
                     <CellTemplate Context="cell">
                         <GridRowActions>
                             <MudTooltip Text="Liberar resguardo">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.AssignmentReturn"
-                            Visible="@CanUpdate"
+
                             Color="Color.Warning"
                             Size="Size.Small"
                             OnClick="@(() => LiberarResguardo(cell.Item))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>

@@ -53,6 +53,14 @@ namespace EG.ApiCoreBS.Controllers.Contabilidad
             return CreatedAtAction(nameof(GetById), new { id = response.PkidPoliza }, result);
         }
 
+        [HttpPost("{id:int}/autorizar")]
+        [Authorize(Policy = "Contabilidad|Polizas|authorize")]
+        public async Task<ActionResult<PagedResult<bool>>> Autorizar(int id)
+        {
+            var result = await _service.AutorizarAsync(id);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
         [HttpPost("ai-import/preview")]
         [Authorize(Policy = "Contabilidad|Polizas|new")]
         [RequestSizeLimit(MaxAiImportFileSize)]

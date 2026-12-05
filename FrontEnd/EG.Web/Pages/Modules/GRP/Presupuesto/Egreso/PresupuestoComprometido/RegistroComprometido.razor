@@ -42,7 +42,10 @@
                             FkidEmpresaSis="@cell.Item.FkidEmpresaSis"
                             RegistroTitulo="@TextOrDash(cell.Item.NumeroContrato)"
                             RegistroDescripcion="@TextOrDash(cell.Item.Descripcion)" />
-                            <MudIconButton Icon="@Icons.Material.Filled.ReceiptLong" Visible="@CanAuthorize" Disabled="@(cell.Item.Estatus >= 3)" Color="Color.Success" Size="Size.Small" OnClick="@(() => GenerateFactura(cell.Item))" />
+                            @if (CanAuthorize)
+                            {
+                            <MudIconButton Icon="@Icons.Material.Filled.ReceiptLong"  Disabled="@(cell.Item.Estatus >= 3)" Color="Color.Success" Size="Size.Small" OnClick="@(() => GenerateFactura(cell.Item))" />
+                            }
                         </GridRowActions>
                     </CellTemplate>
                 </TemplateColumn>
@@ -98,7 +101,10 @@
                 </MudPaper>
                 <OperationActionPanel Title="Distribución del compromiso" Description="Revisa el contrato y sus partidas antes de registrar la factura del proceso." Icon="@Icons.Material.Filled.FactCheck">
                     <Actions>
-                        <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.ReceiptLong" Visible="@CanAuthorize" Disabled="@(SelectedContrato.Estatus >= 3)" Color="Color.Success" Size="Size.Small" OnClick="@(() => GenerateFactura(SelectedContrato))"  >Registrar factura</MudButton>
+                        @if (CanAuthorize)
+                        {
+                        <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.ReceiptLong"  Disabled="@(SelectedContrato.Estatus >= 3)" Color="Color.Success" Size="Size.Small" OnClick="@(() => GenerateFactura(SelectedContrato))"  >Registrar factura</MudButton>
+                        }
                     </Actions>
                     <HelpContent>
                         <ol><li>Las partidas del compromiso aparecen al abrir el registro.</li><li>Comprueba el importe y la distribución presupuestal.</li><li>Registrar factura utiliza el compromiso seleccionado y conserva los permisos y el estado requeridos.</li></ol>
@@ -207,6 +213,7 @@
         {
             FkidEmpresaSis = contrato.FkidEmpresaSis,
             FkidContratoPres = contrato.PkidContrato,
+            NumeroContrato = contrato.NumeroContrato,
             FkidPolizaConta = contrato.FkidPolizaConta ?? 0,
             FechaEmision = DateOnly.FromDateTime(DateTime.Today),
             FechaRecepcion = DateOnly.FromDateTime(DateTime.Today),

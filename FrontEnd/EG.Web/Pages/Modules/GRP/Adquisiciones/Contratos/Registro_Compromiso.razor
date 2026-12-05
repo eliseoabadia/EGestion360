@@ -1,4 +1,4 @@
-﻿@page "/Contratos/Registro_Compromiso"
+@page "/Contratos/Registro_Compromiso"
 @page "/Adquisiciones/Contratos/Registro_Administrativo"
 @using System.Globalization
 @using EG.Domain.DTOs.Responses.Contratos
@@ -87,27 +87,36 @@
                         RegistroTitulo="@TextOrDash(cell.Item.Numero)"
                         RegistroDescripcion="@($"{TextOrDash(cell.Item.ProveedorNombre)} | {TextOrDash(cell.Item.Descripcion)}")"
                         CanManage="@(!IsLocked(cell.Item))" />
+                        @if (CanUpdate)
+                        {
                         <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Verified"
-                        Visible="@CanUpdate"
+
                         Disabled="@(!CanAuthorizeItem(cell.Item))"
                         Color="Color.Success"
                         Size="Size.Small"
                         OnClick="@(() => Autorizar(cell.Item))" >Autorizar contrato</MudButton>
+                        }
                         <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
+
                         Disabled="@IsLocked(cell.Item)"
                         Color="Color.Primary"
                         Size="Size.Small"
                         OnClick="@(() => EditItem(cell.Item.PkidContrato))" />
+                        }
                         </MudTooltip>
                         <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                        @if (CanDelete)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@CanDelete"
+
                         Disabled="@IsLocked(cell.Item)"
                         Color="Color.Error"
                         Size="Size.Small"
                         OnClick="@(() => DeleteItem(cell.Item.PkidContrato))" />
+                        }
                         </MudTooltip>
                     </CellTemplate>
                 </TemplateColumn>

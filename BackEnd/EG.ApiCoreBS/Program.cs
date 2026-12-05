@@ -137,6 +137,7 @@ try
     builder.Services.AddSingleton<StoredProcedureReportFactory>();
     builder.Services.AddScoped<ReportLogoConfigurator>();
     builder.Services.AddScoped<ReportCompanyHeaderConfigurator>();
+    builder.Services.AddScoped<PolizaHistoryReportConfigurator>();
     builder.Services.AddSingleton<InMemoryReportStorageWebExtension>();
     builder.Services.AddSingleton<ReportStorageWebExtension>(serviceProvider =>
         serviceProvider.GetRequiredService<InMemoryReportStorageWebExtension>());

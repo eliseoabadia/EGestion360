@@ -1,4 +1,5 @@
 @page "/Contabilidad/Polizas"
+@page "/Contabilidad/Autorizacion_Polizas"
 @using System.Globalization
 @using System.Net.Http.Json
 @using EG.Dommain.DTOs.Responses
@@ -32,11 +33,14 @@
                             OnRefresh="() => table.ReloadData()">
                     <AdditionalButtons>
                         <MudTooltip Text="Ayuda IA para subir una poliza">
+                            @if (CanCreate)
+                            {
                             <MudButton StartIcon="@Icons.Material.Filled.AutoAwesome"
-                                       Visible="@CanCreate"
+
                                        OnClick="OpenAiImport"
                                        Disabled="@IsBusy"
                                        Size="Size.Small" />
+                            }
                         </MudTooltip>
                     </AdditionalButtons>
                 </PageHeader>
@@ -95,18 +99,24 @@
                                                               Color="Color.Primary"
                                                               Visible="@CanUpdate" />
                                     <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                                        @if (CanUpdate && CanModifyPoliza(context.Item))
+                                        {
                                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                                                       Visible="@CanUpdate"
+
                                                        Color="Color.Primary"
                                                        Size="Size.Small"
                                                        OnClick="@(() => EditItem(context.Item.PkidPoliza))" />
+                                        }
                                     </MudTooltip>
                                     <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                                        @if (CanDelete && CanModifyPoliza(context.Item))
+                                        {
                                         <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                                                       Visible="@CanDelete"
+
                                                        Color="Color.Error"
                                                        Size="Size.Small"
                                                        OnClick="@(() => DeleteItem(context.Item.PkidPoliza))" />
+                                        }
                                     </MudTooltip>
                                     </GridRowActions>
                                 </CellTemplate>
@@ -208,12 +218,15 @@
                                               Color="Color.Primary"
                                               Visible="@CanUpdate" />
                     <MudTooltip Text="Editar póliza">
+                        @if (CanUpdate && CanModifyPoliza(SelectedPoliza))
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                        Color="Color.Primary"
                                        Size="Size.Small"
-                                       Visible="@CanUpdate"
+
                                        OnClick="EditSelectedPoliza"
                                        Class="ml-2" />
+                        }
                     </MudTooltip>
 
                     <MudTooltip Text="@EG.Common.ApplicationText.Actions.Update">
@@ -226,29 +239,52 @@
                 </MudPaper>
                 <OperationActionPanel Title="Movimientos y balance de la póliza" Description="Revisa debe, haber y diferencia junto con los movimientos. Las acciones conservan los permisos del proceso." Icon="@Icons.Material.Filled.AccountBalance">
                     <Actions>
+                        @if (CanAuthorize && SelectedPoliza.Autorizado != true)
+                        {
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Verified"
+                                       Disabled="@_authorizing" OnClick="@(() => _confirmAuthorization = true)">Autorizar póliza</MudButton>
+                        }
+                        @if (CanCreate && CanModifyPoliza(SelectedPoliza))
+                        {
                         <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.PlaylistAdd"
                                        Color="Color.Success"
                                        Size="Size.Small"
-                                       Visible="@CanCreate"
+
                                        OnClick="AddDetalle"
                                         >Agregar movimiento</MudButton>
-                        <MudButton Variant="Variant.Filled" Visible="@CanUpdate" StartIcon="@Icons.Material.Filled.Send"
+                        }
+                        @if (CanUpdate)
+                        {
+                        <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.Send"
                                        Color="Color.Success"
                                        Size="Size.Small"
                                        Disabled="@(!CanUpdate || _preparingFirmaPolizaId == SelectedPoliza.PkidPoliza || !SelectedPoliza.PuedeEnviarFirma)"
                                        OnClick="@(() => PrepararPolizaParaFirma(SelectedPoliza, true))"
                                         >Enviar a firma</MudButton>
-                        <MudButton Variant="Variant.Filled" Visible="@(CanUpdate && SelectedPoliza.PuedeRechazarFirma)" StartIcon="@Icons.Material.Filled.Undo"
+                        }
+                        @if (CanUpdate && SelectedPoliza.PuedeRechazarFirma)
+                        {
+                        <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.Undo"
                                            Color="Color.Warning"
                                            Size="Size.Small"
                                            Disabled="@(_preparingFirmaPolizaId == SelectedPoliza.PkidPoliza)"
                                            OnClick="@(() => RechazarEnvioFirma(SelectedPoliza))"
                                             >Rechazar envío</MudButton>
+                        }
                     </Actions>
                     <HelpContent>
                         <ol><li>Los movimientos se cargan al abrir; busca por cuenta o concepto para localizar uno.</li><li>Revisa debe, haber y diferencia antes de continuar. Agregar movimiento abre la captura con esta póliza seleccionada.</li><li>Enviar a firma y rechazar envío conservan las validaciones y el estado del flujo de firma.</li></ol>
                     </HelpContent>
                 </OperationActionPanel>
+                @if (_confirmAuthorization && SelectedPoliza.Autorizado != true)
+                {
+                    <MudAlert Severity="Severity.Info">
+                        Autorizar póliza @SelectedPoliza.ClavePoliza: se validará el balance y se conservarán el folio y todos sus movimientos.
+                        Esta autorización contable no envía documentos a firma.
+                        <MudButton Color="Color.Primary" Disabled="@_authorizing" OnClick="AutorizarSeleccionada">Confirmar autorización</MudButton>
+                        <MudButton Disabled="@_authorizing" OnClick="@(() => _confirmAuthorization = false)">Cancelar</MudButton>
+                    </MudAlert>
+                }
 
 
                 <MudPaper Elevation="1" Class="pa-3" Style="flex-shrink: 0; border-radius: 8px;">
@@ -302,18 +338,24 @@
                     <CellTemplate Context="cell">
                         <GridRowActions>
                             <MudTooltip Text="Editar movimiento">
+                            @if (CanUpdate && CanModifyPoliza(SelectedPoliza))
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                            Visible="@CanUpdate"
+
                             Color="Color.Primary"
                             Size="Size.Small"
                             OnClick="@(() => EditDetalle(cell.Item.PkidPolizaDetalle))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="Eliminar movimiento">
+                            @if (CanDelete && CanModifyPoliza(SelectedPoliza))
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                            Visible="@CanDelete"
+
                             Color="Color.Error"
                             Size="Size.Small"
                             OnClick="@(() => DeleteDetalle(cell.Item))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>
@@ -462,8 +504,32 @@
         };
     }
 
+    private static bool CanModifyPoliza(PolizaResponse? poliza) =>
+        poliza is not null && poliza.Autorizado != true && poliza.PermitirModificar != false;
+
+    protected override async Task EditItem(int id)
+    {
+        if (await CanModifyCurrentPoliza(id)) await base.EditItem(id);
+    }
+
+    protected override async Task DeleteItem(int id)
+    {
+        if (await CanModifyCurrentPoliza(id)) await base.DeleteItem(id);
+    }
+
+    private async Task<bool> CanModifyCurrentPoliza(int id)
+    {
+        var response = await Service.GetByIdAsync(id);
+        if (response?.Success == true && CanModifyPoliza(response.Data)) return true;
+        Snackbar.Add(response?.Success == true
+            ? "La póliza está autorizada o bloqueada para cambios. Puedes consultarla."
+            : response?.Message ?? "No fue posible verificar el estado de la póliza.", Severity.Warning);
+        return false;
+    }
+
     private async Task EditSelectedPoliza()
     {
+        if (SelectedPoliza is null || !await CanModifyCurrentPoliza(SelectedPoliza.PkidPoliza)) return;
         if (SelectedPoliza == null)
         {
             return;
@@ -490,6 +556,7 @@
 
     private async Task AddDetalle()
     {
+        if (!CanCreate || SelectedPoliza is null || !await CanModifyCurrentPoliza(SelectedPoliza.PkidPoliza)) return;
         if (SelectedPoliza == null)
         {
             Snackbar.Add("Selecciona una póliza primero.", Severity.Warning);
@@ -550,6 +617,7 @@
 
     private async Task EditDetalle(int id)
     {
+        if (SelectedPoliza is null || !await CanModifyCurrentPoliza(SelectedPoliza.PkidPoliza)) return;
         if (SelectedPoliza == null)
         {
             return;
@@ -584,6 +652,7 @@
 
     private async Task DeleteDetalle(PolizaDetalleResponse detalle)
     {
+        if (!CanDelete || SelectedPoliza is null || !await CanModifyCurrentPoliza(SelectedPoliza.PkidPoliza)) return;
         var confirm = await JsRuntime.InvokeAsync<bool>("confirm", $"Eliminar el movimiento {TextOrDash(detalle.Descripcion)}?");
         if (!confirm)
         {
@@ -608,6 +677,32 @@
         {
             Snackbar.Add($"Error: {UserFacingExceptionMessages.ForDisplay(AppLoggerFactory, ex)}", Severity.Error);
         }
+    }
+
+    private bool _authorizing;
+    private bool _confirmAuthorization;
+
+    private async Task AutorizarSeleccionada()
+    {
+        if (!CanAuthorize || _authorizing || SelectedPoliza == null) return;
+        _authorizing = true;
+        try
+        {
+            var response = await Http.PostAsync($"api/Poliza/{SelectedPoliza.PkidPoliza}/autorizar", null);
+            var result = await response.Content.ReadFromJsonAsync<ApiResponse<bool>>();
+            Snackbar.Add(result?.Message ?? "No se pudo autorizar la póliza.",
+                response.IsSuccessStatusCode && result?.Success == true ? Severity.Success : Severity.Error);
+            if (response.IsSuccessStatusCode && result?.Success == true)
+            {
+                _confirmAuthorization = false;
+                await RefreshSelectedAndDetails();
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(UserFacingExceptionMessages.ForDisplay(AppLoggerFactory, ex), Severity.Error);
+        }
+        finally { _authorizing = false; }
     }
 
     private async Task RefreshSelectedAndDetails()

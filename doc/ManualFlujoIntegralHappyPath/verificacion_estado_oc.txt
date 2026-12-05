@@ -1,0 +1,15 @@
+NumeroOrdenCompra                                  FKIdEstatusOrdenCompra_ORCO Descripcion                                        CantidadSolicitada   CantidadRecibida     CantidadPendiente    
+-------------------------------------------------- --------------------------- -------------------------------------------------- -------------------- -------------------- ---------------------
+OC-2026-0001                                                                 4 SURTIDO TOTAL                                                    1.0000               1.0000                 .0000
+PKIdAlmacen Cantidad               CostoUnitario          Costo                 
+----------- ---------------------- ---------------------- ----------------------
+       1009                  .0000               100.0000               100.0000
+PolizasDelExpediente Autorizadas
+-------------------- -----------
+                   6           6
+DocumentosTemporalesPendientes
+------------------------------
+                             0
+NumeroCheque                                       Estatus     FechaConfirmacionCobro                
+-------------------------------------------------- ----------- --------------------------------------
+HP261204-PAG01                                               1                                   NULL

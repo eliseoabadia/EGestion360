@@ -13,17 +13,37 @@ namespace EG.Business.Services.General
     {
         private readonly IRepository<VwUsuarioPersonaArea> _repository;
         private readonly EGestionContext _context;
+        private readonly IUserContextService _userContext;
 
-        public UsuarioAreaOperationsService(IRepository<VwUsuarioPersonaArea> repository, EGestionContext context)
+        public UsuarioAreaOperationsService(IRepository<VwUsuarioPersonaArea> repository, EGestionContext context, IUserContextService userContext)
         {
             _repository = repository;
             _context = context;
+            _userContext = userContext;
         }
 
         public async Task<PagedResult<UsuarioAreaResponse>> GetAllAsync(int usuarioId)
         {
             try
             {
+                // SuperAdmin ya opera sin restricción personal de áreas en los procesos.
+                // Mostrar el catálogo disponible no crea asignaciones PersonaArea.
+                if (usuarioId == _userContext.GetCurrentUserId() &&
+                    EG.Common.Security.SystemRoles.IsSuperAdmin(_userContext.GetUserPrincipal()))
+                {
+                    var available = await _context.Areas.AsNoTracking()
+                        .Where(x => x.Activo)
+                        .OrderBy(x => x.Nombre)
+                        .Select(x => new UsuarioAreaResponse
+                        {
+                            PkidArea = x.PkidArea,
+                            AreaClave = x.Clave ?? string.Empty,
+                            AreaNombre = x.Nombre ?? string.Empty,
+                            UsuarioAreaDescripcion = (x.Clave ?? string.Empty) + " - " + (x.Nombre ?? string.Empty),
+                            Activo = true
+                        }).ToListAsync();
+                    return Success(available, "Áreas disponibles para la sesión administrativa");
+                }
                 var entities = await _repository.GetAllWithIncludesAsync(x => x.PkIdUsuario == usuarioId);
                 var result = entities
                     .Where(e => e.PkidArea.HasValue && e.AreaActivo != false)

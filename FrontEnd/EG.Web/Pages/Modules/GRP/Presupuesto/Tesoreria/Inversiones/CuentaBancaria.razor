@@ -25,7 +25,13 @@
                       SearchStringChanged="(s) => SearchString = s"
                       OnSearch="OnSearch">
             <Columns>
-                <TemplateColumn Resizable="false" T="CuentaBancariaResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate><MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditItem(context.Item.PkidCuentaBancaria))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteItem(context.Item.PkidCuentaBancaria))" /></CellTemplate></TemplateColumn>
+                <TemplateColumn Resizable="false" T="CuentaBancariaResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate>@if (CanUpdate)
+{
+<MudIconButton Icon="@Icons.Material.Filled.Edit"  Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditItem(context.Item.PkidCuentaBancaria))" />@if (CanDelete)
+{
+
+}<MudIconButton Icon="@Icons.Material.Filled.Delete"  Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteItem(context.Item.PkidCuentaBancaria))" />
+}</CellTemplate></TemplateColumn>
                 
                 <PropertyColumn T="CuentaBancariaResponse" TProperty="string" Property="x => x.NumeroCuenta" Title="Cuenta" Identifier="NumeroCuenta" />
                 <PropertyColumn T="CuentaBancariaResponse" TProperty="string" Property="x => x.BancoNombre" Title="Banco" Identifier="BancoNombre" />

@@ -1,0 +1,14 @@
+PKIdCheque|NumeroCheque|Estatus|ImporteTotal|FKIdPoliza_CONTA|FechaCobro|ReferenciaCobro|FechaConfirmacionCobro|UsuarioConfirmacionCobro
+----------|------------|-------|------------|----------------|----------|---------------|----------------------|------------------------
+1012|HP261204-PAG01|1|100.0000|4038|NULL|NULL|NULL|NULL
+PKIdCLC|NumCLC|Estatus|ImporteTotal
+-------|------|-------|------------
+2012|HP261204-FAC01|4|100.0000
+PolizasExpediente
+-----------------
+5
+FKIdPoliza_CONTA|Movimientos|Debe|Haber
+----------------|-----------|----|-----
+4036|2|100.0000|100.0000
+4037|2|100.0000|100.0000
+4038|2|100.0000|100.0000

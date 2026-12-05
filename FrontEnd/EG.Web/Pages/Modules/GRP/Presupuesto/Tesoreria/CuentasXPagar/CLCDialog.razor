@@ -23,7 +23,7 @@
 <MudItem xs="12" md="3"><MudTextField Margin="Margin.Dense" T="string" Value="@EmpresaText" Label="Empresa" ReadOnly="true" Variant="Variant.Outlined" /></MudItem>
             <MudItem xs="12" md="3"><PagedAutocomplete Margin="Margin.Dense" Value="@contrato" ValueChanged="value => contrato = value" Label="Contrato" Required="true" RequiredError="El contrato es requerido" LoadPage="LoadContratosPageAsync" /></MudItem>
             <MudItem xs="12" md="3"><MudAlert Severity="Severity.Info" Dense="true">Póliza de ejercido automática</MudAlert></MudItem>
-            <MudItem xs="12" md="3"><MudTextField Margin="Margin.Dense" @bind-Value="item.NumClc" Label="Numero CLC" Required="true" Variant="Variant.Outlined" /></MudItem>
+            <MudItem xs="12" md="3"><MudTextField Margin="Margin.Dense" @bind-Value="item.NumClc" Immediate="true" Label="Numero CLC" Required="true" Variant="Variant.Outlined" /></MudItem>
                     </MudGrid>
                 </CrudFormSection>
             </MudItem>
@@ -33,8 +33,14 @@
                     <MudGrid Spacing="2">
 <MudItem xs="12" md="4"><MudDatePicker Margin="Margin.Dense" @bind-Date="fechaSolicitud" Label="Fecha solicitud" Required="true" Variant="Variant.Outlined" /></MudItem>
             <MudItem xs="12" md="4"><MudDatePicker Margin="Margin.Dense" @bind-Date="fechaAutorizacion" Label="Fecha autorizacion" Variant="Variant.Outlined" /></MudItem>
-            <MudItem xs="12" md="4"><MudNumericField Margin="Margin.Dense" T="decimal" @bind-Value="item.ImporteTotal" Label="Importe total" Required="true" Culture="@Culture" Format="0.00" Variant="Variant.Outlined" /></MudItem>
+            <MudItem xs="12" md="4"><MudNumericField Margin="Margin.Dense" T="decimal" @bind-Value="item.ImporteTotal" Immediate="true" Label="Importe total" Required="true" Culture="@Culture" Format="0.00" Variant="Variant.Outlined" /></MudItem>
             <MudItem xs="12" md="4">
+                @if (!Id.HasValue)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">Al guardar se registra como autorizada y se genera la póliza de ejercido.</MudAlert>
+                }
+                else
+                {
                 <MudSelect Margin="Margin.Dense" T="int" @bind-Value="item.Estatus" Label="Estatus" Variant="Variant.Outlined">
                     <MudSelectItem Value="1">Borrador</MudSelectItem>
                     <MudSelectItem Value="2">Solicitada</MudSelectItem>
@@ -42,8 +48,9 @@
                     <MudSelectItem Value="4">Pagada</MudSelectItem>
                     <MudSelectItem Value="5">Cancelada</MudSelectItem>
                 </MudSelect>
+                }
             </MudItem>
-            <MudItem xs="12" md="8"><MudTextField Margin="Margin.Dense" @bind-Value="item.Observaciones" Label="Observaciones" Lines="3" Variant="Variant.Outlined" /></MudItem>
+            <MudItem xs="12" md="8"><MudTextField Margin="Margin.Dense" @bind-Value="item.Observaciones" Immediate="true" Label="Observaciones" Lines="3" Variant="Variant.Outlined" /></MudItem>
                     </MudGrid>
                 </CrudFormSection>
             </MudItem>
@@ -170,6 +177,7 @@
     {
         FkidEmpresaSis = source.FkidEmpresaSis,
         FkidContratoPres = source.FkidContratoPres,
+        NumeroContrato = source.NumeroContrato,
         FkidPolizaConta = source.FkidPolizaConta,
         NumClc = source.NumClc,
         FechaSolicitud = source.FechaSolicitud,

@@ -22,7 +22,8 @@
         <AdditionalButtons>
             @if (selectedOrden is not null)
             {
-                <div class="receipt-header-order"><strong>@OrderLabel</strong><span>@selectedOrden.ProveedorNombre</span><small>@selectedOrden.FechaOrdenCompra.ToString("dd MMM yyyy", NumberCulture) · @selectedOrden.Total.ToString("C2", NumberCulture)</small></div>
+                <div class="receipt-header-order"><strong>@OrderLabel</strong><span>@selectedOrden.ProveedorNombre</span><small>@selectedOrden.FechaOrdenCompra.ToString("dd MMM yyyy", NumberCulture) · @Money(selectedOrden)</small></div>
+                <MudChip T="string" Size="Size.Small" Color="@(selectedOrden.FkidEstatusOrdenCompraOrco == 4 ? Color.Success : Color.Warning)">@selectedOrden.EstatusDescripcion</MudChip>
             }
             <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="ToggleOrders" StartIcon="@Icons.Material.Filled.SwapHoriz" aria-expanded="@showOrders">@(showOrders ? "Ocultar órdenes" : "Cambiar orden")</MudButton>
             <MudButton Variant="Variant.Text" OnClick="() => showSummary = true" aria-haspopup="dialog">Ver resumen</MudButton>
@@ -65,7 +66,7 @@
                     <dl><div><dt>Solicitada</dt><dd>@(selectedDetalle is null ? "—" : Qty(selectedDetalle.CantidadSolicitada))</dd></div><div><dt>Recibida</dt><dd>@(selectedDetalle is null ? "—" : Qty(selectedDetalle.CantidadRecibida))</dd></div><div><dt>Pendiente</dt><dd>@(selectedDetalle is null ? "—" : Qty(Pending(selectedDetalle)))</dd></div></dl>
                 </div>
                 <div class="receipt-fields">
-                    <MudNumericField T="decimal?" @ref="quantityField" @bind-Value="receiptQuantity" Label="Cantidad a recibir" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Format="0.####" Culture="@CultureInfo.InvariantCulture" Validation="@(new Func<decimal?, string?>(ValidateReceiptQuantity))" Disabled="@(!CanReceive)" Required="true" />
+                    <MudNumericField T="decimal?" @key="selectedDetalle?.PkidOrdenCompraDetalle" @ref="quantityField" @bind-Value="receiptQuantity" Label="Cantidad a recibir" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" Format="0.####" Culture="@CultureInfo.InvariantCulture" Validation="@(new Func<decimal?, string?>(ValidateReceiptQuantity))" Disabled="@(!CanReceive)" Required="@(selectedDetalle is not null)" />
                     <MudDatePicker @bind-Date="receiptDate" Label="Fecha de entrada" Variant="Variant.Outlined" Margin="Margin.Dense" DateFormat="dd/MM/yyyy" Culture="@NumberCulture" Editable="true" Required="true" Disabled="@(saving || contextRefreshing)" />
                 </div>
                 @if (!CanCreate)
@@ -97,8 +98,8 @@
         <GenericDataGrid TItem="OrdenCompraDetalleResponse" @ref="detalleTable" Title="Bienes de la orden" Eyebrow="RECEPCIÓN Y SEGUIMIENTO" ColumnResizeMode="ResizeMode.None" FillAvailableHeight="false" ServerDataFunc="LoadDetalleData" SearchString="@detalleSearch" SearchStringChanged="s => detalleSearch = s" OnSearch="OnDetalleSearch" SearchPlaceholder="Buscar clave o descripción…" PageSize="5" PageSizeOptions="new[] { 5, 10, 20, 50 }">
             <Columns>
                 <TemplateColumn T="OrdenCompraDetalleResponse" Title="Bien" Identifier="TipoBienDescripcion" PropertyName="TipoBienDescripcion" SortBy="x => x.TipoBienDescripcion"><CellTemplate><div class="receipt-item"><strong>@context.Item.TipoBienCodigoClave</strong><span>@context.Item.TipoBienDescripcion</span></div></CellTemplate></TemplateColumn>
-                <PropertyColumn T="OrdenCompraDetalleResponse" TProperty="decimal" Property="x => x.CantidadSolicitada" Format="N4" Title="Solicitada" />
-                <PropertyColumn T="OrdenCompraDetalleResponse" TProperty="decimal" Property="x => x.CantidadRecibida" Format="N4" Title="Recibida" />
+                <TemplateColumn T="OrdenCompraDetalleResponse" Title="Solicitada" Identifier="CantidadSolicitada" PropertyName="CantidadSolicitada" SortBy="x => x.CantidadSolicitada"><CellTemplate>@Qty(context.Item.CantidadSolicitada)</CellTemplate></TemplateColumn>
+                <TemplateColumn T="OrdenCompraDetalleResponse" Title="Recibida" Identifier="CantidadRecibida" PropertyName="CantidadRecibida" SortBy="x => x.CantidadRecibida"><CellTemplate>@Qty(context.Item.CantidadRecibida)</CellTemplate></TemplateColumn>
                 <TemplateColumn T="OrdenCompraDetalleResponse" Title="Pendiente" Sortable="false"><CellTemplate><MudChip T="string" Color="@(Pending(context.Item) > 0 ? Color.Warning : Color.Success)" Size="Size.Small">@Qty(Pending(context.Item))</MudChip></CellTemplate></TemplateColumn>
                 <TemplateColumn T="OrdenCompraDetalleResponse" Title="Avance" Sortable="false"><CellTemplate><div class="receipt-progress"><MudProgressLinear Value="@Progress(context.Item)" Color="Color.Success" Rounded="true" /><span>@Progress(context.Item).ToString("0")%</span></div></CellTemplate></TemplateColumn>
                 <TemplateColumn T="OrdenCompraDetalleResponse" Title="Acción" Sortable="false" Filterable="false" Hideable="false" Resizable="false"><CellTemplate>

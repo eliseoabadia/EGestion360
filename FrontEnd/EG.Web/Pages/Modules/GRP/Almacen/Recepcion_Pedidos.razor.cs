@@ -91,7 +91,7 @@ public partial class Recepcion_Pedidos
 
     protected override Dictionary<string, object> GetAdditionalFilters() => new()
     {
-        ["FkidEstatusOrdenCompraOrco"] = 2,
+        ["FkidEstatusOrdenCompraOrco__in"] = new[] { 2, 3, 4 },
         ["FkidEmpresaSis"] = SucursalStateService.EmpresaId ?? 0,
         ["FkidAnioSis"] = AnioStateService.AnioId ?? 0
     };
@@ -296,8 +296,9 @@ public partial class Recepcion_Pedidos
 
     private string? ValidateReceiptQuantity(decimal? value)
     {
+        if (selectedDetalle is null) return null;
         if (value is null || value <= 0) return "Captura una cantidad mayor a cero.";
-        if (selectedDetalle is null || value > Pending(selectedDetalle)) return "La cantidad excede el saldo pendiente.";
+        if (value > Pending(selectedDetalle)) return "La cantidad excede el saldo pendiente.";
         return decimal.Round(value.Value, 4) != value.Value ? "La cantidad admite hasta cuatro decimales." : null;
     }
 
@@ -351,6 +352,12 @@ public partial class Recepcion_Pedidos
         try
         {
             if (table is not null) await table.ReloadData();
+            if (selectedOrden is not null)
+            {
+                var refreshed = await Service.GetByIdAsync(selectedOrden.PkidOrdenCompra);
+                EnsureSuccess(refreshed);
+                selectedOrden = refreshed.Data ?? refreshed.Items.FirstOrDefault();
+            }
             if (detalleTable is not null) await detalleTable.ReloadData();
             if (showHistory && entradasTable is not null) await entradasTable.ReloadData();
             // Un error conserva el bloqueo de reintento: el usuario debe poder comprobar el saldo.
@@ -399,6 +406,8 @@ public partial class Recepcion_Pedidos
     private static decimal Pending(OrdenCompraDetalleResponse item) => Math.Max(0m, item.CantidadPendiente ?? item.CantidadSolicitada - item.CantidadRecibida);
     private static double Progress(OrdenCompraDetalleResponse item) => item.CantidadSolicitada <= 0 ? 0 : (double)Math.Clamp(item.CantidadRecibida / item.CantidadSolicitada * 100m, 0m, 100m);
     private static string Qty(decimal value) => value.ToString("#,##0.####", CultureInfo.InvariantCulture);
+    private static string Money(OrdenCompraResponse order) =>
+        $"{(string.IsNullOrWhiteSpace(order.MonedaSimbolo) ? "$" : order.MonedaSimbolo)}{order.Total.ToString("0.00", CultureInfo.InvariantCulture)}";
     private static string DeliveryLabel(OrdenCompraResponse order)
     {
         var date = order.FechaEntrega ?? order.FechaRequerida;

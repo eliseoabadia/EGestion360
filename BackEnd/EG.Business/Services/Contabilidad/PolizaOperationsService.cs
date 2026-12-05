@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging;
 
 namespace EG.Business.Services.Contabilidad
 {
-    public class PolizaOperationsService
+    public partial class PolizaOperationsService
         : AdquisicionCrudOperationsService<Poliza, VwPoliza, PolizaDto, PolizaResponse>,
             IPolizaOperations
     {
@@ -26,7 +26,8 @@ namespace EG.Business.Services.Contabilidad
             GenericService<VwPoliza, PolizaDto, PolizaResponse> serviceView,
             EGestionContext context,
             ILogger<PolizaOperationsService> logger,
-            EG.Business.Interfaces.IEnvioWorkflowOperations envioWorkflow)
+            EG.Business.Interfaces.IEnvioWorkflowOperations envioWorkflow,
+            EG.Domain.Interfaces.IUserContextService userContext)
             : base(
                 service,
                 serviceView,
@@ -37,6 +38,7 @@ namespace EG.Business.Services.Contabilidad
             _context = context;
             _logger = logger;
             _envioWorkflow = envioWorkflow;
+            _userContext = userContext;
         }
 
         public override async Task<PagedResult<PolizaResponse>> GetAllAsync()
@@ -98,11 +100,16 @@ namespace EG.Business.Services.Contabilidad
             }
         }
 
-        public async Task<PagedResult<bool>> DeleteAsync(int id, int usuarioActual)
+        public Task<PagedResult<bool>> DeleteAsync(int id, int usuarioActual) => _context.Database.CurrentTransaction != null
+            ? DeleteCoreAsync(id, usuarioActual)
+            : _context.Database.CreateExecutionStrategy().ExecuteAsync(() => DeleteCoreAsync(id, usuarioActual));
+
+        private async Task<PagedResult<bool>> DeleteCoreAsync(int id, int usuarioActual)
         {
+            await using var transaction = _context.Database.CurrentTransaction == null ? await _context.Database.BeginTransactionAsync() : null;
             try
             {
-                var poliza = await _context.Polizas
+                var poliza = await _context.Polizas.FromSqlInterpolated($"SELECT * FROM CONTA.Poliza WITH (UPDLOCK,HOLDLOCK) WHERE PKIdPoliza={id}")
                     .Include(x => x.PolizaDetalles)
                     .FirstOrDefaultAsync(x => x.PkidPoliza == id && x.Activo);
 
@@ -110,6 +117,9 @@ namespace EG.Business.Services.Contabilidad
                 {
                     return NotFound(id);
                 }
+
+                if (poliza.Autorizado == true || poliza.PermitirModificar == false)
+                    return new() { Success = false, Code = "LOCKED", Message = "La póliza está protegida y no puede eliminarse." };
 
                 var now = DateTime.Now;
                 poliza.Activo = false;
@@ -124,6 +134,8 @@ namespace EG.Business.Services.Contabilidad
                 }
 
                 await _context.SaveChangesAsync();
+
+                if (transaction != null) await transaction.CommitAsync();
 
                 return new PagedResult<bool>
                 {

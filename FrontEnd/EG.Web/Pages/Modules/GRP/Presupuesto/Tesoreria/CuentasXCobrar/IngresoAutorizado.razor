@@ -48,20 +48,26 @@
                       <CellTemplate>
                         <div class="ingresos-actions">
                         <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            @if (CanUpdate && !context.Item.EstaAutorizado)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                                           Visible="@(CanUpdate && !context.Item.EstaAutorizado)"
+
                                            Disabled="@IsBusy"
                                            Color="Color.Primary"
                                            Size="Size.Small"
                                            OnClick="@(() => EditItem(context.Item.PkidIngresoAutorizado))" />
+                            }
                         </MudTooltip>
                         <MudTooltip Text="Autorizar ingreso y poliza">
+                            @if (CanAuthorize && !context.Item.EstaAutorizado)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Verified"
-                                           Visible="@(CanAuthorize && !context.Item.EstaAutorizado)"
+
                                            Disabled="@IsBusy"
                                            Color="Color.Success"
                                            Size="Size.Small"
                                            OnClick="@(() => AutorizarAsync(context.Item))" />
+                            }
                         </MudTooltip>
                         <MudTooltip Text="Ver poliza">
                             <MudIconButton Icon="@Icons.Material.Filled.ReceiptLong"
@@ -77,12 +83,15 @@
                                                RegistroTitulo="@TextOrDash(context.Item.ProgramaClaveNombre)"
                                                RegistroDescripcion="@TextOrDash(context.Item.Descripcion)" />
                         <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            @if (CanDelete && !context.Item.EstaAutorizado)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                                           Visible="@(CanDelete && !context.Item.EstaAutorizado)"
+
                                            Disabled="@IsBusy"
                                            Color="Color.Error"
                                            Size="Size.Small"
                                            OnClick="@(() => DeleteIngresoAsync(context.Item))" />
+                            }
                         </MudTooltip>
                         </div>
                       </CellTemplate>

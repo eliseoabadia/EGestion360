@@ -79,20 +79,26 @@
                             RegistroDescripcion="@($"{TextOrDash(cell.Item.AreaNombre)} | {TextOrDash(cell.Item.CalendarioFolio)}")" />
 
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                            Visible="@CanUpdate"
+
                             Disabled="@IsLocked(cell.Item)"
                             Color="Color.Primary"
                             Size="Size.Small"
                             OnClick="@(() => EditItem(cell.Item.PkidInventario))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            @if (CanDelete)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                            Visible="@CanDelete"
+
                             Disabled="@IsLocked(cell.Item)"
                             Color="Color.Error"
                             Size="Size.Small"
                             OnClick="@(() => DeleteItem(cell.Item.PkidInventario))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>
@@ -163,22 +169,28 @@
                     </MudChip>
 
                     <MudTooltip Text="Autorizar inventario">
+                        @if (CanAuthorizeInventory)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Verified"
                                        Color="Color.Success"
                                        Size="Size.Small"
-                                       Visible="@CanAuthorizeInventory"
+
                                        Disabled="@IsSelectedLocked"
                                        OnClick="@(() => AutorizarInventario(SelectedInventario))"
                                        Class="ml-2" />
+                        }
                     </MudTooltip>
                     <MudTooltip Text="Editar inventario">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                        Color="Color.Primary"
                                        Size="Size.Small"
-                                       Visible="@CanUpdate"
+
                                        Disabled="@IsSelectedLocked"
                                        OnClick="@(() => EditItem(SelectedInventario.PkidInventario))"
                                        Class="ml-2" />
+                        }
                     </MudTooltip>
                     <DocumentSupportButton Modulo="Patrimonio"
                                            SubModulo="Inventarios"
@@ -253,20 +265,26 @@
                     <CellTemplate Context="cell">
                         <GridRowActions>
                             <MudTooltip Text="Editar bien">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                            Visible="@CanUpdate"
+
                             Disabled="@IsSelectedLocked"
                             Color="Color.Primary"
                             Size="Size.Small"
                             OnClick="@(() => EditDetalle(cell.Item.PkidInventarioDetalle))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="Eliminar bien">
+                            @if (CanDelete)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                            Visible="@CanDelete"
+
                             Disabled="@IsSelectedLocked"
                             Color="Color.Error"
                             Size="Size.Small"
                             OnClick="@(() => DeleteDetalle(cell.Item))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>

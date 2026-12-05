@@ -25,18 +25,24 @@
                 <MudTooltip Text="@CreateTooltip">
                     @if (!string.IsNullOrWhiteSpace(EffectiveCreateText))
                     {
-                        <MudButton StartIcon="@Icons.Material.Filled.Add" Visible="@CanCreate" OnClick="HandleCreate" Disabled="@IsBusy" Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small">@EffectiveCreateText</MudButton>
+                        @if (CanCreate)
+                        {
+                        <MudButton StartIcon="@Icons.Material.Filled.Add"  OnClick="HandleCreate" Disabled="@IsBusy" Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small">@EffectiveCreateText</MudButton>
+                        }
                     }
                     else
                     {
+                        @if (CanCreate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Add"
-                                   Visible="@CanCreate"
+
                                    OnClick="HandleCreate"
                                    Disabled="@IsBusy"
                                    Color="Color.Primary"
                                    Variant="Variant.Filled"
                                    Size="Size.Small"
                                    aria-label="@CreateTooltip" />
+                        }
                     }
                 </MudTooltip>
             }

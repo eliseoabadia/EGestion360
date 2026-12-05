@@ -85,28 +85,37 @@
                             RegistroTitulo="@TextOrDash(cell.Item.NumeroOrdenCompra)"
                             RegistroDescripcion="@($"{TextOrDash(cell.Item.ProveedorNombre)} | {TextOrDash(cell.Item.Descripcion)}")" />
                             <MudTooltip Text="Autorizar">
+                            @if (CanAuthorize)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Verified"
-                            Visible="@CanAuthorize"
+
                             Disabled="@(!CanAuthorizeItem(cell.Item))"
                             Color="Color.Success"
                             Size="Size.Small"
                             OnClick="@(() => AutorizarOrden(cell.Item))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                            Visible="@CanUpdate"
+
                             Disabled="@IsLocked(cell.Item)"
                             Color="Color.Primary"
                             Size="Size.Small"
                             OnClick="@(() => EditItem(cell.Item.PkidOrdenCompra))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            @if (CanDelete)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                            Visible="@CanDelete"
+
                             Disabled="@IsLocked(cell.Item)"
                             Color="Color.Error"
                             Size="Size.Small"
                             OnClick="@(() => DeleteItem(cell.Item.PkidOrdenCompra))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>
@@ -179,20 +188,23 @@
                     </MudChip>
 
                     <MudTooltip Text="Editar orden">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                        Color="Color.Primary"
                                        Size="Size.Small"
-                                       Visible="@CanUpdate"
+
                                        Disabled="@IsSelectedLocked"
                                        OnClick="@(() => EditItem(SelectedOrden.PkidOrdenCompra))"
                                        Class="ml-1" />
+                        }
                     </MudTooltip>
 
 
                 </MudPaper>
 
 
-                <OperationActionPanel Compact="true" Owner="@(IsSelectedLocked ? "Almacén revisa las recepciones; Compras da seguimiento a la orden." : "Compras prepara la orden; el usuario autorizador revisa su contenido.")" NextStep="@(IsSelectedLocked ? "Consulta la recepción para conocer lo recibido y lo que falta por entregar." : "Completa y revisa bienes, importes y partidas antes de solicitar la autorización.")" UserTask="@(IsSelectedLocked ? "Consulta bienes y partidas. Abre Recepción sólo si tu perfil lo permite; la orden está bloqueada para cambios." : "Usa las acciones habilitadas para tu perfil. La autorización valida los requisitos del expediente.")" Title="Revisa y completa la orden" Description="@(IsSelectedLocked ? "Orden bloqueada para cambios: consulta los bienes y partidas." : "Bienes, importes y partidas se cargan juntos. Revisa el contenido antes de autorizar.")" Icon="@Icons.Material.Filled.ShoppingCart">
+                <OperationActionPanel Compact="true" Owner="@(IsSelectedLocked ? "Almacén revisa las recepciones; Compras da seguimiento a la orden." : "Compras prepara la orden; el usuario autorizador revisa su contenido.")" NextStep="@(IsSelectedLocked ? "Consulta la recepción para conocer lo recibido y lo que falta por entregar." : "Completa y revisa bienes, importes y partidas antes de solicitar la autorización.")" UserTask="@(IsSelectedLocked ? "Consulta bienes y partidas. Abre Recepción sólo si tu perfil lo permite; la orden está bloqueada para cambios." : "Usa las acciones habilitadas para tu perfil. La autorización valida los requisitos del expediente.")" Title="@(IsSelectedLocked ? "Consulta y recepción de la orden" : "Revisa y completa la orden")" Description="@(IsSelectedLocked ? "Orden bloqueada para cambios: consulta los bienes y partidas." : "Bienes, importes y partidas se cargan juntos. Revisa el contenido antes de autorizar.")" Icon="@Icons.Material.Filled.ShoppingCart">
                 <Actions>
                 @if (CanCreate) {
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AddShoppingCart" Disabled="@IsSelectedLocked" OnClick="AddDetalle">Agregar bien</MudButton>
@@ -283,20 +295,26 @@
                     <CellTemplate Context="cell">
                         <GridRowActions>
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                            Visible="@CanUpdate"
+
                             Disabled="@IsSelectedLocked"
                             Size="Size.Small"
                             Color="Color.Primary"
                             OnClick="@(() => EditDetalle(cell.Item.PkidOrdenCompraDetalle))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            @if (CanDelete)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                            Visible="@CanDelete"
+
                             Disabled="@IsSelectedLocked"
                             Size="Size.Small"
                             Color="Color.Error"
                             OnClick="@(() => DeleteDetalle(cell.Item))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>
@@ -352,20 +370,26 @@
                     <CellTemplate Context="cell">
                         <GridRowActions>
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                            Visible="@CanUpdate"
+
                             Disabled="@IsSelectedLocked"
                             Size="Size.Small"
                             Color="Color.Primary"
                             OnClick="@(() => EditPartida(cell.Item.PkidOrdenCompraPartida))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            @if (CanDelete)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                            Visible="@CanDelete"
+
                             Disabled="@IsSelectedLocked"
                             Size="Size.Small"
                             Color="Color.Error"
                             OnClick="@(() => DeletePartida(cell.Item))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>

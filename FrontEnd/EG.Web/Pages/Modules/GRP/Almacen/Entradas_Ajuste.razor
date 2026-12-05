@@ -67,20 +67,26 @@
                         RegistroTitulo="@TextOrDash(cell.Item.Clave)"
                         RegistroDescripcion="@TextOrDash(cell.Item.TipoBienDescripcion)" />
                         <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
+
                         Disabled="@cell.Item.EstaBloqueado"
                         Color="Color.Primary"
                         Size="Size.Small"
                         OnClick="@(() => EditItem(cell.Item.PkidAlmacen))" />
+                        }
                         </MudTooltip>
                         <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                        @if (CanDelete)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@CanDelete"
+
                         Disabled="@cell.Item.EstaBloqueado"
                         Color="Color.Error"
                         Size="Size.Small"
                         OnClick="@(() => DeleteItem(cell.Item.PkidAlmacen))" />
+                        }
                         </MudTooltip>
                     </CellTemplate>
                 </TemplateColumn>

@@ -145,6 +145,14 @@ namespace EG.ApiCoreBS.Controllers.CuentasXPagar
         : CuentasXPagarControllerBase<ChequeResponse>(service, userContext, authorization, "authorize",
             "Tesoreria|Provision_Pago", "PEF_Unipartida_TES|ElaboracionCheque_Transferencia")
     {
+        [HttpPost("{id:int}/confirmar-cobro")]
+        public async Task<ActionResult<PagedResult<ChequeResponse>>> ConfirmarCobro(int id, [FromBody] ConfirmarCobroRequest request)
+        {
+            if (!await HasPermissionAsync("authorize")) return Forbid();
+            var result = await service.ConfirmarCobroAsync(id, request);
+            if (result.Success) return Ok(result);
+            return result.Code == "NOT_FOUND" ? NotFound(result) : BadRequest(result);
+        }
         [HttpPost("{id:int}/regresar-solicitud-suficiencia")]
         public async Task<ActionResult<PagedResult<ChequeResponse>>> RegresarASolicitudSuficiencia(
             int id,

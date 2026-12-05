@@ -362,15 +362,18 @@
                     </div>
 
                     <div class="profile-actions">
+                        @if (!IsSelfProfileRoute && _canUpdate)
+                        {
                         <MudButton Variant="Variant.Filled"
                                    Color="Color.Primary"
                                    Size="Size.Medium"
                                    StartIcon="@Icons.Material.Filled.Save"
-                                   Visible="@(!IsSelfProfileRoute && _canUpdate)"
+
                                    OnClick="GuardarCambiosAsync"
                                    Disabled="@loading">
                             Guardar cambios
                         </MudButton>
+                        }
                     </div>
                 </MudForm>
             </section>

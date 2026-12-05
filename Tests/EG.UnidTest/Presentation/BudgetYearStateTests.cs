@@ -5,6 +5,32 @@ namespace EG.UnidTest.Presentation;
 
 public sealed class BudgetYearStateTests
 {
+    [Fact]
+    public async Task DirectHttpRequestsCarryRestoredAndChangedYearAndClearItOnLogout()
+    {
+        var browser = new Storage { Value = "{\"Id\":2026,\"Clave\":2026}" };
+        using var client = new HttpClient();
+        var state = new AnioPresupuestalStateService(browser, client);
+        await state.InitializeAsync();
+        Assert.Equal("2026", Assert.Single(client.DefaultRequestHeaders.GetValues("X-Anio-Presupuestal-Id")));
+        await state.SetAnioAsync(2027, 2027, "Siguiente");
+        Assert.Equal("2027", Assert.Single(client.DefaultRequestHeaders.GetValues("X-Anio-Presupuestal-Id")));
+        await state.ClearAnioAsync();
+        Assert.False(client.DefaultRequestHeaders.Contains("X-Anio-Presupuestal-Id"));
+    }
+
+    [Fact]
+    public async Task InvalidRestoredYearRemovesTheHttpHeader()
+    {
+        var browser = new Storage();
+        using var client = new HttpClient();
+        var state = new AnioPresupuestalStateService(browser, client);
+        await state.SetAnioAsync(2026, 2026, "Actual");
+        browser.Value = "{}";
+        await state.InitializeAsync();
+        Assert.False(client.DefaultRequestHeaders.Contains("X-Anio-Presupuestal-Id"));
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]

@@ -30,7 +30,13 @@
                       SearchStringChanged="(s) => SearchString = s"
                       OnSearch="OnSearch">
             <Columns>
-                <TemplateColumn Resizable="false" T="NomParentescoResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate><MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit"><MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Color="Color.Primary" Size="Size.Small" Disabled="@IsBusy" OnClick="@(() => EditItem(context.Item.PkidParentesco))" /></MudTooltip><MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete"><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Color="Color.Error" Size="Size.Small" Disabled="@IsBusy" OnClick="@(() => DeleteItem(context.Item.PkidParentesco))" /></MudTooltip></CellTemplate></TemplateColumn>
+                <TemplateColumn Resizable="false" T="NomParentescoResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate><MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">@if (CanUpdate)
+{
+<MudIconButton Icon="@Icons.Material.Filled.Edit"  Color="Color.Primary" Size="Size.Small" Disabled="@IsBusy" OnClick="@(() => EditItem(context.Item.PkidParentesco))" />
+}</MudTooltip><MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">@if (CanDelete)
+{
+<MudIconButton Icon="@Icons.Material.Filled.Delete"  Color="Color.Error" Size="Size.Small" Disabled="@IsBusy" OnClick="@(() => DeleteItem(context.Item.PkidParentesco))" />
+}</MudTooltip></CellTemplate></TemplateColumn>
                 
                 <PropertyColumn T="NomParentescoResponse" TProperty="string" Property="x => x.Descripcion" Title="Descripción" Identifier="Descripcion" />
                 <PropertyColumn T="NomParentescoResponse" TProperty="bool" Property="x => x.Activo" Title="@EG.Common.ApplicationText.Status.Active" Identifier="@EG.Common.Constants.EntityFields.Active" />

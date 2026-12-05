@@ -1,4 +1,4 @@
-﻿@typeparam TItem where TItem : class
+@typeparam TItem where TItem : class
 @using EG.Web.Contracts
 @using EG.Web.Pages.Shared
 @using MiniExcelLibs
@@ -36,20 +36,26 @@
                     <CellTemplate Context="cell">
                         <div class="rh-detail-actions">
                         <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
                         Color="Color.Primary"
                         Size="Size.Small"
-                        Visible="@CanUpdate"
+
                         Disabled="@busy"
                         OnClick="@(() => EditAsync(cell.Item))" />
+                        }
                         </MudTooltip>
                         <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                        @if (CanDelete)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
                         Color="Color.Error"
                         Size="Size.Small"
-                        Visible="@CanDelete"
+
                         Disabled="@busy"
                         OnClick="@(() => DeleteAsync(cell.Item))" />
+                        }
                         </MudTooltip>
                         @if (AdditionalActions is not null)
                         {

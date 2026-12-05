@@ -15,6 +15,7 @@ public sealed class GenericReportProvider : IReportProvider
     private readonly ReportLogoConfigurator _reportLogoConfigurator;
     private readonly ReportCompanyHeaderConfigurator _reportCompanyHeaderConfigurator;
     private readonly ILicenseRuntimeState _licensing;
+    private readonly PolizaHistoryReportConfigurator _polizaHistory;
 
     public GenericReportProvider(
         InMemoryReportStorageWebExtension reportStorage,
@@ -24,7 +25,8 @@ public sealed class GenericReportProvider : IReportProvider
         ReportContextParameterConfigurator reportContextParameterConfigurator,
         ReportLogoConfigurator reportLogoConfigurator,
         ReportCompanyHeaderConfigurator reportCompanyHeaderConfigurator,
-        ILicenseRuntimeState licensing)
+        ILicenseRuntimeState licensing,
+        PolizaHistoryReportConfigurator polizaHistory)
     {
         _reportStorage = reportStorage;
         _storedProcedureReports = storedProcedureReports;
@@ -34,6 +36,7 @@ public sealed class GenericReportProvider : IReportProvider
         _reportLogoConfigurator = reportLogoConfigurator;
         _reportCompanyHeaderConfigurator = reportCompanyHeaderConfigurator;
         _licensing = licensing;
+        _polizaHistory = polizaHistory;
     }
 
     XtraReport IReportProvider.GetReport(string id, ReportProviderContext context)
@@ -66,6 +69,7 @@ public sealed class GenericReportProvider : IReportProvider
         _reportConnectionConfigurator.Apply(report);
         _reportLogoConfigurator.Apply(report, request);
         _reportCompanyHeaderConfigurator.Apply(report, request);
+        _polizaHistory.Apply(report, request);
         return report;
     }
 
@@ -83,6 +87,7 @@ public sealed class GenericReportProvider : IReportProvider
         ApplyParameters(report, request);
         _reportConnectionConfigurator.Apply(report);
         _reportCompanyHeaderConfigurator.Apply(report, request);
+        _polizaHistory.Apply(report, request);
         return report;
     }
 

@@ -1,0 +1,16 @@
+Documento|Id|Folio|Importe|Estatus|Poliza
+---------|--|-----|-------|-------|------
+Factura|2002|HP261204-FAC01|100.0000|3|4036
+Documento|Id|Folio|Importe|Estatus|Poliza
+---------|--|-----|-------|-------|------
+CLC|2012|HP261204-FAC01|100.0000|4|4037
+Documento|Id|Folio|Importe|Estatus|Poliza
+---------|--|-----|-------|-------|------
+Cheque|1012|HP261204-PAG01|100.0000|3|4038
+PKIdPoliza|ClavePoliza|NombrePoliza|Autorizado|Renglones|Debe|Haber
+----------|-----------|------------|----------|---------|----|-----
+3036|CP2014|Presupuesto comprometido del contrato HP261202-COMPRA01|1|2|110.0000|110.0000
+3038|14|Salida de almacen SAL-2026-00003|0|2|100.0000|100.0000
+4036|DEV-20261204-1922e94517874b70a|DEVENGADO CUENTAS POR PAGAR|1|2|100.0000|100.0000
+4037|EJE-20261204-34e845695a8e41ab9|EJERCIDO CUENTAS POR PAGAR|1|2|100.0000|100.0000
+4038|PAG-20261204-712444c20edb4e628|PAGADO CUENTAS POR PAGAR|1|2|100.0000|100.0000

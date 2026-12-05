@@ -54,12 +54,19 @@
                     <MudGrid Spacing="2">
 <MudItem xs="12" md="4"><MudTextField Margin="Margin.Dense" @bind-Value="item.Uuid" Label="UUID" Variant="Variant.Outlined" /></MudItem>
             <MudItem xs="12" md="4">
+                @if (!Id.HasValue)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">Al guardar se registra como devengada y se genera su póliza.</MudAlert>
+                }
+                else
+                {
                 <MudSelect Margin="Margin.Dense" T="int" @bind-Value="item.Estatus" Label="Estatus" Variant="Variant.Outlined">
                     <MudSelectItem Value="1">Registrada</MudSelectItem>
                     <MudSelectItem Value="2">Validada</MudSelectItem>
                     <MudSelectItem Value="3">Devengada</MudSelectItem>
                     <MudSelectItem Value="4">Rechazada</MudSelectItem>
                 </MudSelect>
+                }
             </MudItem>
             <MudItem xs="12"><MudTextField Margin="Margin.Dense" @bind-Value="item.Observaciones" Label="Observaciones" Lines="3" Variant="Variant.Outlined" /></MudItem>
                     </MudGrid>
@@ -86,7 +93,7 @@
                         </TemplateColumn>
                         <TemplateColumn T="FacturaDetalleResponse" Title="Monto aplicado" Identifier="__local_1" Sortable="false" Filterable="false">
                             <CellTemplate Context="cell">
-                                <MudNumericField Margin="Margin.Dense" T="decimal" @bind-Value="cell.Item.MontoAplicado" Culture="@Culture" Format="0.00" Variant="Variant.Outlined" />
+                                <MudNumericField Margin="Margin.Dense" T="decimal" @bind-Value="cell.Item.MontoAplicado" Immediate="true" Culture="@Culture" Format="0.00" Variant="Variant.Outlined" />
                             </CellTemplate>
                         </TemplateColumn>
                         <TemplateColumn T="FacturaDetalleResponse" Title="Observaciones" Identifier="__local_2" Sortable="false" Filterable="false">
@@ -171,6 +178,11 @@
         }
 
         item.Detalles = detalleItems.Where(x => x.MontoAplicado > 0).Select(CloneDetail).ToList();
+        if (!Id.HasValue && (item.Detalles.Count == 0 || Math.Abs(item.Detalles.Sum(x => x.MontoAplicado) - item.Total) > 0.01m))
+        {
+            Snackbar.Add("Las partidas deben sumar el total de la factura. Revisa los montos aplicados antes de guardar.", Severity.Warning);
+            return;
+        }
         var result = Id.HasValue ? await Service.UpdateAsync(item, Id.Value) : await Service.CreateAsync(item);
         if (result?.Success == true)
         {
@@ -186,6 +198,7 @@
     {
         FkidEmpresaSis = source.FkidEmpresaSis,
         FkidContratoPres = source.FkidContratoPres,
+        NumeroContrato = source.NumeroContrato,
         FkidPolizaConta = source.FkidPolizaConta,
         NumFactura = source.NumFactura,
         SerieFactura = source.SerieFactura,

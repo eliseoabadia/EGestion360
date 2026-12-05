@@ -42,20 +42,26 @@
                                                    Color="Color.Info"
                                                    OnClick="@(() => OpenEmployeeDetails(cell.Item))" />
                                 <MudTooltip Text="Editar empleado">
+                                    @if (CanUpdate)
+                                    {
                                     <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                                    Color="Color.Primary"
                                                    Size="Size.Small"
-                                                   Visible="@CanUpdate"
+
                                                    Disabled="@IsBusy"
                                                    OnClick="@(() => EditItem(cell.Item.Id))" />
+                                    }
                                 </MudTooltip>
                                 <MudTooltip Text="Eliminar empleado">
+                                    @if (CanDelete)
+                                    {
                                     <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
                                                    Color="Color.Error"
                                                    Size="Size.Small"
-                                                   Visible="@CanDelete"
+
                                                    Disabled="@IsBusy"
                                                    OnClick="@(() => DeleteItem(cell.Item.Id))" />
+                                    }
                                 </MudTooltip>
                             </GridRowActions>
                         </CellTemplate>

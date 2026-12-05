@@ -1,0 +1,3 @@
+Aplicado Orden       EstadoAnterior EstadoNuevo FechaModificacionAnterior              UsuarioModificacionAnterior FechaModificacionNueva                 UsuarioModificacionNuevo
+-------- ----------- -------------- ----------- -------------------------------------- --------------------------- -------------------------------------- ------------------------
+La orden ya está SURTIDO TOTAL. Sin cambios.

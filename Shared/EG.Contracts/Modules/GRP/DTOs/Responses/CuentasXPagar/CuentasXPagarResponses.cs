@@ -209,6 +209,10 @@ namespace EG.Domain.DTOs.Responses.CuentasXPagar
 
     public class ChequeResponse
     {
+        public DateOnly? FechaCobro { get; set; }
+        public string? ReferenciaCobro { get; set; }
+        public DateTime? FechaConfirmacionCobro { get; set; }
+        public int? UsuarioConfirmacionCobro { get; set; }
         public int PkidCheque { get; set; }
         public int FkidEmpresaSis { get; set; }
         public string? EmpresaNombre { get; set; }

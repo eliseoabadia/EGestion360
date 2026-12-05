@@ -84,11 +84,14 @@
                         RegistroTitulo="@TextOrDash(cell.Item.Folio)"
                         RegistroDescripcion="@($"{TextOrDash(cell.Item.PersonaNombre)} | {TextOrDash(cell.Item.AreaNombre)}")" />
                         <MudTooltip Text="Editar datos base">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
+
                         Color="Color.Primary"
                         Size="Size.Small"
                         OnClick="@(() => EditItem(cell.Item.PkidResguardo))" />
+                        }
                         </MudTooltip>
                     </CellTemplate>
                 </TemplateColumn>
@@ -154,12 +157,15 @@
                         Firma documental
                     </MudChip>
                     <MudTooltip Text="Editar resguardo">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                        Color="Color.Primary"
                                        Size="Size.Small"
-                                       Visible="@CanUpdate"
+
                                        OnClick="@(() => EditItem(SelectedResguardo.PkidResguardo))"
                                        Class="ml-2" />
+                        }
                     </MudTooltip>
                     <DocumentSupportButton Modulo="Patrimonio"
                                            SubModulo="Firma_Resguardos"

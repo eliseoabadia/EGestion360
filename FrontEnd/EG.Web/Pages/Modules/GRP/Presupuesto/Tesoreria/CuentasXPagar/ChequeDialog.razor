@@ -33,18 +33,25 @@
                 <CrudFormSection Title="Emisión y pago">
                     <MudGrid Spacing="2">
 <MudItem xs="12" md="6"><MudDatePicker Margin="Margin.Dense" @bind-Date="fechaEmision" Label="Fecha emision" Required="true" Variant="Variant.Outlined" /></MudItem>
-            <MudItem xs="12" md="6"><MudTextField Margin="Margin.Dense" @bind-Value="item.NumeroCheque" Label="Cheque / transferencia" Required="true" Variant="Variant.Outlined" /></MudItem>
-            <MudItem xs="12"><MudTextField Margin="Margin.Dense" @bind-Value="item.Concepto" Label="Concepto" Required="true" Variant="Variant.Outlined" /></MudItem>
-            <MudItem xs="12" md="6"><MudNumericField Margin="Margin.Dense" T="decimal" @bind-Value="item.ImporteTotal" Label="Importe total" Required="true" Culture="@Culture" Format="0.00" Variant="Variant.Outlined" /></MudItem>
+            <MudItem xs="12" md="6"><MudTextField Margin="Margin.Dense" @bind-Value="item.NumeroCheque" Immediate="true" Label="Cheque / transferencia" Required="true" Variant="Variant.Outlined" /></MudItem>
+            <MudItem xs="12"><MudTextField Margin="Margin.Dense" @bind-Value="item.Concepto" Immediate="true" Label="Concepto" Required="true" Variant="Variant.Outlined" /></MudItem>
+            <MudItem xs="12" md="6"><MudNumericField Margin="Margin.Dense" T="decimal" @bind-Value="item.ImporteTotal" Immediate="true" Label="Importe total" Required="true" Culture="@Culture" Format="0.00" Variant="Variant.Outlined" /></MudItem>
             <MudItem xs="12" md="6">
+                @if (!Id.HasValue)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">Se guardará como Registrado. La póliza de pagado se genera ahora; el cobro bancario se confirma por separado.</MudAlert>
+                }
+                else
+                {
                 <MudSelect Margin="Margin.Dense" T="int" @bind-Value="item.Estatus" Label="Estatus" Variant="Variant.Outlined">
                     <MudSelectItem Value="1">Registrado</MudSelectItem>
                     <MudSelectItem Value="2">Entregado</MudSelectItem>
                     <MudSelectItem Value="3">Cobrado</MudSelectItem>
                     <MudSelectItem Value="4">Cancelado</MudSelectItem>
                 </MudSelect>
+                }
             </MudItem>
-            <MudItem xs="12"><MudTextField Margin="Margin.Dense" @bind-Value="item.Observaciones" Label="Observaciones" Lines="3" Variant="Variant.Outlined" /></MudItem>
+            <MudItem xs="12"><MudTextField Margin="Margin.Dense" @bind-Value="item.Observaciones" Immediate="true" Label="Observaciones" Lines="3" Variant="Variant.Outlined" /></MudItem>
                     </MudGrid>
                 </CrudFormSection>
             </MudItem>
@@ -168,6 +175,7 @@
     {
         FkidEmpresaSis = source.FkidEmpresaSis,
         FkidClcPres = source.FkidClcPres,
+        NumClc = source.NumClc,
         FkidContratoPres = source.FkidContratoPres,
         FkidCuentaBancariaTes = source.FkidCuentaBancariaTes,
         FkidPolizaConta = source.FkidPolizaConta,

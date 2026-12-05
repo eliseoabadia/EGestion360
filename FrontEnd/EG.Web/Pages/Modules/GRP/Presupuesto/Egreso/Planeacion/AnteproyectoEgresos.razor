@@ -32,11 +32,14 @@
                     OnRefresh="() => table.ReloadData()">
             <AdditionalButtons>
                 <MudTooltip Text="Alta desde Excel">
+                    @if (CanCreate)
+                    {
                     <MudButton StartIcon="@Icons.Material.Filled.AutoAwesome"
-                               Visible="@CanCreate"
+
                                OnClick="OpenAiImport"
                                Disabled="@IsBusy"
                                Size="Size.Small" />
+                    }
                 </MudTooltip>
             </AdditionalButtons>
         </PageHeader>
@@ -74,42 +77,45 @@
             <Columns>
                 <TemplateColumn T="EgresoProyectadoResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
-                        <div>
-                        <MudTooltip Text="Autorizar">
-                        <MudIconButton Icon="@Icons.Material.Filled.Verified"
-                        Visible="@(CanUpdate && !cell.Item.EstaAutorizado)"
-                        Color="Color.Success"
-                        Size="Size.Small"
-                        OnClick="@(() => AutorizarEgreso(cell.Item))" />
-                        </MudTooltip>
-                        <MudTooltip Text="Quitar autorizacion">
-                        <MudIconButton Icon="@Icons.Material.Filled.LockOpen"
-                        Visible="@(CanUpdate && cell.Item.EstaAutorizado && cell.Item.PkidEgresoAutorizado.HasValue)"
-                        Color="Color.Warning"
-                        Size="Size.Small"
-                        OnClick="@(() => DesautorizarEgreso(cell.Item))" />
-                        </MudTooltip>
-                        <MudTooltip Text="@(cell.Item.EstaAutorizado ? "Ver anteproyecto" : EG.Common.ApplicationText.Actions.Edit)">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
-                        Color="@(cell.Item.EstaAutorizado ? Color.Info : Color.Primary)"
-                        Size="Size.Small"
-                        OnClick="@(() => EditItem(cell.Item.PkidEgresoProyectado))" />
-                        </MudTooltip>
+                        <GridRowActions>
+                        <GridActionButton Label="Autorizar anteproyecto" Icon="@Icons.Material.Filled.Verified"
+                                          Visible="@(CanUpdate && !cell.Item.EstaAutorizado)"
+                                          Disabled="@OperationInProgress" Color="Color.Success"
+                                          OnClick="@(() => AutorizarEgreso(cell.Item))" />
+                        <GridActionButton Label="Quitar autorización" Icon="@Icons.Material.Filled.LockOpen"
+                                          Visible="@(CanUpdate && cell.Item.EstaAutorizado && cell.Item.PkidEgresoAutorizado.HasValue)"
+                                          Disabled="@OperationInProgress" Color="Color.Warning"
+                                          OnClick="@(() => DesautorizarEgreso(cell.Item))" />
+                        @if (cell.Item.EstaAutorizado)
+                        {
+                            <GridActionButton Label="Consultar anteproyecto autorizado" Icon="@Icons.Material.Filled.Visibility"
+                                              Visible="@CanView" Color="Color.Info"
+                                              OnClick="@(() => OpenDetail(cell.Item))" />
+                        }
+                        else
+                        {
+                            <GridActionButton Label="Editar anteproyecto" Icon="@Icons.Material.Filled.Edit"
+                                              Visible="@CanUpdate" Disabled="@OperationInProgress" Color="Color.Primary"
+                                              OnClick="@(() => EditItem(cell.Item.PkidEgresoProyectado))" />
+                        }
                         <DocumentSupportButton Modulo="Planeacion"
                         SubModulo="Anteproyecto_Egresos"
                         Controlador="EgresoProyectado"
                         EntidadId="@cell.Item.PkidEgresoProyectado"
                         RegistroTitulo="@TextOrDash(cell.Item.ProgramaClaveNombre ?? cell.Item.ProgramaClave)"
                         RegistroDescripcion="@TextOrDash(cell.Item.Descripcion)" />
-                        <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@(CanDelete && !cell.Item.EstaAutorizado)"
-                        Color="Color.Error"
-                        Size="Size.Small"
-                        OnClick="@(() => DeleteEgreso(cell.Item))" />
-                        </MudTooltip>
-                        </div>
+                        <GridActionButton Label="Eliminar anteproyecto" Icon="@Icons.Material.Filled.Delete"
+                                          Visible="@(CanDelete && !cell.Item.EstaAutorizado)"
+                                          Disabled="@OperationInProgress" Color="Color.Error"
+                                          OnClick="@(() => DeleteEgreso(cell.Item))" />
+                        </GridRowActions>
+                    </CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn T="EgresoProyectadoResponse" Title="Estado" Identifier="EstaAutorizado" PropertyName="EstaAutorizado" SortBy="x => x.EstaAutorizado">
+                    <CellTemplate Context="cell">
+                        <MudChip T="string" Size="Size.Small" Color="@(cell.Item.EstaAutorizado ? Color.Success : Color.Default)">
+                            @(cell.Item.EstaAutorizado ? "Autorizado" : "En captura")
+                        </MudChip>
                     </CellTemplate>
                 </TemplateColumn>
                 <TemplateColumn T="EgresoProyectadoResponse" Title="Programa" Identifier="ProgramaClave" PropertyName="ProgramaClave" SortBy="x => x.ProgramaClave">
@@ -576,6 +582,7 @@
         if (item.EstaAutorizado)
         {
             Snackbar.Add("El anteproyecto ya esta autorizado.", Severity.Info);
+            await ReloadData();
             return;
         }
 

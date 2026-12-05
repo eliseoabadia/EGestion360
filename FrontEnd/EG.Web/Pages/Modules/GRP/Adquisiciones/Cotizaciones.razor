@@ -76,18 +76,24 @@
                             RegistroTitulo="@($"Cotización · {TextOrDash(cell.Item.ProveedorNombre)}")"
                             RegistroDescripcion="@TextOrDash(cell.Item.RequisicionDescripcion)" />
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                            Visible="@CanUpdate"
+
                             Color="Color.Primary"
                             Size="Size.Small"
                             OnClick="@(() => EditItem(cell.Item.PkidCotizacion))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                            @if (CanDelete)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                            Visible="@CanDelete"
+
                             Color="Color.Error"
                             Size="Size.Small"
                             OnClick="@(() => DeleteItem(cell.Item.PkidCotizacion))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>
@@ -171,12 +177,15 @@
                         Envío: @WorkflowStatusText(SelectedCotizacion.EstadoEnvio)
                     </MudChip>
                     <MudTooltip Text="Editar cotizacion">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                        Color="Color.Primary"
                                        Size="Size.Small"
-                                       Visible="@CanUpdate"
+
                                        OnClick="@(() => EditItem(SelectedCotizacion.PkidCotizacion))"
                                        Class="ml-2" />
+                        }
                     </MudTooltip>
                     <DocumentSupportButton Modulo="Adquisiciones"
                                            SubModulo="Cotizacion"
@@ -281,18 +290,24 @@
                     <CellTemplate Context="cell">
                         <GridRowActions>
                             <MudTooltip Text="Editar bien cotizado">
+                            @if (CanUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                            Visible="@CanUpdate"
+
                             Color="Color.Primary"
                             Size="Size.Small"
                             OnClick="@(() => EditDetalle(cell.Item.PkidCotizacionDetalle))" />
+                            }
                             </MudTooltip>
                             <MudTooltip Text="Eliminar bien cotizado">
+                            @if (CanDelete)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                            Visible="@CanDelete"
+
                             Color="Color.Error"
                             Size="Size.Small"
                             OnClick="@(() => DeleteDetalle(cell.Item))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>

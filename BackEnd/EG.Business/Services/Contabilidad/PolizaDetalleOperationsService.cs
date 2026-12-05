@@ -30,7 +30,41 @@ namespace EG.Business.Services.Contabilidad
             _context = context;
         }
 
-        public override async Task<PagedResult<PolizaDetalleResponse>> CreateAsync(PolizaDetalleResponse response, int usuarioActual)
+        public override Task<PagedResult<PolizaDetalleResponse>> CreateAsync(PolizaDetalleResponse response, int usuarioActual) =>
+            WithParentLockAsync(response.FkidPolizaConta, null, () => CreateCoreAsync(response, usuarioActual));
+
+        public override Task<PagedResult<PolizaDetalleResponse>> UpdateAsync(int id, PolizaDetalleResponse response, int usuarioActual) =>
+            WithParentLockAsync(response.FkidPolizaConta, id, () => UpdateCoreAsync(id, response, usuarioActual));
+
+        public Task<PagedResult<bool>> DeleteAsync(int id, int usuarioActual) =>
+            WithParentLockAsync(0, id, () => DeleteCoreAsync(id, usuarioActual));
+
+        public override Task<PagedResult<bool>> DeleteAsync(int id) => DeleteAsync(id, 0);
+
+        // Approval and detail mutations lock the same header until the write commits.
+        private Task<PagedResult<T>> WithParentLockAsync<T>(int targetId, int? detailId, Func<Task<PagedResult<T>>> action) => _context.Database.CurrentTransaction != null
+            ? WithParentLockCoreAsync(targetId, detailId, action)
+            : _context.Database.CreateExecutionStrategy().ExecuteAsync(() => WithParentLockCoreAsync(targetId, detailId, action));
+
+        private async Task<PagedResult<T>> WithParentLockCoreAsync<T>(int targetId, int? detailId, Func<Task<PagedResult<T>>> action)
+        {
+            await using var transaction = _context.Database.CurrentTransaction == null ? await _context.Database.BeginTransactionAsync() : null;
+            var ids = new List<int> { targetId };
+            if (detailId.HasValue)
+                ids.Add(await _context.PolizaDetalles.AsNoTracking().Where(x => x.PkidPolizaDetalle == detailId).Select(x => x.FkidPolizaConta).SingleOrDefaultAsync());
+            foreach (var id in ids.Where(x => x > 0).Distinct().OrderBy(x => x))
+            {
+                var parent = await _context.Polizas.FromSqlInterpolated($"SELECT * FROM CONTA.Poliza WITH (UPDLOCK,HOLDLOCK) WHERE PKIdPoliza={id}").AsNoTracking().SingleOrDefaultAsync();
+                if (parent == null || !parent.Activo) return new() { Code = "NOT_FOUND", Message = "La póliza no está disponible." };
+                if (parent.Autorizado == true || parent.PermitirModificar == false)
+                    return new() { Code = "LOCKED", Message = "La póliza está protegida y sus movimientos no pueden modificarse." };
+            }
+            var result = await action();
+            if (transaction != null && result.Success) await transaction.CommitAsync();
+            return result;
+        }
+
+        private async Task<PagedResult<PolizaDetalleResponse>> CreateCoreAsync(PolizaDetalleResponse response, int usuarioActual)
         {
             var validation = ValidateMovement(response);
             if (validation != null)
@@ -84,7 +118,7 @@ namespace EG.Business.Services.Contabilidad
             }
         }
 
-        public override async Task<PagedResult<PolizaDetalleResponse>> UpdateAsync(int id, PolizaDetalleResponse response, int usuarioActual)
+        private async Task<PagedResult<PolizaDetalleResponse>> UpdateCoreAsync(int id, PolizaDetalleResponse response, int usuarioActual)
         {
             var validation = ValidateMovement(response);
             if (validation != null)
@@ -112,6 +146,8 @@ namespace EG.Business.Services.Contabilidad
                 }
 
                 var previousPolizaId = entity.FkidPolizaConta;
+                if (await IsProtectedAsync(previousPolizaId))
+                    return ValidationFailure("La póliza de origen está protegida y sus movimientos no pueden modificarse.");
                 entity.FkidPolizaConta = response.FkidPolizaConta;
                 entity.FkidCuentaContableConta = response.FkidCuentaContableConta;
                 entity.FkidTipoDetallePolizaSis = response.FkidTipoDetallePolizaSis;
@@ -148,7 +184,7 @@ namespace EG.Business.Services.Contabilidad
             }
         }
 
-        public async Task<PagedResult<bool>> DeleteAsync(int id, int usuarioActual)
+        private async Task<PagedResult<bool>> DeleteCoreAsync(int id, int usuarioActual)
         {
             try
             {
@@ -168,6 +204,8 @@ namespace EG.Business.Services.Contabilidad
                 }
 
                 var polizaId = detalle.FkidPolizaConta;
+                if (await IsProtectedAsync(polizaId))
+                    return new() { Code = "LOCKED", Message = "La póliza está protegida y sus movimientos no pueden eliminarse." };
                 detalle.Activo = false;
                 detalle.UsuarioModificacion = usuarioActual;
                 detalle.FechaModificacion = DateTime.Now;
@@ -246,6 +284,8 @@ namespace EG.Business.Services.Contabilidad
 
         private async Task<PagedResult<PolizaDetalleResponse>?> ValidateReferencesAsync(PolizaDetalleResponse response)
         {
+            if (await IsProtectedAsync(response.FkidPolizaConta))
+                return ValidationFailure("La póliza está protegida y sus movimientos no pueden modificarse.");
             if (response.FkidPolizaConta <= 0)
             {
                 return ValidationFailure("Debe existir una poliza seleccionada.");
@@ -285,6 +325,9 @@ namespace EG.Business.Services.Contabilidad
 
             return null;
         }
+
+        private Task<bool> IsProtectedAsync(int id) => _context.Polizas.AnyAsync(x =>
+            x.PkidPoliza == id && (x.Autorizado == true || x.PermitirModificar == false));
 
         private static PagedResult<PolizaDetalleResponse> NotFound(int id) => new()
         {

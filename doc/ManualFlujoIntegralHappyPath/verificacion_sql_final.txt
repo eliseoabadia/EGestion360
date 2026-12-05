@@ -1,0 +1,15 @@
+Tipo|Id|Folio|MontoTotal|Estatus|Poliza
+----|--|-----|----------|-------|------
+Compromiso|2014|HP261202-COMPRA01|110.0000|2|3036
+Tipo|Id|Folio|Total|Estatus
+----|--|-----|-----|-------
+OrdenCompra|2014|OC-2026-0001|100.0000|2
+Tipo|Id|Clave|Cantidad|CostoUnitario|Factura|DetalleOC
+----|--|-----|--------|-------------|-------|---------
+Entrada|1009|MO00001-162CCA84A419482C895966|1.0000|100.0000|HP261202-COMPRA01|2014
+Tipo|Id|Folio|Bien|Clave|EstaResguardado|Resguardo
+----|--|-----|----|-----|---------------|---------
+Resguardo|3|RES-2026-00003|18296|43-I450400318-63008|1|3
+PKIdPoliza|ClavePoliza|Autorizado|PermitirModificar|Debe|Haber
+----------|-----------|----------|-----------------|----|-----
+3036|CP2014|1|0|110.0000|110.0000

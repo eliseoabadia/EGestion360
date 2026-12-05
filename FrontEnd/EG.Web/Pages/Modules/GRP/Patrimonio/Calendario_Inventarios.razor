@@ -71,26 +71,35 @@
                         RegistroTitulo="@TextOrDash(cell.Item.Folio)"
                         RegistroDescripcion="@($"{TextOrDash(cell.Item.AreaNombre)} | {cell.Item.Anio}")" />
                         <MudTooltip Text="Iniciar inventario">
+                        @if (CanCreate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.PlaylistAddCheck"
-                        Visible="@CanCreate"
+
                         Color="Color.Success"
                         Size="Size.Small"
                         OnClick="@(() => OpenInventarioFromCalendario(cell.Item))" />
+                        }
                         </MudTooltip>
                         <MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
+
                         Color="Color.Primary"
                         Size="Size.Small"
                         OnClick="@(() => EditItem(cell.Item.PkidCalendarioInventario))" />
+                        }
                         </MudTooltip>
                         <MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">
+                        @if (CanDelete)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                        Visible="@CanDelete"
+
                         Disabled="@(cell.Item.InventariosActivos > 0)"
                         Color="Color.Error"
                         Size="Size.Small"
                         OnClick="@(() => DeleteItem(cell.Item.PkidCalendarioInventario))" />
+                        }
                         </MudTooltip>
                     </CellTemplate>
                 </TemplateColumn>

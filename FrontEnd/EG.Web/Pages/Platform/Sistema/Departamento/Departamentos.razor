@@ -27,7 +27,13 @@
                       OnSearch="OnSearch">
 
             <Columns>
-                <TemplateColumn Resizable="false" T="DepartamentoResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate><MudTooltip Text="Editar departamento"><MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditItem(context.Item.PkidDepartamento))" /></MudTooltip><MudTooltip Text="Eliminar departamento"><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteItem(context.Item.PkidDepartamento))" /></MudTooltip></CellTemplate></TemplateColumn>
+                <TemplateColumn Resizable="false" T="DepartamentoResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate><MudTooltip Text="Editar departamento">@if (CanUpdate)
+{
+<MudIconButton Icon="@Icons.Material.Filled.Edit"  Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditItem(context.Item.PkidDepartamento))" />
+}</MudTooltip><MudTooltip Text="Eliminar departamento">@if (CanDelete)
+{
+<MudIconButton Icon="@Icons.Material.Filled.Delete"  Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteItem(context.Item.PkidDepartamento))" />
+}</MudTooltip></CellTemplate></TemplateColumn>
                 
                 <PropertyColumn T="DepartamentoResponse" TProperty="string" Property="x => x.DepartamentoNombre" Title="Nombre" Identifier="DepartamentoNombre" />
                 <PropertyColumn T="DepartamentoResponse" TProperty="string" Property="x => x.EmpresaNombre" Title="Empresa" Identifier="EmpresaNombre" />

@@ -24,7 +24,13 @@
                       SearchStringChanged="(s) => SearchString = s"
                       OnSearch="OnSearch">
             <Columns>
-                <TemplateColumn Resizable="false" T="IntermediarioFinancieroResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate><MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditItem(context.Item.PkidIntermediarioFinanciero))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteItem(context.Item.PkidIntermediarioFinanciero))" /></CellTemplate></TemplateColumn>
+                <TemplateColumn Resizable="false" T="IntermediarioFinancieroResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate>@if (CanUpdate)
+{
+<MudIconButton Icon="@Icons.Material.Filled.Edit"  Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditItem(context.Item.PkidIntermediarioFinanciero))" />@if (CanDelete)
+{
+
+}<MudIconButton Icon="@Icons.Material.Filled.Delete"  Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteItem(context.Item.PkidIntermediarioFinanciero))" />
+}</CellTemplate></TemplateColumn>
                 
                 <PropertyColumn T="IntermediarioFinancieroResponse" TProperty="string" Property="x => x.Clave" Title="Clave" Identifier="Clave" />
                 <PropertyColumn T="IntermediarioFinancieroResponse" TProperty="string" Property="x => x.Nombre" Title="Nombre" Identifier="Nombre" />

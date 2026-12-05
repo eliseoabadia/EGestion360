@@ -80,28 +80,37 @@
                     <TemplateColumn T="MenuItemsResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                         <CellTemplate Context="cell">
                             <MudTooltip Text="Agregar menú">
+                            @if (_canCreate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Add"
                             Color="Color.Error"
                             Size="Size.Small"
-                            Visible="_canCreate"
+
                             OnClick="@(() => CrearHijoMenu(cell.Item.PkidMenu, cell.Item.Nombre))" />
+                            }
                             </MudTooltip>
 
 
                             <MudTooltip Text="Editar menú">
+                            @if (_canUpdate)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Edit"
                             Color="Color.Primary"
                             Size="Size.Small"
-                            Visible="_canUpdate"
+
                             OnClick="@(() => EditarMenu(cell.Item.PkidMenu))" />
+                            }
                             </MudTooltip>
 
                             <MudTooltip Text="Eliminar menú">
+                            @if (_canDelete)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
                             Color="Color.Error"
                             Size="Size.Small"
-                            Visible="_canDelete"
+
                             OnClick="@(() => EliminarMenu(cell.Item.PkidMenu))" />
+                            }
                             </MudTooltip>
                         </CellTemplate>
                     </TemplateColumn>

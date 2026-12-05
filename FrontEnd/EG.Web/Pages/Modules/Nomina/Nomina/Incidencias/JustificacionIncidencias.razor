@@ -50,18 +50,24 @@
                 <TemplateColumn T="VwRhIncidenciaResponse" Title="Acciones" Identifier="__actions" Sortable="false" Filterable="false" Hideable="false" Resizable="false">
                     <CellTemplate Context="cell">
                         <MudTooltip Text="Justificar incidencia">
+                        @if (CanUpdate)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                        Visible="@CanUpdate"
+
                         Color="Color.Primary"
                         Size="Size.Small"
                         OnClick="@(() => EditItem(cell.Item.PkidIncidencia))" />
+                        }
                         </MudTooltip>
                         <MudTooltip Text="Autorizar justificación">
+                        @if (CanUpdate && HasJustificacion(cell.Item))
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.TaskAlt"
-                        Visible="@(CanUpdate && HasJustificacion(cell.Item))"
+
                         Color="Color.Success"
                         Size="Size.Small"
                         OnClick="@(() => AutorizarJustificacion(cell.Item))" />
+                        }
                         </MudTooltip>
                     </CellTemplate>
                 </TemplateColumn>

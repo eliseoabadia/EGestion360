@@ -1,4 +1,4 @@
-﻿using EG.Business.Services.Adquisicion;
+using EG.Business.Services.Adquisicion;
 using EG.Business.Services.PresupuestoModificado;
 using EG.Business.Services;
 using EG.Common;
@@ -763,6 +763,10 @@ namespace EG.Business.Services.Contratos
                     await using var transaction = _context.Database.CurrentTransaction is null
                         ? await _context.Database.BeginTransactionAsync()
                         : null;
+                    var lockedContract = await _context.Contratos1.FromSqlInterpolated($"SELECT * FROM PRES.Contrato WITH (UPDLOCK, HOLDLOCK) WHERE PKIdContrato={id} AND FKIdEmpresa_SIS={empresaActual.Value}")
+                        .AsNoTracking().SingleOrDefaultAsync();
+                    if (lockedContract is null || lockedContract.Estatus != EstatusVigente || lockedContract.FkidPolizaLiberacionConta.HasValue)
+                        return Failure<EstadoContratoResponse>("El contrato ya cambió o fue cerrado. No se generó otra póliza.", "LOCKED");
                     var now = DateTime.Now;
                     var poliza = new Poliza
                     {
@@ -783,6 +787,7 @@ namespace EG.Business.Services.Contratos
                     };
                     _context.Polizas.Add(poliza);
                     await _context.SaveChangesAsync();
+                    current.FkidPolizaLiberacionConta = poliza.PkidPoliza;
                     foreach (var detail in releaseDetails)
                     {
                         detail.FechaCreacion = now;

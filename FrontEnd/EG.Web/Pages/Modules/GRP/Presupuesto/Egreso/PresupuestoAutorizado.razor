@@ -79,11 +79,14 @@
                         RegistroTitulo="@TextOrDash(cell.Item.ProgramaClaveNombre ?? cell.Item.ProgramaClave)"
                         RegistroDescripcion="@TextOrDash(cell.Item.Descripcion)" />
                         <MudTooltip Text="Regresar a anteproyecto">
+                        @if (CanDelete && cell.Item.FkidEgresoProyectadoPres.HasValue)
+                        {
                         <MudIconButton Icon="@Icons.Material.Filled.LockOpen"
-                        Visible="@(CanDelete && cell.Item.FkidEgresoProyectadoPres.HasValue)"
+
                         Color="Color.Error"
                         Size="Size.Small"
                         OnClick="@(() => ShowRegresarAProyectadoDialog(cell.Item))" />
+                        }
                         </MudTooltip>
                     </CellTemplate>
                 </TemplateColumn>

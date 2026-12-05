@@ -3,8 +3,10 @@
     display: flex; flex-direction: column; gap: 16px; min-width: 0;
     flex: 1 0 auto; padding: 0 4px 24px; color: var(--mud-palette-text-primary);
 }
-.recepcion-page ::deep .eg-page-header { margin-bottom: 0 !important; }
-.receipt-header-order { display: grid; gap: 3px; min-width: 0; max-width: 320px; padding-right: 14px; border-right: 1px solid var(--mud-palette-lines-default); }
+.recepcion-page ::deep .eg-page-header { margin-bottom: 0 !important; grid-template-columns: minmax(0, 1fr); }
+.recepcion-page ::deep .eg-page-header-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; min-width: 0; width: 100%; }
+.recepcion-page ::deep .eg-page-header-actions .mud-button-root { flex: 0 0 auto; white-space: nowrap; }
+.receipt-header-order { display: grid; flex: 1 1 240px; gap: 3px; min-width: 0; padding-right: 8px; }
 .receipt-header-order strong { font-size: 1rem; }
 .receipt-header-order span { overflow-wrap: break-word; font-size: .78rem; }
 .receipt-header-order small { color: var(--mud-palette-text-secondary); font-size: .73rem; }

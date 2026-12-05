@@ -45,7 +45,13 @@
                         <Columns>
                             <TemplateColumn Resizable="false" T="InversionResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate>
                         <GridRowActions>
-                            <GridActionButton Label="Abrir inversión" Icon="@Icons.Material.Filled.OpenInFull" Color="Color.Info" OnClick="@(() => SelectInversion(context.Item))" /><DocumentSupportButton Modulo="Inversiones" SubModulo="Listado_Inversiones" Controlador="Inversion" EntidadId="@context.Item.PkidInversion" RegistroTitulo="@TextOrDash(context.Item.Instrumento)" RegistroDescripcion="@TextOrDash(context.Item.CuentaBan)" /><MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit"><MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(context.Item.PkidInversion)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditItem(context.Item.PkidInversion))" /></MudTooltip><MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete"><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(context.Item.PkidInversion)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteItem(context.Item.PkidInversion))" /></MudTooltip>
+                            <GridActionButton Label="Abrir inversión" Icon="@Icons.Material.Filled.OpenInFull" Color="Color.Info" OnClick="@(() => SelectInversion(context.Item))" /><DocumentSupportButton Modulo="Inversiones" SubModulo="Listado_Inversiones" Controlador="Inversion" EntidadId="@context.Item.PkidInversion" RegistroTitulo="@TextOrDash(context.Item.Instrumento)" RegistroDescripcion="@TextOrDash(context.Item.CuentaBan)" /><MudTooltip Text="@EG.Common.ApplicationText.Actions.Edit">@if (CanUpdate)
+{
+<MudIconButton Icon="@Icons.Material.Filled.Edit"  Disabled="@IsLocked(context.Item.PkidInversion)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditItem(context.Item.PkidInversion))" />
+}</MudTooltip><MudTooltip Text="@EG.Common.ApplicationText.Actions.Delete">@if (CanDelete)
+{
+<MudIconButton Icon="@Icons.Material.Filled.Delete"  Disabled="@IsLocked(context.Item.PkidInversion)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteItem(context.Item.PkidInversion))" />
+}</MudTooltip>
                         </GridRowActions>
                     </CellTemplate></TemplateColumn>
                             
@@ -111,7 +117,13 @@
                                 <Columns>
                                     <TemplateColumn T="RetiroResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false" Resizable="false"><CellTemplate>
                         <GridRowActions>
-                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditRetiro(context.Item.PkidRetiro))" aria-label="Editar retiro" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteRetiro(context.Item.PkidRetiro))" aria-label="Eliminar retiro" />
+                            @if (CanUpdate)
+                            {
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"  Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditRetiro(context.Item.PkidRetiro))" aria-label="Editar retiro" />@if (CanDelete)
+{
+
+                            }<MudIconButton Icon="@Icons.Material.Filled.Delete"  Disabled="@SelectedLocked" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteRetiro(context.Item.PkidRetiro))" aria-label="Eliminar retiro" />
+}
                         </GridRowActions>
                     </CellTemplate></TemplateColumn>
                                     <PropertyColumn T="RetiroResponse" TProperty="string" Property="x => x.TipoRetiroDescripcion" Title="Tipo" />

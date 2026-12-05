@@ -1,0 +1,6 @@
+PKIdSolicitudSalida|Folio|Autorizado|FKIdPoliza_CONTA|FKIdAlmacen_ALMA|CantidadSolicitada|CantidadAutorizada|CantidadEntregada
+-------------------|-----|----------|----------------|----------------|------------------|------------------|-----------------
+1009|SAL-2026-00003|1|3038|1009|1.0000|1.0000|1.0000
+PKIdPoliza|ClavePoliza|NombrePoliza|Autorizado|Debe|Haber
+----------|-----------|------------|----------|----|-----
+3038|14|Salida de almacen SAL-2026-00003|0|100.0000|100.0000

@@ -48,9 +48,18 @@
                                                            FkidEmpresaSis="@context.Item.FkidEmpresaSis"
                                                            RegistroTitulo="@TextOrDash(context.Item.NumClc)"
                                                            RegistroDescripcion="@($"{TextOrDash(context.Item.NumeroContrato)} | {TextOrDash(context.Item.ProveedorNombre)}")" />
-                                    <MudIconButton Icon="@Icons.Material.Filled.Payments" Visible="@CanAuthorize" Disabled="@(!CanGenerateCheque(context.Item))" Color="Color.Success" Size="Size.Small" OnClick="@(() => GenerateCheque(context.Item))" />
-                                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(context.Item)" Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditItem(context.Item.PkidClc))" />
-                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(context.Item)" Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteItem(context.Item.PkidClc))" />
+                                    @if (CanAuthorize)
+                                    {
+                                    <MudIconButton Icon="@Icons.Material.Filled.Payments"  Disabled="@(!CanGenerateCheque(context.Item))" Color="Color.Success" Size="Size.Small" OnClick="@(() => GenerateCheque(context.Item))" />
+                                    }
+                                    @if (CanUpdate)
+                                    {
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit"  Disabled="@IsLocked(context.Item)" Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditItem(context.Item.PkidClc))" />
+                                    }
+                                    @if (CanDelete)
+                                    {
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete"  Disabled="@IsLocked(context.Item)" Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteItem(context.Item.PkidClc))" />
+                                    }
                         </GridRowActions>
                     </CellTemplate></TemplateColumn>
                             <PropertyColumn T="CLCResponse" TProperty="string" Property="x => x.NumClc" Title="CLC" Identifier="NumClc" />
@@ -81,9 +90,18 @@
                 </MudPaper>
                 <OperationActionPanel Title="Calendario y facturas de la CLC" Description="El detalle presupuestal y las facturas se muestran juntos. Revisa su distribución antes de preparar el pago." Icon="@Icons.Material.Filled.RequestQuote">
                     <Actions>
-                        <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.PlaylistAdd" Visible="@CanCreate" Disabled="@IsLocked(SelectedClc)" Color="Color.Success" Size="Size.Small" OnClick="AddDetalle"  >Agregar partida</MudButton>
-                        <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.PostAdd" Visible="@CanCreate" Disabled="@IsLocked(SelectedClc)" Color="Color.Primary" Size="Size.Small" OnClick="AddFactura"  >Asociar factura</MudButton>
-                        <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.Payments" Visible="@CanAuthorize" Disabled="@(!CanGenerateCheque(SelectedClc))" Color="Color.Success" Size="Size.Small" OnClick="@(() => GenerateCheque(SelectedClc))"  >Preparar cheque o transferencia</MudButton>
+                        @if (CanCreate)
+                        {
+                        <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.PlaylistAdd"  Disabled="@IsLocked(SelectedClc)" Color="Color.Success" Size="Size.Small" OnClick="AddDetalle"  >Agregar partida</MudButton>
+                        }
+                        @if (CanCreate)
+                        {
+                        <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.PostAdd"  Disabled="@IsLocked(SelectedClc)" Color="Color.Primary" Size="Size.Small" OnClick="AddFactura"  >Asociar factura</MudButton>
+                        }
+                        @if (CanAuthorize)
+                        {
+                        <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.Payments"  Disabled="@(!CanGenerateCheque(SelectedClc))" Color="Color.Success" Size="Size.Small" OnClick="@(() => GenerateCheque(SelectedClc))"  >Preparar cheque o transferencia</MudButton>
+                        }
                     </Actions>
                     <HelpContent>
                         <ol><li>Las partidas y facturas asociadas se consultan al abrir la CLC.</li><li>Agrega partidas o asocia facturas mientras el estatus permita cambios.</li><li>Preparar cheque o transferencia abre el siguiente paso con los datos del proceso; verifica el contenido antes de guardar.</li></ol>
@@ -102,7 +120,13 @@
                             <Columns>
                                 <TemplateColumn Resizable="false" T="CLCDetalleResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate>
                         <GridRowActions>
-                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(context.Item.PkidClcdetalle))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(context.Item.PkidClcdetalle))" />
+                            @if (CanUpdate)
+                            {
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"  Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditDetalle(context.Item.PkidClcdetalle))" />@if (CanDelete)
+{
+
+                            }<MudIconButton Icon="@Icons.Material.Filled.Delete"  Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteDetalle(context.Item.PkidClcdetalle))" />
+}
                         </GridRowActions>
                     </CellTemplate></TemplateColumn>
                                 <PropertyColumn T="CLCDetalleResponse" TProperty="string" Property="x => x.PartidaClaveNombre" Title="Partida" Identifier="PartidaClaveNombre" />
@@ -121,7 +145,13 @@
                             <Columns>
                                 <TemplateColumn Resizable="false" T="CLCFacturaResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate>
                         <GridRowActions>
-                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditFactura(context.Item.PkidClcfactura))" /><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteFactura(context.Item.PkidClcfactura))" />
+                            @if (CanUpdate)
+                            {
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"  Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Primary" OnClick="@(() => EditFactura(context.Item.PkidClcfactura))" />@if (CanDelete)
+{
+
+                            }<MudIconButton Icon="@Icons.Material.Filled.Delete"  Disabled="@IsLocked(SelectedClc)" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteFactura(context.Item.PkidClcfactura))" />
+}
                         </GridRowActions>
                     </CellTemplate></TemplateColumn>
                                 <PropertyColumn T="CLCFacturaResponse" TProperty="string" Property="x => x.NumFactura" Title="Factura" Identifier="NumFactura" />
@@ -236,6 +266,7 @@
         {
             FkidEmpresaSis = clc.FkidEmpresaSis,
             FkidClcPres = clc.PkidClc,
+            NumClc = clc.NumClc,
             FkidContratoPres = clc.FkidContratoPres,
             FkidPolizaConta = clc.FkidPolizaConta,
             FechaEmision = DateOnly.FromDateTime(DateTime.Today),

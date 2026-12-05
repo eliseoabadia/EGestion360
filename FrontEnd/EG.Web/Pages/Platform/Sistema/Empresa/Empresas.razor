@@ -27,7 +27,16 @@
                       OnSearch="OnSearch">
 
             <Columns>
-                <TemplateColumn Resizable="false" T="EmpresaResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate><MudTooltip Text="Editar entidad"><MudIconButton Icon="@Icons.Material.Filled.Edit" Visible="@CanUpdate" Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditItem(context.Item.PkidEmpresa))" /></MudTooltip><MudTooltip Text="Agregar departamento a esta entidad"><MudIconButton Icon="@Icons.Material.Filled.DomainAdd" Visible="@CanCreate" Color="Color.Success" Size="Size.Small" OnClick="@(() => CrearDepartamentoEmpresa(context.Item))" /></MudTooltip><MudTooltip Text="Eliminar entidad"><MudIconButton Icon="@Icons.Material.Filled.Delete" Visible="@CanDelete" Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteItem(context.Item.PkidEmpresa))" /></MudTooltip></CellTemplate></TemplateColumn>
+                <TemplateColumn Resizable="false" T="EmpresaResponse" Title="Acciones" Sortable="false" Filterable="false" Hideable="false"><CellTemplate><MudTooltip Text="Editar entidad">@if (CanUpdate)
+{
+<MudIconButton Icon="@Icons.Material.Filled.Edit"  Color="Color.Primary" Size="Size.Small" OnClick="@(() => EditItem(context.Item.PkidEmpresa))" />
+}</MudTooltip><MudTooltip Text="Agregar departamento a esta entidad">@if (CanCreate)
+{
+<MudIconButton Icon="@Icons.Material.Filled.DomainAdd"  Color="Color.Success" Size="Size.Small" OnClick="@(() => CrearDepartamentoEmpresa(context.Item))" />
+}</MudTooltip><MudTooltip Text="Eliminar entidad">@if (CanDelete)
+{
+<MudIconButton Icon="@Icons.Material.Filled.Delete"  Color="Color.Error" Size="Size.Small" OnClick="@(() => DeleteItem(context.Item.PkidEmpresa))" />
+}</MudTooltip></CellTemplate></TemplateColumn>
                 
                 <PropertyColumn T="EmpresaResponse" TProperty="string" Property="x => x.EmpresaNombre" Title="Nombre" Identifier="EmpresaNombre" />
                 <PropertyColumn T="EmpresaResponse" TProperty="string" Property="x => x.NombreCorto" Title="Nombre corto" Identifier="NombreCorto" />

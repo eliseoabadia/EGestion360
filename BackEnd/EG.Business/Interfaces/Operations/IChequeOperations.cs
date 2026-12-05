@@ -2,6 +2,7 @@
 public interface IChequeOperations
 
 {
+    Task<global::EG.Common.GenericModel.PagedResult<global::EG.Domain.DTOs.Responses.CuentasXPagar.ChequeResponse>> ConfirmarCobroAsync(int id, global::EG.Domain.DTOs.Requests.CuentasXPagar.ConfirmarCobroRequest request);
     global::System.Threading.Tasks.Task<global::EG.Common.GenericModel.PagedResult<global::EG.Domain.DTOs.Responses.CuentasXPagar.ChequeResponse>> RegresarASolicitudSuficienciaAsync(global::System.Int32 id, global::System.String motivo);
     global::System.Threading.Tasks.Task<global::EG.Common.GenericModel.PagedResult<global::EG.Domain.DTOs.Responses.CuentasXPagar.ChequeResponse>> GetAllAsync();
     global::System.Threading.Tasks.Task<global::EG.Common.GenericModel.PagedResult<global::EG.Domain.DTOs.Responses.CuentasXPagar.ChequeResponse>> GetByIdAsync(global::System.Int32 id);

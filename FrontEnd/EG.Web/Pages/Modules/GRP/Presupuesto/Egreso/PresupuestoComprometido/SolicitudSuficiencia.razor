@@ -64,12 +64,15 @@
                             RegistroTitulo="@($"Solicitud de suficiencia · {cell.Item.FechaSolicitud:dd/MM/yyyy}")"
                             RegistroDescripcion="@TextOrDash(cell.Item.RequisicionDescripcion)" />
                             <MudTooltip Text="Autorizar">
+                            @if (CanAuthorize)
+                            {
                             <MudIconButton Icon="@Icons.Material.Filled.Verified"
-                            Visible="@CanAuthorize"
+
                             Disabled="@IsAuthorized(cell.Item)"
                             Color="Color.Success"
                             Size="Size.Small"
                             OnClick="@(() => AuthorizeSolicitud(cell.Item))" />
+                            }
                             </MudTooltip>
                         </GridRowActions>
                     </CellTemplate>
@@ -129,13 +132,16 @@
                 </MudPaper>
                 <OperationActionPanel Compact="true" Title="Revisión presupuestal de la solicitud" Description="Consulta los conceptos de la requisición y su distribución antes de autorizar." Icon="@Icons.Material.Filled.RuleFolder">
                     <Actions>
+                        @if (CanAuthorize)
+                        {
                         <MudButton Variant="Variant.Filled"  StartIcon="@Icons.Material.Filled.Verified"
                                        Color="Color.Success"
                                        Size="Size.Small"
-                                       Visible="@CanAuthorize"
+
                                        Disabled="@IsAuthorized(SelectedSolicitud)"
                                        OnClick="@(() => AuthorizeSolicitud(SelectedSolicitud))"
                                         >Autorizar solicitud</MudButton>
+                        }
                     </Actions>
                     <HelpContent>
                         <ol><li>Revisa la requisición y el detalle de bienes y partidas.</li><li>La autorización requiere el permiso y estado previstos por el proceso.</li><li>Los registros autorizados conservan sus restricciones; puedes seguir consultando el detalle.</li></ol>

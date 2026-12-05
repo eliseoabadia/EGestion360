@@ -14,6 +14,8 @@ public partial class EGestionContext
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Cheque>().Property(x => x.ReferenciaCobro).HasMaxLength(200);
+        modelBuilder.Entity<Contrato1>().Property(x => x.FkidPolizaLiberacionConta).HasColumnName("FKIdPolizaLiberacion_CONTA");
         // Protege ediciones concurrentes sin modificar el esquema generado.
         modelBuilder.Entity<Almacen>().Property(movement => movement.Cantidad).IsConcurrencyToken();
         modelBuilder.Entity<Almacen>().Property(movement => movement.FechaModificacion).IsConcurrencyToken();

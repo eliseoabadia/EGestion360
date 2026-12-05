@@ -433,7 +433,7 @@
     {
         var additional = GetEmpresaFilter();
         additional ??= new Dictionary<string, object>();
-        additional["FkidEstatusOrdenCompraOrco"] = 2;
+        additional["FkidEstatusOrdenCompraOrco__in"] = new[] { 2, 3, 4 };
         var response = await OrdenCompraService.GetAllPaginadoAsync(page, pageSize, filter, "NumeroOrdenCompra", SortDirection.Descending, additional);
         return ToComboResult(response?.Items?
             .Where(x => x.Activo)
