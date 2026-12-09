@@ -56,24 +56,24 @@ for c,txt in zip(t.rows[0].cells,['Modalidad','Cuenta','Empleado en nómina']): 
 for row in [('Solo usuario','Sí','No'),('Usuario + nómina','Sí','Sí'),('Solo nómina','No','Sí')]:
     for c,txt in zip(t.add_row().cells,row): c.text=txt
 p('Nacimiento usado: 01/01/1990. Inicio: 02/12/2026. Nombre: Prueba Happy Path. Primer apellido: Desarrollo. Las contraseñas permanecen ocultas y no se incluyen en este manual.')
-p('Las claves de esta guía ya existen: para repetir el alta usa una clave y un correo nuevos. No pulses Crear con las claves de evidencia.')
+p('Las claves HP261202U01, HP261202UN01 y HP261202N01 ya existen. DOC26U001, DOC26UN01 y DOC26N001 aparecen únicamente en las capturas previas; sus formularios se cancelaron sin guardar. Para repetir el alta usa una clave y un correo nuevos.')
 
 page(); h('1. Solo usuario')
-p('Selecciona Solo usuario. Captura la clave HP261202U01, segundo apellido Usuario y correo hp261202u01@example.invalid. Completa una contraseña inicial de al menos ocho caracteres.')
-picture('01_usuario_antes_guardar.jpg',True)
-doc.add_paragraph('Figura 1. Captura real inmediatamente anterior a pulsar Crear.',style='Caption')
+p('Selecciona Solo usuario. La captura muestra el formulario lleno antes de Crear, con datos temporales DOC26U001 y correo doc26u001@example.invalid. Se canceló después de tomar la imagen; esta clave de vista previa no se guardó. En la prueba happy path, el registro persistido fue HP261202U01.')
+picture('06_solo_usuario_antes_guardar.png')
+doc.add_paragraph('Figura 1. Formulario capturado antes de guardar; la contraseña está enmascarada. Vista previa temporal cancelada.',style='Caption')
 p('Al guardar apareció: “Persona y cuenta creadas. Asigna el rol y la sucursal para habilitar el inicio de sesión.” El registro quedó visible en Usuarios y excluido de Empleados.')
 
 page(); h('2. Usuario + nómina')
-p('Selecciona Usuario + nómina. Captura la clave HP261202UN01, segundo apellido Ambos y correo hp261202un01@example.invalid. Completa la contraseña inicial.')
-picture('02_usuario_nomina_antes_guardar.jpg',True)
-doc.add_paragraph('Figura 2. Captura real inmediatamente anterior a pulsar Crear.',style='Caption')
+p('Selecciona Usuario + nómina. La captura muestra la vista previa DOC26UN01 y correo doc26un01@example.invalid antes de Crear. Se canceló sin guardar; la clave de pantalla no se persistió. La prueba happy path guardada corresponde a HP261202UN01.')
+picture('07_usuario_nomina_antes_guardar.png')
+doc.add_paragraph('Figura 2. Formulario capturado antes de guardar; la contraseña está enmascarada. Vista previa temporal cancelada.',style='Caption')
 p('Al guardar apareció la confirmación de persona y cuenta creadas. Este registro quedó visible tanto en Usuarios como en Empleados.')
 
 page(); h('3. Solo nómina')
-p('Selecciona Solo nómina. Captura la clave HP261202N01 y segundo apellido Nomina. La modalidad oculta correo de acceso y contraseña porque no crea una cuenta.')
-picture('03_nomina_formulario_reconstruido.jpg',True)
-doc.add_paragraph('Figura 3. Formulario reconstruido con los mismos datos después del alta inicial; se canceló sin reenviar. No es una captura histórica del instante anterior al primer guardado.',style='Caption')
+p('Selecciona Solo nómina. La captura muestra la vista previa DOC26N001 antes de Crear. Correo y contraseña no aparecen porque esta modalidad no crea cuenta. Se canceló sin guardar. El registro de nómina persistido en la prueba happy path es HP261202N01.')
+picture('08_solo_nomina_antes_guardar.png')
+doc.add_paragraph('Figura 3. Formulario capturado antes de guardar. Vista previa temporal cancelada.',style='Caption')
 p('La primera alta se confirmó con “Persona registrada en nómina.” El registro quedó visible en Empleados y sin cuenta de usuario.')
 
 page(); h('4. Verificar las cuentas guardadas')

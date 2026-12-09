@@ -13,10 +13,11 @@
                     NavigateToHome="NavigateToHome">
     <MudContainer Class="operation-page finance-guided-page px-2 d-flex flex-column" MaxWidth="MaxWidth.False" Style="height: 100%; min-height: 0; overflow: auto;">
 
-        <PageHeader Title="Mis Períodos de Conteo"
-                    Subtitle="Gestión y seguimiento de los conteos cíclicos de inventario"
+        <PageHeader Title="Mis Conteos Cíclicos"
+                    Subtitle="Captura y seguimiento de los conteos de inventario"
                     Icon="@Icons.Material.Filled.ListAlt"
                     CanCreate="@CanCreate"
+                    CreateText="Nuevo conteo"
                     OnCreate="CreateItem"
                     OnRefresh="() => tableConteos.ReloadData()" />
 
@@ -120,7 +121,7 @@
                         @cell.Item.FechaInicio.ToString("dd/MM/yyyy")
                     </CellTemplate>
                 </TemplateColumn>
-                <TemplateColumn T="ConteoResponse" Title="Estatus" Identifier="EstatusPeriodo" PropertyName="EstatusPeriodo" SortBy="x => x.EstatusPeriodo">
+                <TemplateColumn T="ConteoResponse" Title="Estatus del período" Identifier="EstatusPeriodo" PropertyName="EstatusPeriodo" SortBy="x => x.EstatusPeriodo">
                     <CellTemplate Context="cell">
                         <MudChip T="string"
                         Color="@GetEstatusColor(cell.Item.EstatusPeriodo)"
@@ -129,7 +130,7 @@
                         </MudChip>
                     </CellTemplate>
                 </TemplateColumn>
-                <TemplateColumn T="ConteoResponse" Title="Estado" Identifier="EstadoConteo" PropertyName="EstadoConteo" SortBy="x => x.EstadoConteo">
+                <TemplateColumn T="ConteoResponse" Title="Estado del conteo" Identifier="EstadoConteo" PropertyName="EstadoConteo" SortBy="x => x.EstadoConteo">
                     <CellTemplate Context="cell">
                         <MudChip T="string"
                         Color="@GetEstadoConteoColor(cell.Item.EstadoConteo)"

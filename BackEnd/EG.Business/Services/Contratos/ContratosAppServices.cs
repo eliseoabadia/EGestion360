@@ -384,8 +384,8 @@ namespace EG.Business.Services.Contratos
         private const int EstatusVigente = 2;
         private const int EstatusConcluido = 3;
         private const int TipoPolizaPresupuestal = 4;
-        private const int TipoDetalleComprometido = 1;
-        private const int TipoDetallePorEjercer = 2;
+        private const int TipoDetalleCargoPresupuestal = 1;
+        private const int TipoDetalleAbonoPresupuestal = 2;
         private readonly EGestionContext _context = context;
         private readonly IUserContextService _userContext = userContext;
         public override async Task<PagedResult<EstadoContratoResponse>> GetAllPaginadoAsync(PagedRequest request)
@@ -657,8 +657,8 @@ namespace EG.Business.Services.Contratos
                         }
 
                         var matriz = matrices[group.Key];
-                        _context.PolizaDetalles.Add(new PolizaDetalle { FkidCuentaContableConta = matriz.FkidCuentaContableComprometido, FkidPolizaConta = poliza.PkidPoliza, Descripcion = BuildCommitmentPolizaDetail(current), ImporteDebe = importe, ImporteHaber = null, FkidReferencia = current.PkidContrato, FkidTipoDetallePolizaSis = await GetTipoDetalleOrNullAsync(TipoDetalleComprometido), Activo = true, FechaCreacion = now, UsuarioCreacion = usuarioActual });
-                        _context.PolizaDetalles.Add(new PolizaDetalle { FkidCuentaContableConta = matriz.FkidCuentaContablePorEjercer, FkidPolizaConta = poliza.PkidPoliza, Descripcion = BuildCommitmentPolizaDetail(current), ImporteDebe = null, ImporteHaber = importe, FkidReferencia = current.PkidContrato, FkidTipoDetallePolizaSis = await GetTipoDetalleOrNullAsync(TipoDetallePorEjercer), Activo = true, FechaCreacion = now, UsuarioCreacion = usuarioActual });
+                        _context.PolizaDetalles.Add(new PolizaDetalle { FkidCuentaContableConta = matriz.FkidCuentaContableComprometido, FkidPolizaConta = poliza.PkidPoliza, Descripcion = BuildCommitmentPolizaDetail(current), ImporteDebe = importe, ImporteHaber = null, FkidReferencia = current.PkidContrato, FkidTipoDetallePolizaSis = await GetTipoDetalleOrNullAsync(TipoDetalleCargoPresupuestal), Activo = true, FechaCreacion = now, UsuarioCreacion = usuarioActual });
+                        _context.PolizaDetalles.Add(new PolizaDetalle { FkidCuentaContableConta = matriz.FkidCuentaContablePorEjercer, FkidPolizaConta = poliza.PkidPoliza, Descripcion = BuildCommitmentPolizaDetail(current), ImporteDebe = null, ImporteHaber = importe, FkidReferencia = current.PkidContrato, FkidTipoDetallePolizaSis = await GetTipoDetalleOrNullAsync(TipoDetalleAbonoPresupuestal), Activo = true, FechaCreacion = now, UsuarioCreacion = usuarioActual });
                     }
 
                     poliza.EstaBalanceado = true;
@@ -805,8 +805,8 @@ namespace EG.Business.Services.Contratos
                         }
 
                         var matriz = matrices[group.Key];
-                        _context.PolizaDetalles.Add(new PolizaDetalle { FkidCuentaContableConta = matriz.FkidCuentaContablePorEjercer, FkidPolizaConta = poliza.PkidPoliza, Descripcion = BuildPolizaDetalleDescripcion(current), ImporteDebe = importe, ImporteHaber = null, FkidReferencia = current.PkidContrato, FkidTipoDetallePolizaSis = await GetTipoDetalleOrNullAsync(TipoDetallePorEjercer), Activo = true, FechaCreacion = now, UsuarioCreacion = usuarioActual });
-                        _context.PolizaDetalles.Add(new PolizaDetalle { FkidCuentaContableConta = matriz.FkidCuentaContableComprometido, FkidPolizaConta = poliza.PkidPoliza, Descripcion = BuildPolizaDetalleDescripcion(current), ImporteDebe = null, ImporteHaber = importe, FkidReferencia = current.PkidContrato, FkidTipoDetallePolizaSis = await GetTipoDetalleOrNullAsync(TipoDetalleComprometido), Activo = true, FechaCreacion = now, UsuarioCreacion = usuarioActual });
+                        _context.PolizaDetalles.Add(new PolizaDetalle { FkidCuentaContableConta = matriz.FkidCuentaContablePorEjercer, FkidPolizaConta = poliza.PkidPoliza, Descripcion = BuildPolizaDetalleDescripcion(current), ImporteDebe = importe, ImporteHaber = null, FkidReferencia = current.PkidContrato, FkidTipoDetallePolizaSis = await GetTipoDetalleOrNullAsync(TipoDetalleCargoPresupuestal), Activo = true, FechaCreacion = now, UsuarioCreacion = usuarioActual });
+                        _context.PolizaDetalles.Add(new PolizaDetalle { FkidCuentaContableConta = matriz.FkidCuentaContableComprometido, FkidPolizaConta = poliza.PkidPoliza, Descripcion = BuildPolizaDetalleDescripcion(current), ImporteDebe = null, ImporteHaber = importe, FkidReferencia = current.PkidContrato, FkidTipoDetallePolizaSis = await GetTipoDetalleOrNullAsync(TipoDetalleAbonoPresupuestal), Activo = true, FechaCreacion = now, UsuarioCreacion = usuarioActual });
                     }
 
                     current.Estatus = EstatusConcluido;

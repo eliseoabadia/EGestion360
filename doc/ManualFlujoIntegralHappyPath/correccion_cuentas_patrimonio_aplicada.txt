@@ -1,0 +1,7 @@
+Detalle     CuentaAnterior CuentaNueva
+----------- -------------- -----------
+       6063         266557      266814
+       6064         266890      267161
+CambiosGuardados
+----------------
+               1

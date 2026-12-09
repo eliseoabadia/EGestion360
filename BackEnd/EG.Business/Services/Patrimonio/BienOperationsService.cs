@@ -166,6 +166,10 @@ namespace EG.Business.Services.Patrimonio
                 var companyId = _userContext.GetCurrentEmpresaId();
                 var query = _serviceView.GetQueryWithIncludes().Where(x => x.Activo && x.FkidEmpresaSis == companyId);
 
+                if (TryGetIntFilter(request, "FkidDetalleOrdenCompraOrco", out var detalleOrdenId))
+                    query = query.Where(x => _context.Biens.Any(b => b.PkidBien == x.PkidBien &&
+                        b.FkidDetalleOrdenCompraOrco == detalleOrdenId));
+
                 if (TryGetIntFilter(request, "Resguardo", out var resguardoId))
                 {
                     query = query.Where(x => x.Resguardo == resguardoId);
@@ -225,7 +229,38 @@ namespace EG.Business.Services.Patrimonio
             int detalleOrdenCompraId,
             int usuarioActual)
         {
+            try
+            {
+                if (_context.Database.CurrentTransaction != null)
+                    return await GenerarDesdeDetalleCoreAsync(detalleOrdenCompraId, usuarioActual);
+                return await _context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+                {
+                    await using var transaction = await _context.Database.BeginTransactionAsync();
+                    var result = await GenerarDesdeDetalleCoreAsync(detalleOrdenCompraId, usuarioActual);
+                    if (result.Success) await transaction.CommitAsync();
+                    return result;
+                });
+            }
+            catch (Exception ex)
+            {
+                return Failure<BienResponse>($"Error al generar bienes desde la orden de compra: {ex.Message}");
+            }
+        }
+
+        private async Task<PagedResult<BienResponse>> GenerarDesdeDetalleCoreAsync(int detalleOrdenCompraId, int usuarioActual)
+        {
             var companyId = _userContext.GetCurrentEmpresaId();
+            var anioId = _userContext.GetCurrentAnioPresupuestalId();
+            var year = await _context.Anios.Where(x => x.PkidAnio == anioId && x.Activo).Select(x => x.Clave).SingleOrDefaultAsync();
+            var orderId = await _context.OrdenCompraDetalles.Where(x => x.PkidOrdenCompraDetalle == detalleOrdenCompraId && x.Activo)
+                .Select(x => (int?)x.FkidOrdenCompraOrco).SingleOrDefaultAsync();
+            if (!orderId.HasValue) return Failure<BienResponse>("Detalle no encontrado.", "NOT_FOUND");
+            // Serializar generación y recepción por cabecera antes de contar los bienes existentes.
+            var locked = await _context.Database.SqlQuery<int>($@"
+                SELECT PKIdOrdenCompra AS Value FROM ORCO.OrdenCompra WITH (UPDLOCK,HOLDLOCK)
+                WHERE PKIdOrdenCompra={orderId.Value} AND FKIdEmpresa_SIS={companyId}
+                  AND YEAR(FechaOrdenCompra)={year} AND Activo=1").ToListAsync();
+            if (locked.Count != 1) return Failure<BienResponse>("Orden no encontrada en la empresa y ejercicio activos.", "NOT_FOUND");
             var detalle = await _context.OrdenCompraDetalles
                 .AsNoTracking()
                 .Include(x => x.FkidOrdenCompraOrcoNavigation)
@@ -243,7 +278,13 @@ namespace EG.Business.Services.Patrimonio
             }
 
             var cantidadObjetivo = detalle.CantidadRecibida;
-            var objetivo = Convert.ToInt32(Math.Truncate(cantidadObjetivo));
+            if (cantidadObjetivo != decimal.Truncate(cantidadObjetivo) || cantidadObjetivo > int.MaxValue || cantidadObjetivo > detalle.CantidadSolicitada)
+                return Failure<BienResponse>("La recepción patrimonial debe contener unidades enteras y no exceder la cantidad autorizada.", "INVALID_QUANTITY");
+            var objetivo = (int)cantidadObjetivo;
+
+            var partidaId = detalle.FkidTipoBienAlmaNavigation?.FkidPartidaConta;
+            if (!await _context.Partida.AnyAsync(x => x.PkidPartida == partidaId && x.Activo && x.Clave.StartsWith("5")))
+                return Failure<BienResponse>("Sólo se generan bienes patrimoniales para partidas del capítulo 5000.", "INVALID_PARTIDA");
 
             if (objetivo <= 0)
             {
@@ -266,6 +307,9 @@ namespace EG.Business.Services.Patrimonio
                     TotalCount = existentes
                 };
             }
+
+            if (detalle.FkidOrdenCompraOrcoNavigation.FkidEstatusOrdenCompraOrco == 5)
+                return Failure<BienResponse>("La orden está cerrada y tiene bienes faltantes; requiere revisión.", "INVALID_ORDER_STATUS");
 
             var orden = detalle.FkidOrdenCompraOrcoNavigation;
             var requisicion = orden == null
@@ -327,7 +371,6 @@ namespace EG.Business.Services.Patrimonio
 
             try
             {
-                await using var transaction = await _context.Database.BeginTransactionAsync();
                 for (var index = 0; index < faltantes; index++)
                 {
                     await ExecuteMantenimientoAsync(1, null, response, usuarioActual);
@@ -335,7 +378,6 @@ namespace EG.Business.Services.Patrimonio
 
                 await _context.Database.ExecuteSqlInterpolatedAsync(
                     $"EXEC [ALMA].[SP_CerrarRecepcionPatrimonial] @DetalleOrdenCompraId={detalleOrdenCompraId}, @EmpresaId={companyId}, @UsuarioId={usuarioActual}");
-                await transaction.CommitAsync();
 
                 return new PagedResult<BienResponse>
                 {

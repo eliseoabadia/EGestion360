@@ -1,0 +1,15 @@
+PKIdBien Clave FKIdDetalleOrdenCompra_ORCO EstaResguardado Resguardo FechaResguardado Folio Fecha Responsable FKIdArea_SIS Activo FechaLiberacion
+-------- ----- --------------------------- --------------- --------- ---------------- ----- ----- ----------- ------------ ------ ---------------
+19296 43-I450400318-63009 4015 1 1003 2026-12-07 20:42:42.997 RES-2026-00004 2026-12-07 GABRIELA CORONA ESPINOSA 1025 1 NULL
+
+(1 rows affected)
+PKIdMatrizConversion FKIdCuentaContableAprobado FKIdCuentaContablePorEjercer FKIdCuentaContableGasto
+-------------------- -------------------------- ---------------------------- -----------------------
+7876 266814 267161 257210
+
+(1 rows affected)
+PKIdContrato Estatus FKIdPoliza_CONTA
+------------ ------- ----------------
+3014 2 6044
+
+(1 rows affected)

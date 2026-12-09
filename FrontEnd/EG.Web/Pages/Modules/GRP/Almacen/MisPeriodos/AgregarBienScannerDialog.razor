@@ -397,15 +397,10 @@
         try
         {
             var searchString = filtroBusqueda;
-            var sortLabel = "Clave";
-            var sortDirection = SortDirection.Ascending;
-
-            var response = await _serviceBien.GetAllPaginadoAsync(
-                paginaActual,
-                elementosPorPagina,
-                searchString,
-                sortLabel,
-                sortDirection);
+            var filtro = Uri.EscapeDataString(searchString?.Trim() ?? string.Empty);
+            var tipoBien = Uri.EscapeDataString(CodigoClaveTipoBien?.Trim() ?? string.Empty);
+            var response = await _serviceBien.GetActionAsync(
+                $"buscar-bienes?filtro={filtro}&tipoBienCodigo={tipoBien}&page={paginaActual}&pageSize={elementosPorPagina}");
 
             if (response != null && response.Success)
             {
@@ -446,12 +441,9 @@
         mensajeScanner = string.Empty;
         try
         {
-            var response = await _serviceBien.GetAllPaginadoAsync(
-                1,
-                20,
-                codigo,
-                "Clave",
-                SortDirection.Ascending);
+            var tipoBien = Uri.EscapeDataString(CodigoClaveTipoBien?.Trim() ?? string.Empty);
+            var response = await _serviceBien.GetActionAsync(
+                $"buscar-por-codigo/{Uri.EscapeDataString(codigo)}?tipoBienCodigo={tipoBien}");
 
             if (response != null && response.Success && response.Items != null && response.Items.Any())
             {

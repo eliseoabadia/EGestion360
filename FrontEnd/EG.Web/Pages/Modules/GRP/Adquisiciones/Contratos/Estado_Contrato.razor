@@ -88,7 +88,7 @@
                         RegistroTitulo="@TextOrDash(cell.Item.NumeroContrato)"
                         RegistroDescripcion="@($"{TextOrDash(cell.Item.ProveedorNombre)} | {TextOrDash(cell.Item.Descripcion)}")"
                         CanManage="@(!IsLocked(cell.Item))" />
-                        @if (CanAuthorize)
+                        @if (CanAuthorize && !IsLocked(cell.Item))
                         {
                         <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Verified"
 

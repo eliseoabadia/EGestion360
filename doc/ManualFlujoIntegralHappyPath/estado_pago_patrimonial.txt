@@ -1,0 +1,25 @@
+PKIdFactura NumFactura Total Estatus FKIdPoliza_CONTA
+----------- ---------- ----- ------- ----------------
+3002 HP261207-PAT-FAC01 100.0000 3 6047
+
+(1 rows affected)
+PKIdCLC NumCLC ImporteTotal Estatus FKIdPoliza_CONTA
+------- ------ ------------ ------- ----------------
+3012 HP261207-PAT-CLC01 100.0000 4 6048
+
+(1 rows affected)
+PKIdCheque NumeroCheque ImporteTotal Estatus FKIdPoliza_CONTA FechaCobro ReferenciaCobro
+---------- ------------ ------------ ------- ---------------- ---------- ---------------
+3015 HP261207-PAT-PAG01 100.0000 1 6049 NULL NULL
+
+(1 rows affected)
+PKIdPoliza ClavePoliza Autorizado PermitirModificar FKIdCuentaContable_CONTA ClaveOrd Descripcion ImporteDebe ImporteHaber
+---------- ----------- ---------- ----------------- ------------------------ -------- ----------- ----------- ------------
+6047 DEV-20261207-78b5f96adec54e8d9 1 0 268208 8 2 5 1 0001 0001 0002 0091 5000 1101 0000 MOBILIARIO 100.0000 NULL
+6047 DEV-20261207-78b5f96adec54e8d9 1 0 267861 8 2 4 1 0001 0001 0002 0091 5000 1101 0000 MOBILIARIO NULL 100.0000
+6048 EJE-20261207-bd6fcb1739ce429ab 1 0 268555 8 2 6 1 0001 0001 0002 0091 5000 1101 0000 MOBILIARIO 100.0000 NULL
+6048 EJE-20261207-bd6fcb1739ce429ab 1 0 268208 8 2 5 1 0001 0001 0002 0091 5000 1101 0000 MOBILIARIO NULL 100.0000
+6049 PAG-20261207-be1241400a3040839 1 0 268902 8 2 7 1 0001 0001 0002 0091 5000 1101 0000 MOBILIARIO 100.0000 NULL
+6049 PAG-20261207-be1241400a3040839 1 0 268555 8 2 6 1 0001 0001 0002 0091 5000 1101 0000 MOBILIARIO NULL 100.0000
+
+(6 rows affected)

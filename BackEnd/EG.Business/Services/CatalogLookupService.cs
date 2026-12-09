@@ -14,7 +14,10 @@ public sealed class CatalogLookupService(ICatalogLookupQueries queries, IUserCon
     {
         pageSize = Math.Clamp(pageSize, 1, catalog == CatalogLookupKind.TipoBienCapitulo5000 ? 250 : 100);
         page = Math.Clamp(page, 1, int.MaxValue / pageSize);
-        var empresaId = catalog == CatalogLookupKind.CuentaAuxiliarProveedor ? userContext.GetCurrentEmpresaId() : (int?)null;
+        var empresaId = catalog is CatalogLookupKind.CuentaAuxiliarProveedor or
+            CatalogLookupKind.CuentaAprobado or CatalogLookupKind.CuentaPorEjercer or CatalogLookupKind.CuentaModificado or
+            CatalogLookupKind.CuentaComprometido or CatalogLookupKind.CuentaDevengado or CatalogLookupKind.CuentaEjercido or
+            CatalogLookupKind.CuentaPagado or CatalogLookupKind.CuentaGasto ? userContext.GetCurrentEmpresaId() : (int?)null;
         var query = queries.Query(catalog, parentId, empresaId).Select(x => new LookupItem { Id = x.Id, Text = x.Text });
         if (!string.IsNullOrWhiteSpace(filter))
         {

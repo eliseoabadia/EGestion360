@@ -1,0 +1,5 @@
+﻿Clave|PKIdPersona|FKIdEmpresa_SIS|Activo|ParticipaNomina|PKIdUsuario|CuentaVinculada|VisibleNomina
+-----|-----------|---------------|------|---------------|-----------|---------------|-------------
+HP261202N01|1080|1|1|1|NULL|0|1
+HP261202U01|1081|1|1|0|38|1|0
+HP261202UN01|1082|1|1|1|39|1|1

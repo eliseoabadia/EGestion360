@@ -225,6 +225,7 @@
                         </MudTooltip>
                         <MudTooltip Text="Generar bienes desde este detalle">
                         <MudIconButton Icon="@Icons.Material.Filled.AutoAwesome"
+                        aria-label="Generar bienes desde este detalle"
                         Color="Color.Success"
                         Size="Size.Small"
                         Disabled="@(IsBusy || !CanUpdate || cell.Item.CantidadRecibida <= 0)"
@@ -232,6 +233,7 @@
                         </MudTooltip>
                         <MudTooltip Text="Registrar recepción">
                             <MudIconButton Icon="@Icons.Material.Filled.LocalShipping"
+                                           aria-label="Registrar recepción"
                                            Color="Color.Info"
                                            Size="Size.Small"
                                            Disabled="@(IsBusy || !CanUpdate)"

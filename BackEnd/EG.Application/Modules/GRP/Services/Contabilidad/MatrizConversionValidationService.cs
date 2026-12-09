@@ -20,6 +20,9 @@ public sealed class MatrizConversionValidationService(IMatrizConversionReference
         {
             return "El tipo de gasto seleccionado no existe o esta inactivo.";
         }
+        var tipoGastoClave = await references.TipoGastoClaveAsync(request.FkidTipoGastoPres);
+        // El capital distinto de obra pública se reconoce en activo no circulante.
+        var cuentaFinalPrefix = tipoGastoClave == 2 ? "1 2" : "5";
         var rules = new[]
         {
             (Id: request.FkidCuentaContableAprobado, Prefix: "8 2 1"),
@@ -29,7 +32,7 @@ public sealed class MatrizConversionValidationService(IMatrizConversionReference
             (Id: request.FkidCuentaContableDevengado, Prefix: "8 2 5"),
             (Id: request.FkidCuentaContableEjercido, Prefix: "8 2 6"),
             (Id: request.FkidCuentaContablePagado, Prefix: "8 2 7"),
-            (Id: request.FkidCuentaContableGasto, Prefix: "5")
+            (Id: request.FkidCuentaContableGasto, Prefix: cuentaFinalPrefix)
         };
         var accounts = (await references.CuentasAsync(rules.Select(rule => rule.Id))).ToDictionary(account => account.Id);
         foreach (var rule in rules)

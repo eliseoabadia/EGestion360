@@ -85,7 +85,7 @@
                             RegistroTitulo="@TextOrDash(cell.Item.NumeroOrdenCompra)"
                             RegistroDescripcion="@($"{TextOrDash(cell.Item.ProveedorNombre)} | {TextOrDash(cell.Item.Descripcion)}")" />
                             <MudTooltip Text="Autorizar">
-                            @if (CanAuthorize)
+                            @if (CanAuthorize && !IsLocked(cell.Item))
                             {
                             <MudIconButton Icon="@Icons.Material.Filled.Verified"
 
@@ -210,7 +210,7 @@
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AddShoppingCart" Disabled="@IsSelectedLocked" OnClick="AddDetalle">Agregar bien</MudButton>
                 <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PlaylistAdd" Disabled="@IsSelectedLocked" OnClick="AddPartida">Agregar partida</MudButton>
                 }
-                @if (CanAuthorize) { <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Verified" Disabled="@(!CanAuthorizeItem(SelectedOrden))" OnClick="@(() => AutorizarOrden(SelectedOrden))">Autorizar orden</MudButton> }
+                @if (CanAuthorize && !IsSelectedLocked) { <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Verified" Disabled="@(!CanAuthorizeItem(SelectedOrden))" OnClick="@(() => AutorizarOrden(SelectedOrden))">Autorizar orden</MudButton> }
                 <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Refresh" OnClick="ReloadData">Actualizar</MudButton>
                 @if (SelectedOrden.EstaAutorizada) { <ModuleShortcut Module="Almacen" SubModule="Recepcion_Pedidos" Href="/Almacen/Recepcion_Pedidos" Text="Recepción de pedidos" Icon="@Icons.Material.Filled.LocalShipping" /> }
                 </Actions>

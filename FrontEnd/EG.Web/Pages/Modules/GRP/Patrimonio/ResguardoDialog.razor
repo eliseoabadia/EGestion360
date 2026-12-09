@@ -110,7 +110,7 @@
         else if (AnioStateService.AnioClave is > 0)
         {
             var anio = AnioStateService.AnioClave.Value;
-            _fechaResguardo = new DateTime(anio, 1, 1);
+            _fechaResguardo = DateTime.Today.Year == anio ? DateTime.Today : new DateTime(anio, 1, 1);
             item.FechaResguardo = _fechaResguardo.Value;
         }
     }

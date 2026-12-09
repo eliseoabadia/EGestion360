@@ -1,0 +1,54 @@
+{
+  "pages": 128,
+  "sections": [
+    {
+      "section": "Presupuesto, compra y almacén de consumibles",
+      "source": "C:\\Desarrollo\\Desarrollo\\FullStack\\EGestion360\\doc\\ManualFlujoIntegralHappyPath\\Manual_Flujo_Integral_HappyPath.pdf",
+      "start": 3,
+      "pages": 39
+    },
+    {
+      "section": "Factura, CLC, pago y cierre de consumibles",
+      "source": "C:\\Desarrollo\\Desarrollo\\FullStack\\EGestion360\\doc\\ManualFlujoIntegralHappyPath\\Continuacion_Factura_CLC_Pago.pdf",
+      "start": 42,
+      "pages": 16
+    },
+    {
+      "section": "Compra patrimonial, recepción y resguardo",
+      "source": "C:\\Desarrollo\\Desarrollo\\FullStack\\EGestion360\\doc\\ManualFlujoIntegralHappyPath\\Compra_Patrimonial_Hasta_Resguardo.pdf",
+      "start": 58,
+      "pages": 33
+    },
+    {
+      "section": "Factura, CLC y pago patrimonial",
+      "source": "C:\\Desarrollo\\Desarrollo\\FullStack\\EGestion360\\doc\\ManualFlujoIntegralHappyPath\\Pago_Compra_Patrimonial.pdf",
+      "start": 91,
+      "pages": 11
+    },
+    {
+      "section": "Cierre definitivo del compromiso patrimonial",
+      "source": "C:\\Desarrollo\\Desarrollo\\FullStack\\EGestion360\\doc\\ManualFlujoIntegralHappyPath\\Cierre_Compra_Patrimonial.pdf",
+      "start": 102,
+      "pages": 3
+    },
+    {
+      "section": "Póliza de consumibles, historial detallado",
+      "source": "C:\\Desarrollo\\Desarrollo\\FullStack\\EGestion360\\doc\\ReportePolizaHistorial\\Poliza_CP2014_Con_Historial.pdf",
+      "start": 105,
+      "pages": 9
+    },
+    {
+      "section": "Póliza patrimonial, historial detallado final",
+      "source": "C:\\Desarrollo\\Desarrollo\\FullStack\\EGestion360\\doc\\ReportePolizaHistorial\\Poliza_Patrimonial_6049_Historial_Completo.pdf",
+      "start": 114,
+      "pages": 9
+    },
+    {
+      "section": "Nómina, alta de persona en las tres modalidades",
+      "source": "C:\\Desarrollo\\Desarrollo\\FullStack\\EGestion360\\doc\\ManualAltaPersonaHappyPath\\Manual_AltaPersona_HappyPath.pdf",
+      "start": 123,
+      "pages": 6
+    }
+  ],
+  "checks": "Texto de todas las páginas fuente conservado; numeración global añadida; todas las páginas con texto."
+}

@@ -206,6 +206,29 @@ namespace EG.Business.Services.Configuracion.Catalogo.Presupuestales
                     return await GetByIdAsync(existingId.Value);
                 }
 
+                // La autorización y el compromiso deben resolver la misma matriz.
+                // No usar la matriz de otro tipo de gasto aunque coincidan programa y partida.
+                var matrices = await _context.MatrizConversions.AsNoTracking()
+                    .Where(x => x.Activo && x.FkidAnioSisNavigation.Activo &&
+                                x.FkidAnioSisNavigation.Clave == proyectado.Fecha.Year &&
+                                x.FkidProgramaPres == proyectado.FkidProgramaPres &&
+                                x.FkidPartidaSis == proyectado.FkidPartidaConta &&
+                                x.FkidTipoGastoPres == proyectado.FkidTipoGastoPres)
+                    .Select(x => new
+                    {
+                        Valida = x.FkidCuentaContableAprobadoNavigation.Activo &&
+                                 x.FkidCuentaContableAprobadoNavigation.FkidEmpresaSis == empresaId &&
+                                 x.FkidCuentaContablePorEjercerNavigation.Activo &&
+                                 x.FkidCuentaContablePorEjercerNavigation.FkidEmpresaSis == empresaId
+                    }).ToListAsync();
+
+                if (matrices.Count != 1 || !matrices[0].Valida)
+                    return Failure(
+                        $"Configura una única matriz de conversión activa para el ejercicio {proyectado.Fecha.Year}, " +
+                        $"programa {proyectado.FkidProgramaPres}, partida {proyectado.FkidPartidaConta} y tipo de gasto {proyectado.FkidTipoGastoPres}, " +
+                        "con cuentas Aprobado/Por ejercer activas de la empresa actual. No se generó presupuesto ni póliza.",
+                        "INVALID_CONVERSION_MATRIX");
+
                 response.FkidProgramaPres = proyectado.FkidProgramaPres;
                 response.FkidEmpresaSis = empresaId;
                 response.FkidPartidaConta = proyectado.FkidPartidaConta;

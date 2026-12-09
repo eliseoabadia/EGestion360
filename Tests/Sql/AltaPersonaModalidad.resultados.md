@@ -81,3 +81,26 @@ la lógica anterior, incluidos sus fallos, sin transformar datos.
 
 No se borraron datos existentes ni se realizaron limpiezas o reseeds. Los rollbacks
 revierten filas; SQL Server puede consumir valores IDENTITY durante las pruebas.
+
+## Revalidación del 7 de diciembre de 2026
+
+Se repitieron ambos scripts con `sqlcmd -N -C -b -f 65001` en la misma base de
+desarrollo. Pasaron las tres modalidades, los 20 casos de validación y las dos
+comprobaciones sin transacción exterior; los datos temporales se revirtieron.
+También pasaron nuevamente las 38 pruebas de alta y arquitectura.
+
+Una consulta de lectura confirmó que siguen guardadas las altas del happy path:
+`HP261202U01` (persona 1081, usuario 38, fuera de nómina), `HP261202UN01`
+(persona 1082, usuario 39, en nómina) y `HP261202N01` (persona 1080, sin cuenta,
+en nómina). Pertenecen a empresa 1 y continúan activas. No se duplicaron las altas
+ni se asignaron roles o sucursales. El manual existente identifica que la captura
+del formulario Solo nómina fue reconstruida después del alta y cancelada.
+
+Evidencia actual en `doc/ManualAltaPersonaHappyPath/revalidacion_20261207_*.txt`,
+`revalidacion_20261207_dotnet.log` y `persistencia_revalidada_20261207.txt`.
+
+Se actualizaron las tres figuras del manual con capturas tomadas antes de pulsar
+Crear. Usan claves de vista previa `DOC26U001`, `DOC26UN01` y `DOC26N001`; el
+formulario se canceló en cada caso. Una consulta posterior confirma que esas
+claves temporales no se guardaron y las tres claves `HP261202*` originales siguen
+siendo los únicos registros de esa evidencia.

@@ -41,12 +41,12 @@ public sealed class CatalogLookupQueries(EGestionContext context) : ICatalogLook
             .Where(x => x.Activo && (!parentId.HasValue || x.FkidAnioSis == parentId.Value))
             .OrderBy(x => x.Clave).Select(x => new CatalogLookupValue { Id = x.PkidPrograma, Text = (x.Clave ?? "") + " - " + (x.Descripcion ?? "") }),
         CatalogLookupKind.Partida => context.Set<Partidum1>().AsNoTracking().Where(x => x.Activo)
-            .OrderBy(x => x.Descripcion).Select(x => new CatalogLookupValue { Id = x.PkidPartida, Text = x.Descripcion ?? "" }),
+            .OrderBy(x => x.Clave).Select(x => new CatalogLookupValue { Id = x.PkidPartida, Text = (x.Clave ?? "") + " - " + (x.Descripcion ?? "") }),
         CatalogLookupKind.TipoGasto => context.TipoGastos.AsNoTracking().Where(x => x.Activo)
             .OrderBy(x => x.Clave).Select(x => new CatalogLookupValue { Id = x.PkidTipoGasto, Text = x.Clave + " - " + x.Descripcion }),
         CatalogLookupKind.CuentaAprobado or CatalogLookupKind.CuentaPorEjercer or CatalogLookupKind.CuentaModificado or
             CatalogLookupKind.CuentaComprometido or CatalogLookupKind.CuentaDevengado or CatalogLookupKind.CuentaEjercido or
-            CatalogLookupKind.CuentaPagado or CatalogLookupKind.CuentaGasto => CuentaQuery(catalog, true),
+            CatalogLookupKind.CuentaPagado or CatalogLookupKind.CuentaGasto => CuentaQuery(catalog, true, empresaId),
         _ => throw new ArgumentOutOfRangeException(nameof(catalog))
     };
 
@@ -66,7 +66,7 @@ public sealed class CatalogLookupQueries(EGestionContext context) : ICatalogLook
         return CuentaQuery(catalog, false).Distinct();
     }
 
-    private IQueryable<CatalogLookupValue> CuentaQuery(CatalogLookupKind catalog, bool activeOnly)
+    private IQueryable<CatalogLookupValue> CuentaQuery(CatalogLookupKind catalog, bool activeOnly, int? empresaId = null)
     {
         var prefix = catalog switch
         {
@@ -81,7 +81,9 @@ public sealed class CatalogLookupQueries(EGestionContext context) : ICatalogLook
             _ => throw new ArgumentOutOfRangeException(nameof(catalog))
         };
         return context.VwCuentas.AsNoTracking()
-            .Where(x => (!activeOnly || x.Activo) && x.NivelCuenta == 7 && x.ClaveOrd.StartsWith(prefix))
+            .Where(x => (!activeOnly || x.Activo) && x.NivelCuenta == 7 &&
+                (x.ClaveOrd.StartsWith(prefix) || (catalog == CatalogLookupKind.CuentaGasto && x.ClaveOrd.StartsWith("1 2"))) &&
+                (!empresaId.HasValue || context.CuentaContables.Any(c => c.PkidCuentaContable == x.PkIdCuenta && c.FkidEmpresaSis == empresaId.Value)))
             .OrderBy(x => x.ClaveNombre).Select(x => new CatalogLookupValue { Id = x.PkIdCuenta, Text = x.ClaveNombre ?? "" });
     }
 

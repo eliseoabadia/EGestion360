@@ -581,8 +581,8 @@
         {
         if (item.EstaAutorizado)
         {
-            Snackbar.Add("El anteproyecto ya esta autorizado.", Severity.Info);
             await ReloadData();
+            Snackbar.Add("La autorización ya existe. Se actualizó la lista y no se generó otra autorización.", Severity.Info);
             return;
         }
 

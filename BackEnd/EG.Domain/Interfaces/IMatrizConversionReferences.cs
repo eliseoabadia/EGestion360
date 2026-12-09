@@ -13,5 +13,6 @@ public interface IMatrizConversionReferences
     Task<bool> ProgramaMatchesExerciseAsync(int programaId, int anioId);
     Task<bool> PartidaActiveAsync(int partidaId);
     Task<bool> TipoGastoActiveAsync(int tipoGastoId);
+    Task<int?> TipoGastoClaveAsync(int tipoGastoId);
     Task<IReadOnlyList<AccountingAccountReference>> CuentasAsync(IEnumerable<int> ids);
 }

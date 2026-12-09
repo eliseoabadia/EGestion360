@@ -168,18 +168,16 @@
                         @StatusText(SelectedInventario)
                     </MudChip>
 
-                    <MudTooltip Text="Autorizar inventario">
-                        @if (CanAuthorizeInventory)
-                        {
-                        <MudIconButton Icon="@Icons.Material.Filled.Verified"
-                                       Color="Color.Success"
-                                       Size="Size.Small"
-
-                                       Disabled="@IsSelectedLocked"
-                                       OnClick="@(() => AutorizarInventario(SelectedInventario))"
-                                       Class="ml-2" />
-                        }
-                    </MudTooltip>
+                    @if (CanAuthorizeInventory && !IsSelectedLocked)
+                    {
+                        <MudTooltip Text="Autorizar inventario">
+                            <MudIconButton Icon="@Icons.Material.Filled.Verified"
+                                           Color="Color.Success"
+                                           Size="Size.Small"
+                                           OnClick="@(() => AutorizarInventario(SelectedInventario))"
+                                           Class="ml-2" />
+                        </MudTooltip>
+                    }
                     <MudTooltip Text="Editar inventario">
                         @if (CanUpdate)
                         {
@@ -203,7 +201,7 @@
 
 <OperationActionPanel Compact="true" Title="Consulta y captura de inventario" Description="Revisa localizados y diferencias en la misma pantalla antes de autorizar." Icon="@Icons.Material.Filled.Inventory2">
                 <Actions>
-                @if (CanCreate) { <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AddCircle" Disabled="@IsSelectedLocked" OnClick="OpenAgregarBienDialog">Agregar bien</MudButton> } @if (CanAuthorizeInventory) { <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Verified" Disabled="@IsSelectedLocked" OnClick="@(() => AutorizarInventario(SelectedInventario))">Autorizar inventario</MudButton> }
+                @if (CanCreate && !IsSelectedLocked) { <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AddCircle" OnClick="OpenAgregarBienDialog">Agregar bien</MudButton> } @if (CanAuthorizeInventory && !IsSelectedLocked) { <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Verified" OnClick="@(() => AutorizarInventario(SelectedInventario))">Autorizar inventario</MudButton> }
                 </Actions>
                 <HelpContent>
                 <ol>

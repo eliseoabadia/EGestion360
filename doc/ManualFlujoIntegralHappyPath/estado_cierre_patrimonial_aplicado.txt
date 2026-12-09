@@ -1,0 +1,10 @@
+PKIdContrato NumeroContrato                                     Estatus     FKIdPoliza_CONTA FKIdPolizaLiberacion_CONTA
+------------ -------------------------------------------------- ----------- ---------------- --------------------------
+        3014 HP261207-PAT01                                               3             6044                       6055
+PKIdContrato Total                                   
+------------ ----------------------------------------
+        3014                                    .0000
+PKIdPoliza  ClavePoliza                    Autorizado EstaBalanceado FKIdCuentaContable_CONTA ImporteDebe            ImporteHaber          
+----------- ------------------------------ ---------- -------------- ------------------------ ---------------------- ----------------------
+       6055 LR3014                                  1              1                   267161                10.0000                   NULL
+       6055 LR3014                                  1              1                   267861                   NULL                10.0000

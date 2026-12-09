@@ -1,0 +1,15 @@
+PKIdContrato NumeroContrato Estatus FKIdPoliza_CONTA
+------------ -------------- ------- ----------------
+3014 HP261207-PAT01 1 NULL
+
+(1 rows affected)
+PKIdEgresoAutorizado FKIdPoliza_CONTA ClavePoliza Diciembre
+-------------------- ---------------- ----------- ---------
+1008 6042 15 1000.00
+
+(1 rows affected)
+OrdenesCompraDelExpediente
+--------------------------
+0
+
+(1 rows affected)
