@@ -1,0 +1,26 @@
+[
+  {
+    "caso": "Licencia vacía",
+    "estadoHttp": 400,
+    "codigo": "LIC_FILE_EMPTY",
+    "aprobado": true
+  },
+  {
+    "caso": "Formato o firma inválidos",
+    "estadoHttp": 400,
+    "codigo": "LIC_FORMAT_INVALID",
+    "aprobado": true
+  },
+  {
+    "caso": "Repetición de serial aceptado",
+    "estadoHttp": 400,
+    "codigo": "LIC_SERIAL_INVALID",
+    "aprobado": true
+  },
+  {
+    "caso": "Identificador de emisión reutilizado",
+    "estadoHttp": 400,
+    "codigo": "LIC_LICENSE_ID_REUSED",
+    "aprobado": true
+  }
+]

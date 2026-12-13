@@ -1,0 +1,8 @@
+{
+  "resultado": "PASS",
+  "origen": "Requisicion y tres cotizaciones reales de prueba; transaccion revertida",
+  "paginas": 2,
+  "primeraPaginaConDocumentos": true,
+  "sinTotalesContables": true,
+  "sinRecortesFueraDePagina": true
+}

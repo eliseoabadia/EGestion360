@@ -7,6 +7,22 @@ namespace EG.UnidTest.ApiCoreBS;
 public sealed class AccountingPermissionTests
 {
     [Theory]
+    [InlineData(nameof(PolizaDetalleController.GetAll), "view")]
+    [InlineData(nameof(PolizaDetalleController.GetById), "view")]
+    [InlineData(nameof(PolizaDetalleController.GetAllPaginado), "view")]
+    [InlineData(nameof(PolizaDetalleController.Buscar), "view")]
+    [InlineData(nameof(PolizaDetalleController.Create), "new")]
+    [InlineData(nameof(PolizaDetalleController.Update), "update")]
+    [InlineData(nameof(PolizaDetalleController.Delete), "delete")]
+    public void DetailEndpointsRequireTheSameActionAsTheirPolicyHeader(string method, string action)
+    {
+        var endpoint = typeof(PolizaDetalleController).GetMethod(method)!;
+        Assert.Empty(endpoint.GetCustomAttributes(typeof(AllowAnonymousAttribute), true));
+        var policies = endpoint.GetCustomAttributes(typeof(AuthorizeAttribute), true).Cast<AuthorizeAttribute>();
+        Assert.Contains(policies, attribute => attribute.Policy == $"Contabilidad|Polizas|{action}");
+    }
+
+    [Theory]
     [InlineData(nameof(PolizaController.GetAll), "view")]
     [InlineData(nameof(PolizaController.GetById), "view")]
     [InlineData(nameof(PolizaController.GetAllPaginado), "view")]

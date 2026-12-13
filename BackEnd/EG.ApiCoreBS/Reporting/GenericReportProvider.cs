@@ -5,7 +5,7 @@ using EG.Domain.Platform.Licensing;
 
 namespace EG.ApiCoreBS.Reporting;
 
-public sealed class GenericReportProvider : IReportProvider
+public sealed class GenericReportProvider : IReportProvider, IAsyncReportProvider
 {
     private readonly InMemoryReportStorageWebExtension _reportStorage;
     private readonly StoredProcedureReportRegistry _storedProcedureReports;
@@ -42,6 +42,42 @@ public sealed class GenericReportProvider : IReportProvider
     XtraReport IReportProvider.GetReport(string id, ReportProviderContext context)
     {
         var request = ReportRequest.Parse(id);
+        EnsureLicensed(request);
+        var report = CreateReport(request);
+        try
+        {
+            _polizaHistory.Apply(report, request);
+            _reportCompanyHeaderConfigurator.Apply(report, request);
+            return report;
+        }
+        catch
+        {
+            report.Dispose();
+            throw;
+        }
+    }
+
+    public async Task<XtraReport> GetReportAsync(string id, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var request = ReportRequest.Parse(id);
+        EnsureLicensed(request);
+        var report = CreateReport(request);
+        try
+        {
+            await _polizaHistory.ApplyAsync(report, request, cancellationToken);
+            _reportCompanyHeaderConfigurator.Apply(report, request);
+            return report;
+        }
+        catch
+        {
+            report.Dispose();
+            throw;
+        }
+    }
+
+    private void EnsureLicensed(ReportRequest request)
+    {
         var moduleCode = LicenseModuleResolver.ResolveReportModule(request.Name);
         if (moduleCode is not null)
         {
@@ -49,7 +85,10 @@ public sealed class GenericReportProvider : IReportProvider
             if (!decision.Allowed)
                 throw new LicenseOperationException(decision.Code, decision.Message);
         }
+    }
 
+    private XtraReport CreateReport(ReportRequest request)
+    {
         var storedReport = TryLoadStoredReport(request);
         if (storedReport != null)
         {
@@ -68,8 +107,6 @@ public sealed class GenericReportProvider : IReportProvider
         ApplyParameters(report, request);
         _reportConnectionConfigurator.Apply(report);
         _reportLogoConfigurator.Apply(report, request);
-        _reportCompanyHeaderConfigurator.Apply(report, request);
-        _polizaHistory.Apply(report, request);
         return report;
     }
 
@@ -86,8 +123,6 @@ public sealed class GenericReportProvider : IReportProvider
         _reportContextParameterConfigurator.Apply(report, request);
         ApplyParameters(report, request);
         _reportConnectionConfigurator.Apply(report);
-        _reportCompanyHeaderConfigurator.Apply(report, request);
-        _polizaHistory.Apply(report, request);
         return report;
     }
 

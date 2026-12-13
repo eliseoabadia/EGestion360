@@ -37,7 +37,8 @@ namespace EG.ApiCoreBS.Controllers.Contabilidad
         public async Task<ActionResult<PagedResult<PolizaResponse>>> GetById(int id)
         {
             var result = await _service.GetByIdAsync(id);
-            return result.Success ? Ok(result) : NotFound(result);
+            return result.Success ? Ok(result)
+                : result.Code == "NOT_FOUND" ? NotFound(result) : BadRequest(result);
         }
 
         [HttpPost]

@@ -1,0 +1,49 @@
+{
+  "polizasContrapartida": [
+    7060,
+    7061,
+    7062,
+    7063,
+    7064,
+    7065
+  ],
+  "polizasOriginales": [
+    6044,
+    6045,
+    6047,
+    6048,
+    6049,
+    6055
+  ],
+  "reversa": 1009,
+  "pruebaIntegracion": {
+    "duracionSegundos": 22,
+    "fallidas": 0,
+    "nombre": "ReversaIntegralHistorySqlTests",
+    "omitidas": 0,
+    "correctas": 1
+  },
+  "factura": 3002,
+  "requisicion": 3010,
+  "base": "GestionEmpresarial",
+  "cheque": 3015,
+  "movimientos": 24,
+  "resultado": "PASS",
+  "limite": "PDF no validado visualmente: ampliacion de licencia a GRP.CONTA pendiente de autorizacion explicita; no se ejecuto toda la suite del repositorio",
+  "compilacion": {
+    "advertencias": 0,
+    "errores": 0,
+    "configuracion": "Release"
+  },
+  "comprobaciones": [
+    "Una sola reversa y seis contrapartidas",
+    "Compensacion exacta por cuenta",
+    "Detalle invertido cargo/abono y referencia al cheque",
+    "Cheque factura CLC contrato inactivos",
+    "Requisicion activa sin compras ni ingresos activos",
+    "Bien patrimonial inactivo y sin resguardo",
+    "Historico ASIGNACION y DEVOLUCION conservado",
+    "Conteo cerrado sin diferencias",
+    "Consulta de historial desde las doce polizas devuelve los mismos 24 detalles sin duplicados"
+  ]
+}

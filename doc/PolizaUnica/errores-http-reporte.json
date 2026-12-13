@@ -1,0 +1,38 @@
+[
+  {
+    "caso": "Sin autenticación",
+    "esperado": 401,
+    "obtenido": 401,
+    "aprobado": true
+  },
+  {
+    "caso": "Reporte desconocido",
+    "esperado": 403,
+    "obtenido": 403,
+    "aprobado": true
+  },
+  {
+    "caso": "Reporte vacío",
+    "esperado": 400,
+    "obtenido": 400,
+    "aprobado": true
+  },
+  {
+    "caso": "Identificador inválido",
+    "esperado": 400,
+    "obtenido": 400,
+    "aprobado": true
+  },
+  {
+    "caso": "Póliza inexistente",
+    "esperado": 409,
+    "obtenido": 409,
+    "aprobado": true
+  },
+  {
+    "caso": "Póliza de otra empresa",
+    "esperado": 403,
+    "obtenido": 403,
+    "aprobado": true
+  }
+]

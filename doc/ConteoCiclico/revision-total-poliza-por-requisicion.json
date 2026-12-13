@@ -1,0 +1,69 @@
+{
+  "hallazgos": [
+    {
+      "cambio": "Vinculo unico por empresa y requisicion, resolucion transaccional de cabecera y propagacion a documentos",
+      "prioridad": "Alta",
+      "evidencia": "CONTA.Poliza no tiene relacion unica con requisicion; ORCO.Requisicion y Cotizacion no tienen FKIdPoliza_CONTA",
+      "tema": "Identidad y concurrencia"
+    },
+    {
+      "cambio": "Resolver la misma cabecera desde todos los generadores",
+      "prioridad": "Alta",
+      "evidencia": "CuentasXPagarBudgetPosting crea cabecera por Devengado/Ejercido/Pagado; recepcion patrimonial y liberacion de remanente tambien crean cabeceras",
+      "tema": "Generacion fragmentada"
+    },
+    {
+      "cambio": "Control unico por etapa/documento/version para registrar cada lote una sola vez",
+      "prioridad": "Alta",
+      "evidencia": "SP_CerrarRecepcionPatrimonial termina si la OC tiene poliza; ese criterio deja de ser valido con cabecera compartida",
+      "tema": "Contabilizacion e idempotencia"
+    },
+    {
+      "cambio": "Preservar etapa, documento, fecha y periodo por movimiento/lote sin perder la trazabilidad",
+      "prioridad": "Alta",
+      "evidencia": "PolizaDetalle no tiene etapa, tipo de documento, fecha contable ni vinculo de reversa; FechaCreacion no sustituye fecha contable",
+      "tema": "Detalle y periodo"
+    },
+    {
+      "cambio": "Mantener inmutables movimientos autorizados y agregar siguientes etapas por operaciones controladas",
+      "prioridad": "Alta",
+      "evidencia": "PolizaDetalleOperationsService.IsProtectedAsync bloquea la cabecera si Autorizado=1 o PermitirModificar=0; las doce cabeceras estan autorizadas y bloqueadas",
+      "tema": "Autorizacion"
+    },
+    {
+      "cambio": "Vincular contrapartidas a movimientos/lotes originales; conservar originales e idempotencia sin crear otra cabecera",
+      "prioridad": "Alta",
+      "evidencia": "RegresoChequeSuficienciaPoliza exige unicidad por cabecera original y reversion",
+      "tema": "Reversa"
+    },
+    {
+      "cambio": "Una cabecera general con detalle por etapa/documento, fechas, cuentas, cargos, abonos y reversas sin resumir renglones",
+      "prioridad": "Media",
+      "evidencia": "PolizaHistoryReportConfigurator agrupa y totaliza por cabecera actual",
+      "tema": "Reporte"
+    }
+  ],
+  "alcance": "Revision del flujo contable de requisicion a cheque y reversa para adoptar una poliza persistida por requisicion",
+  "estado": "Modelo solicitado aun no implementado",
+  "limites": [
+    "No se ejecuto migracion historica",
+    "PDF visual pendiente de licencia GRP.CONTA; no se amplio licencia",
+    "No se ejecuto toda la suite del repositorio"
+  ],
+  "validaciones": {
+    "foliosDuplicadosPorEjercicioMesTipo": 0,
+    "pruebasFallidas": 0,
+    "pruebasCorrectas": 5,
+    "rolesTemporalesRestantes": 0,
+    "detallesHuerfanos": 0,
+    "reversaSQL": "PASS",
+    "pruebasOmitidas": 0
+  },
+  "datos": {
+    "movimientos": 24,
+    "migracionHistoricaEjecutada": false,
+    "cabeceras": 12,
+    "requisicion": 3010
+  },
+  "fecha": "2026-12-10"
+}

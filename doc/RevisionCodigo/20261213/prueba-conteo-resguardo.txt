@@ -1,0 +1,13 @@
+Serie de pruebas para C:\Desarrollo\Desarrollo\FullStack\EGestion360\Tests\EG.UnidTest\bin\Release\net10.0\EG.UnidTest.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.12]   Discovering: EG.UnidTest
+[xUnit.net 00:00:00.26]   Discovered:  EG.UnidTest
+[xUnit.net 00:00:00.29]   Starting:    EG.UnidTest
+[xUnit.net 00:00:10.96]   Finished:    EG.UnidTest
+  Correctas EG.UnidTest.Business.ConteoResguardoPositiveSqlTests.CountLifecycleAndCustodyAssignmentReturnParticipateInCallerRollback [10 s]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 1
+     Correcto: 1
+ Tiempo total: 11.5335 Segundos

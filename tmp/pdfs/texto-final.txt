@@ -1,0 +1,426 @@
+Plataforma de Compras Integral
+Póliza general de requisición
+Póliza: PG-2026-3010 (ID 11051)
+Requisición: 3010. Detalle por etapa y documento, con fechas originales y reversas.
+Movimientos particulares por etapa
+Se muestran todos los renglones. Los cargos y abonos incluyen los momentos contables y sus reversas.
+Compromiso 3014 07/12/2026
+MOVIMIENTO · Autorizada · Folio de origen: CP3014
+Presupuesto comprometido del contrato HP261207-PAT01
+Cuenta Concepto del movimiento Debe Haber
+8 2 4 1 0001 0001 0002 0091 5000 1101 0000 Renglón 6067 · Cargo Presupuestal · Referencia: 110.00 0.00
+MOBILIARIO 3014
+Compromiso presupuestal contrato HP261207-PAT01
+8 2 2 1 0001 0001 0002 0091 5000 1101 0000 Renglón 6068 · Abono Presupuestal · Referencia: 0.00 110.00
+MOBILIARIO 3014
+Compromiso presupuestal contrato HP261207-PAT01
+Total de la etapa
+110.00 110.00
+Orden de compra 4015 07/12/2026
+MOVIMIENTO · Autorizada · Folio de origen: EP4015
+Entrada patrimonial OC 4015
+Cuenta Concepto del movimiento Debe Haber
+1 2 4 1 0001 0001 0002 0091 0001 0001 0000 Renglón 6069 · Cargo Contable · Referencia: 4015 100.00 0.00
+MUEBLES DE OFICINA Y ESTANTERIA (VALOR Activo patrimonial adquirido, OC 4015, detalle 4015
+HISTÓRICO)
+2 1 1 2 0001 0001 0002 0091 0001 1166 0000 Renglón 6070 · Abono Contable · Referencia: 4015 0.00 100.00
+ABASTECEDOR CORPORATIVO, S.A. DE C.V. Obligación con proveedor por bienes patrimoniales
+recibidos
+Total de la etapa
+100.00 100.00
+Factura 3002 07/12/2026
+MOVIMIENTO · Autorizada · Folio de origen: DEV-20261207-78b5f96adec54e8d9
+DEVENGADO CUENTAS POR PAGAR
+Cuenta Concepto del movimiento Debe Haber
+8 2 5 1 0001 0001 0002 0091 5000 1101 0000 Renglón 6073 · Cargo Presupuestal · Referencia: Sin 100.00 0.00
+MOBILIARIO referencia
+DEVENGADO PARTIDA 51101
+8 2 4 1 0001 0001 0002 0091 5000 1101 0000 Renglón 6074 · Abono Presupuestal · Referencia: Sin 0.00 100.00
+MOBILIARIO referencia
+DEVENGADO PARTIDA 51101
+Total de la etapa
+100.00 100.00
+Historial — página 1 de 11
+CLC 3012 07/12/2026
+MOVIMIENTO · Autorizada · Folio de origen: EJE-20261207-bd6fcb1739ce429ab
+EJERCIDO CUENTAS POR PAGAR
+Cuenta Concepto del movimiento Debe Haber
+8 2 6 1 0001 0001 0002 0091 5000 1101 0000 Renglón 6075 · Cargo Presupuestal · Referencia: Sin 100.00 0.00
+MOBILIARIO referencia
+EJERCIDO PARTIDA 51101
+8 2 5 1 0001 0001 0002 0091 5000 1101 0000 Renglón 6076 · Abono Presupuestal · Referencia: Sin 0.00 100.00
+MOBILIARIO referencia
+EJERCIDO PARTIDA 51101
+Total de la etapa
+100.00 100.00
+Cheque 3015 07/12/2026
+MOVIMIENTO · Autorizada · Folio de origen: PAG-20261207-be1241400a3040839
+PAGADO CUENTAS POR PAGAR
+Cuenta Concepto del movimiento Debe Haber
+8 2 7 1 0001 0001 0002 0091 5000 1101 0000 Renglón 6077 · Cargo Presupuestal · Referencia: Sin 100.00 0.00
+MOBILIARIO referencia
+PAGADO PARTIDA 51101
+8 2 6 1 0001 0001 0002 0091 5000 1101 0000 Renglón 6078 · Abono Presupuestal · Referencia: Sin 0.00 100.00
+MOBILIARIO referencia
+PAGADO PARTIDA 51101
+Total de la etapa
+100.00 100.00
+Liberación de remanente 3014 07/12/2026
+MOVIMIENTO · Autorizada · Folio de origen: LR3014
+Liberacion de remanente del contrato HP261207-PAT01
+Cuenta Concepto del movimiento Debe Haber
+8 2 2 1 0001 0001 0002 0091 5000 1101 0000 Renglón 6087 · Cargo Presupuestal · Referencia: 10.00 0.00
+MOBILIARIO 3014
+Liberacion de remanente contrato HP261207-PAT01
+8 2 4 1 0001 0001 0002 0091 5000 1101 0000 Renglón 6088 · Abono Presupuestal · Referencia: 0.00 10.00
+MOBILIARIO 3014
+Liberacion de remanente contrato HP261207-PAT01
+Total de la etapa
+10.00 10.00
+Reversa 1009 07/12/2026
+REVERSA · Autorizada · Folio de origen: 14
+Reversión CP3014 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Contrato
+Cuenta Concepto del movimiento Debe Haber
+8 2 4 1 0001 0001 0002 0091 5000 1101 0000 Renglón 7099 · Abono Presupuestal · Referencia: 0.00 110.00
+MOBILIARIO 3015
+Compensa el renglón 6067
+Reversión: Compromiso presupuestal contrato
+HP261207-PAT01
+Historial — página 2 de 11
+Reversa 1009 07/12/2026
+REVERSA · Autorizada · Folio de origen: 14
+Reversión CP3014 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Contrato
+Cuenta Concepto del movimiento Debe Haber
+8 2 2 1 0001 0001 0002 0091 5000 1101 0000 Renglón 7100 · Cargo Presupuestal · Referencia: 110.00 0.00
+MOBILIARIO 3015
+Compensa el renglón 6068
+Reversión: Compromiso presupuestal contrato
+HP261207-PAT01
+Total de la etapa
+110.00 110.00
+Reversa 1009 07/12/2026
+REVERSA · Autorizada · Folio de origen: 16
+Reversión EP4015 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Orden de compra
+Cuenta Concepto del movimiento Debe Haber
+1 2 4 1 0001 0001 0002 0091 0001 0001 0000 Renglón 7101 · Abono Contable · Referencia: 3015 0.00 100.00
+MUEBLES DE OFICINA Y ESTANTERIA (VALOR Compensa el renglón 6069
+HISTÓRICO) Reversión: Activo patrimonial adquirido, OC 4015,
+detalle 4015
+2 1 1 2 0001 0001 0002 0091 0001 1166 0000 Renglón 7102 · Cargo Contable · Referencia: 3015 100.00 0.00
+ABASTECEDOR CORPORATIVO, S.A. DE C.V. Compensa el renglón 6070
+Reversión: Obligación con proveedor por bienes
+patrimoniales recibidos
+Total de la etapa
+100.00 100.00
+Reversa 1009 07/12/2026
+REVERSA · Autorizada · Folio de origen: 15
+Reversión DEV-20261207-78b5f96 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Factura
+Cuenta Concepto del movimiento Debe Haber
+8 2 5 1 0001 0001 0002 0091 5000 1101 0000 Renglón 7103 · Abono Presupuestal · Referencia: 0.00 100.00
+MOBILIARIO 3015
+Compensa el renglón 6073
+Reversión: DEVENGADO PARTIDA 51101
+8 2 4 1 0001 0001 0002 0091 5000 1101 0000 Renglón 7104 · Cargo Presupuestal · Referencia: 100.00 0.00
+MOBILIARIO 3015
+Compensa el renglón 6074
+Reversión: DEVENGADO PARTIDA 51101
+Total de la etapa
+100.00 100.00
+Reversa 1009 07/12/2026
+REVERSA · Autorizada · Folio de origen: 16
+Reversión EJE-20261207-bd6fcb1 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: CLC
+Cuenta Concepto del movimiento Debe Haber
+8 2 6 1 0001 0001 0002 0091 5000 1101 0000 Renglón 7105 · Abono Presupuestal · Referencia: 0.00 100.00
+MOBILIARIO 3015
+Compensa el renglón 6075
+Reversión: EJERCIDO PARTIDA 51101
+Historial — página 3 de 11
+Reversa 1009 07/12/2026
+REVERSA · Autorizada · Folio de origen: 16
+Reversión EJE-20261207-bd6fcb1 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: CLC
+Cuenta Concepto del movimiento Debe Haber
+8 2 5 1 0001 0001 0002 0091 5000 1101 0000 Renglón 7106 · Cargo Presupuestal · Referencia: 100.00 0.00
+MOBILIARIO 3015
+Compensa el renglón 6076
+Reversión: EJERCIDO PARTIDA 51101
+Total de la etapa
+100.00 100.00
+Reversa 1009 07/12/2026
+REVERSA · Autorizada · Folio de origen: 17
+Reversión PAG-20261207-be12414 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Cheque
+Cuenta Concepto del movimiento Debe Haber
+8 2 7 1 0001 0001 0002 0091 5000 1101 0000 Renglón 7107 · Abono Presupuestal · Referencia: 0.00 100.00
+MOBILIARIO 3015
+Compensa el renglón 6077
+Reversión: PAGADO PARTIDA 51101
+8 2 6 1 0001 0001 0002 0091 5000 1101 0000 Renglón 7108 · Cargo Presupuestal · Referencia: 100.00 0.00
+MOBILIARIO 3015
+Compensa el renglón 6078
+Reversión: PAGADO PARTIDA 51101
+Total de la etapa
+100.00 100.00
+Reversa 1009 07/12/2026
+REVERSA · Autorizada · Folio de origen: 18
+Reversión LR3014 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Liberacion de remanente
+Cuenta Concepto del movimiento Debe Haber
+8 2 2 1 0001 0001 0002 0091 5000 1101 0000 Renglón 7109 · Abono Presupuestal · Referencia: 0.00 10.00
+MOBILIARIO 3015
+Compensa el renglón 6087
+Reversión: Liberacion de remanente contrato
+HP261207-PAT01
+8 2 4 1 0001 0001 0002 0091 5000 1101 0000 Renglón 7110 · Cargo Presupuestal · Referencia: 10.00 0.00
+MOBILIARIO 3015
+Compensa el renglón 6088
+Reversión: Liberacion de remanente contrato
+HP261207-PAT01
+Total de la etapa
+10.00 10.00
+Total de movimientos de la póliza general
+1,040.00 1,040.00
+Los totales representan movimientos contables; los importes de los documentos se conservan en el detalle de origen.
+Historial — página 4 de 11
+Desglose de los documentos relacionados
+Cada renglón se presenta por separado, con sus valores registrados y distribución mensual cuando existe.
+Cabecera de requisición: REQ-2026-003010 — renglón 3010
+Descripción REQ-2026-003010 Observaciones Happy path compra de silla de metal, recepcion
+patrimonial y resguardo. Datos | Expediente
+reabierto desde cheque 3015. Motivo: Prueba
+de desarrollo: reversa integral cheque factura
+CLC contrato compra a requisicion,
+preservando polizas e historial completo
+Fecha Requisicion 07/12/2026 00:00 Servicio No
+Fl Foto Sin dato Fecha Requiere Inicio 07/12/2026 00:00
+Fecha Requiere Fin 07/12/2026 00:00 Importe 116.00
+Oficio HP261207-PAT01 Fecha Oficio 07/12/2026 00:00
+Compra Directa No Registro activo Sí
+Cabecera de cotización 3022: ABASTECEDOR CORPORATIVO, S.A. DE C.V. — renglón 3022
+Fecha Solicitud 07/12/2026 00:00 Fecha Proveedor Cotiza 07/12/2026 00:00
+Fecha Proveedor 07/12/2026 00:00 Comentarios HP261207-PAT01 prueba local sin envio
+Compromiso
+Servicio No Fl Documento Sin dato
+Entrega Sin dato Vigencia Sin dato
+Condiciones Sin dato Registro activo No
+Cabecera de cotización 3023: BFS INGENIERÍA APLICADA, S.A. DE C.V. — renglón 3023
+Fecha Solicitud 07/12/2026 00:00 Fecha Proveedor Cotiza 07/12/2026 00:00
+Fecha Proveedor 07/12/2026 00:00 Comentarios HP261207-PAT01 oferta 2 prueba
+Compromiso
+Servicio No Fl Documento Sin dato
+Entrega Sin dato Vigencia Sin dato
+Condiciones Sin dato Registro activo No
+Cabecera de cotización 3024: BUFETE DE INFORMÁTICA COMPUTACIONAL, S.A. DE C.V. — renglón 3024
+Fecha Solicitud 07/12/2026 00:00 Fecha Proveedor Cotiza 07/12/2026 00:00
+Fecha Proveedor 07/12/2026 00:00 Comentarios HP261207-PAT01 oferta 3 prueba
+Compromiso
+Servicio No Fl Documento Sin dato
+Entrega Sin dato Vigencia Sin dato
+Condiciones Sin dato Registro activo No
+Historial — página 5 de 11
+Cabecera de suficiencia 4015 — renglón 4015
+Fecha Solicitud 07/12/2026 Justificacion HP261207-PAT01 Compra para resguardo |
+Regresada desde cheque para correcciÃ³n.
+Motivo: Prueba de desarrollo: reversa integral
+cheque factura CLC contrato compra a
+requisicion, preservando polizas e historial
+completo
+Gasto No Programable Sin dato Id Gasto No Programable Sin dato
+Id Compromiso Nomina Sin dato Estatus 1
+Registro activo No
+Cabecera de autorización de suficiencia 3010 — renglón 3010
+Fecha Autorizacion 07/12/2026 Justificacion HP261207-PAT01 Suficiencia mobiliario
+Gasto No Programable Sin dato Id Gasto No Programable Sin dato
+Id Compromiso Nomina Sin dato Autorizado Por Nom 4
+Observaciones | Regresada desde cheque. Motivo: Prueba de Estatus 3
+desarrollo: reversa integral cheque factura CLC
+contrato compra a requisicion, preservando
+polizas e historial completo
+Registro activo No
+Cabecera de compromiso: HP261207-PAT01 — renglón 3014
+Numero Contrato HP261207-PAT01 Descripción HP261207-PAT01 Compra silla de metal
+Fecha Contrato 07/12/2026 Fecha Inicio Vigencia Sin dato
+Fecha Fin Vigencia Sin dato Monto Total 110.00
+Plazo Ejecucion Sin dato Observaciones Remanente liberado por 10.00. | Regresado a
+solicitud de suficiencia. Motivo: Prueba de
+desarrollo: reversa integral cheque factura CLC
+contrato compra a requisicion, preservando
+polizas e historial completo
+Estatus 4 Registro activo No
+Cabecera de orden de compra: OC-2026-0002 — renglón 4015
+Numero Orden Compra OC-2026-0002 Descripción HP261207-PAT01 Compra silla de metal
+Fecha Orden Compra 07/12/2026 Fecha Requerida Sin dato
+Fecha Entrega Sin dato Fecha Vigencia Sin dato
+Fecha Cancelacion 09/12/2026 Motivo Cancelacion Prueba de desarrollo: reversa integral cheque
+factura CLC contrato compra a requisicion,
+preservando polizas e historial completo
+Subtotal 100.00 IVA (importe) 0.00
+Total 100.00 Moneda Id 1
+Tipo Cambio 1.00 Observaciones | Regresada hasta requisicion desde cheque
+3015.
+Compra Directa No Fl Documento Sin dato
+Historial — página 6 de 11
+Cabecera de orden de compra: OC-2026-0002 — renglón 4015
+Registro activo No
+Cabecera de factura: HP261207-PAT-FAC01 — renglón 3002
+Num Factura HP261207-PAT-FAC01 Serie Factura Sin dato
+Fecha Emision 07/12/2026 Fecha Recepcion 07/12/2026
+Subtotal 100.00 IVA (importe) 0.00
+Retencion 0.00 Total 100.00
+Uuid Sin dato Fl Docto Sin dato
+Observaciones HP261207-PAT01 Factura de prueba local de Estatus 4
+silla recibida OC-2026-0002, bien 19296. |
+Regresada a solicitud de suficiencia. Motivo:
+Prueba de desarrollo: reversa integral cheque
+factura CLC contrato compra a requisicion,
+preservando polizas e historial completo
+Registro activo No
+Cabecera de CLC: HP261207-PAT-CLC01 — renglón 3012
+Num Clc HP261207-PAT-CLC01 Fecha Solicitud 07/12/2026
+Fecha Autorizacion 07/12/2026 Importe Total 100.00
+Observaciones HP261207-PAT01 CLC de prueba local, factura Estatus 4
+HP261207-PAT-FAC01, mobiliario recibido. |
+Regresada a solicitud de suficiencia. Motivo:
+Prueba de desarrollo: reversa integral cheque
+factura CLC contrato compra a requisicion,
+preservando polizas e historial completo
+Registro activo No
+Requisición: REQ-2026-003010 — SILLA DE METAL — renglón 3010
+Cantidad 1.00 Observaciones HP261207-PAT01 Silla para resguardo
+Registro activo Sí Artículo / bien SILLA DE METAL
+Partidas de la requisición 3010: 51101 Mobiliario — presupuesto de origen: HP261207-PAT01 Presupuesto mobiliario para compra
+y resguardo — renglón 3010
+Monto 116.00 Observaciones HP261207-PAT01
+Registro activo Sí
+Cotización 3022: ABASTECEDOR CORPORATIVO, S.A. DE C.V. — renglón 3023
+Precio unitario 100.00 Registro activo No
+Cotización 3023: BFS INGENIERÍA APLICADA, S.A. DE C.V. — renglón 3024
+Precio unitario 110.00 Registro activo No
+Cotización 3024: BUFETE DE INFORMÁTICA COMPUTACIONAL, S.A. DE C.V. — renglón 3025
+Precio unitario 120.00 Registro activo No
+Historial — página 7 de 11
+Solicitud de suficiencia 4015 — partida 51101 Mobiliario — renglón 4010
+Enero 0.00 Febrero 0.00
+Marzo 0.00 Abril 0.00
+Mayo 0.00 Junio 0.00
+Julio 0.00 Agosto 0.00
+Septiembre 0.00 Octubre 0.00
+Noviembre 0.00 Diciembre 110.00
+Total 110.00 Observaciones Promedio de 3 cotizacion(es).
+Registro activo No
+Autorización de suficiencia 3010 — partida 51101 Mobiliario — renglón 3010
+Enero 0.00 Febrero 0.00
+Marzo 0.00 Abril 0.00
+Mayo 0.00 Junio 0.00
+Julio 0.00 Agosto 0.00
+Septiembre 0.00 Octubre 0.00
+Noviembre 0.00 Diciembre 110.00
+Total 110.00 Observaciones Promedio de 3 cotizacion(es).
+Registro activo No
+Compromiso: HP261207-PAT01 — renglón 4013
+Enero 0.00 Febrero 0.00
+Marzo 0.00 Abril 0.00
+Mayo 0.00 Junio 0.00
+Julio 0.00 Agosto 0.00
+Septiembre 0.00 Octubre 0.00
+Noviembre 0.00 Diciembre 110.00
+Total 110.00 Observaciones Promedio de 3 cotizacion(es).
+Registro activo No
+Compromiso: HP261207-PAT01 — renglón 4015
+Enero 0.00 Febrero 0.00
+Marzo 0.00 Abril 0.00
+Mayo 0.00 Junio 0.00
+Julio 0.00 Agosto 0.00
+Historial — página 8 de 11
+Compromiso: HP261207-PAT01 — renglón 4015
+Septiembre 0.00 Octubre 0.00
+Noviembre 0.00 Diciembre -10.00
+Total -10.00 Observaciones Liberacion de remanente del contrato.
+Registro activo No
+Orden de compra: OC-2026-0002 — renglón 4015
+Cantidad Solicitada 1.00 Cantidad Recibida 0.00
+Cantidad Pendiente 1.00 Precio unitario 100.00
+Importe 100.00 IVA (importe) 0.00
+Total Detalle 100.00 Observaciones Sin dato
+Registro activo No
+Factura: HP261207-PAT-FAC01 — renglón 3002
+Monto Aplicado 100.00 Observaciones Promedio de 3 cotizacion(es).
+Registro activo No
+CLC: HP261207-PAT-CLC01 — partida 51101 Mobiliario — renglón 3012
+Enero 0.00 Febrero 0.00
+Marzo 0.00 Abril 0.00
+Mayo 0.00 Junio 0.00
+Julio 0.00 Agosto 0.00
+Septiembre 0.00 Octubre 0.00
+Noviembre 0.00 Diciembre 100.00
+Total 100.00 Observaciones Promedio de 3 cotizacion(es).
+Registro activo No
+Aplicación de CLC: HP261207-PAT-CLC01 — factura HP261207-PAT-FAC01, renglón 3002 — renglón 3012
+Monto Aplicado 100.00 Observaciones Promedio de 3 cotizacion(es).
+Registro activo No Fecha Sin dato
+Registro de cheque: HP261207-PAT-PAG01 — renglón 3015
+Fecha Cobro Sin dato Referencia Cobro Sin dato
+Fecha Confirmacion Sin dato Usuario Confirmacion Sin dato
+Cobro Cobro
+Fecha Emision 07/12/2026 Numero Cheque HP261207-PAT-PAG01
+Concepto PRUEBA LOCAL pago mobiliario OC-2026- Importe Total 100.00
+0002
+Historial — página 9 de 11
+Registro de cheque: HP261207-PAT-PAG01 — renglón 3015
+Observaciones HP261207-PAT01 Registro contable de prueba, Estatus 4
+sin operacion bancaria ni confirmacion de
+cobro. | Regresado a solicitud de suficiencia.
+Motivo: Prueba de desarrollo: reversa integral
+cheque factura CLC contrato compra a
+requisicion, preservando polizas e historial
+completo
+Registro activo No
+Cheque: HP261207-PAT-PAG01 — partida 51101 Mobiliario — renglón 3014
+Monto Pagado 100.00 Observaciones Promedio de 3 cotizacion(es).
+Registro activo No
+Bien patrimonial: 43-I450400318-63009 — renglón 19296
+Clave 43-I450400318-63009 Clave Ant 63009
+Descripción SILLA DE METAL Modelo Sin dato
+Serie Sin dato Requisicion 3010
+Factura Sin dato Costo 100.00
+Fecha Adq 07/12/2026 00:00 Referencia OC-2026-0002
+Notas Generado desde orden de compra OC-2026- Ubicacion Sin dato
+0002
+Aadquisicion Sin dato Frente Sin dato
+Fondo Sin dato Altura Sin dato
+Diametro Sin dato Verificaciones Dias 365
+Mantenimiento Dias 180 Mantenimiento Sí
+Calibracion Sí Rango Sin dato
+Resolucion Sin dato Fecha Ult Inv Sin dato
+Fecha Reqscn Sin dato Estatus Sin dato
+Caracteristicas Sin dato Resguardo Sin dato
+Resguardo Anterior 1003 Rel Id Sin dato
+Valor Rescate Sin dato Valor Actual 100.00
+Antiguedad Sin dato Progresivo Sin dato
+Consecutivo 63009 Clave Hist Sin dato
+Esta Resguardado No Fecha Resguardado Sin dato
+Localizado Sí Es Contabilizado Sí
+Registro activo No
+Historial — página 10 de 11
+Resguardo: RES-2026-00004 — renglón 1003
+Folio RES-2026-00004 Area Nombre ALMACÉN TULTITLÁN
+Persona Nombre GABRIELA CORONA ESPINOSA Bien Clave 43-I450400318-63009
+Bien Clave Anterior 63009 Bien Descripcion SILLA DE METAL
+Modelo Sin dato Serie Sin dato
+Factura Sin dato Costo 100.00
+Valor Actual 100.00 Tipo Bien Codigo Clave I450400318
+Artículo / bien SILLA DE METAL Consecutivo 63009
+Fecha Asignacion 07/12/2026 20:42 Fecha Liberacion 09/12/2026 19:27
+Imprime Etiqueta Sí Estado Bien Descripcion Entregado sitio
+Observaciones HP261207-PAT01 Bien 19296 de OC-2026- Registro activo No
+0002, recibido 1 de 1.
+Movimiento de resguardo: 43-I450400318-63009 — renglón 1003
+Tipo Movimiento ASIGNACION Fecha Movimiento 07/12/2026 20:42
+Observaciones HP261207-PAT01 Bien 19296 de OC-2026- Registro activo Sí
+0002, recibido 1 de 1.
+Resguardo de origen Sin resguardo de origen Resguardo de destino RES-2026-00004
+Usuario que registró 1
+Movimiento de resguardo: 43-I450400318-63009 — renglón 2004
+Tipo Movimiento DEVOLUCION Fecha Movimiento 09/12/2026 19:27
+Observaciones HP261207-PAT01 Bien 19296 de OC-2026- Registro activo Sí
+0002, recibido 1 de 1.
+Resguardo de origen RES-2026-00004 Resguardo de destino Sin resguardo de destino
+Usuario que registró 1
+Historial — página 11 de 11

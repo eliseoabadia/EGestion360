@@ -1,0 +1,24 @@
+6044|7060|6044|CP3014|Presupuesto comprometido del contrato HP261207-PAT01|6067|267861|Compromiso presupuestal contrato HP261207-PAT01|110.0000|NULL|1
+6044|7060|6044|CP3014|Presupuesto comprometido del contrato HP261207-PAT01|6068|267161|Compromiso presupuestal contrato HP261207-PAT01|NULL|110.0000|1
+6044|7060|7060|14|ReversiÃ³n CP3014 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Contrato|7099|267861|ReversiÃ³n: Compromiso presupuestal contrato HP261207-PAT01|.0000|110.0000|1
+6044|7060|7060|14|ReversiÃ³n CP3014 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Contrato|7100|267161|ReversiÃ³n: Compromiso presupuestal contrato HP261207-PAT01|110.0000|.0000|1
+6045|7061|6045|EP4015|Entrada patrimonial OC 4015|6069|257210|Activo patrimonial adquirido, OC 4015, detalle 4015|100.0000|.0000|1
+6045|7061|6045|EP4015|Entrada patrimonial OC 4015|6070|259036|ObligaciÃ³n con proveedor por bienes patrimoniales recibidos|.0000|100.0000|1
+6045|7061|7061|16|ReversiÃ³n EP4015 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Orden de compra|7101|257210|ReversiÃ³n: Activo patrimonial adquirido, OC 4015, detalle 4015|.0000|100.0000|1
+6045|7061|7061|16|ReversiÃ³n EP4015 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Orden de compra|7102|259036|ReversiÃ³n: ObligaciÃ³n con proveedor por bienes patrimoniales recibidos|100.0000|.0000|1
+6047|7062|6047|DEV-20261207-78b5f96adec54e8d9|DEVENGADO CUENTAS POR PAGAR|6073|268208|DEVENGADO PARTIDA 51101|100.0000|NULL|1
+6047|7062|6047|DEV-20261207-78b5f96adec54e8d9|DEVENGADO CUENTAS POR PAGAR|6074|267861|DEVENGADO PARTIDA 51101|NULL|100.0000|1
+6047|7062|7062|15|ReversiÃ³n DEV-20261207-78b5f96 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Factura|7103|268208|ReversiÃ³n: DEVENGADO PARTIDA 51101|.0000|100.0000|1
+6047|7062|7062|15|ReversiÃ³n DEV-20261207-78b5f96 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Factura|7104|267861|ReversiÃ³n: DEVENGADO PARTIDA 51101|100.0000|.0000|1
+6048|7063|6048|EJE-20261207-bd6fcb1739ce429ab|EJERCIDO CUENTAS POR PAGAR|6075|268555|EJERCIDO PARTIDA 51101|100.0000|NULL|1
+6048|7063|6048|EJE-20261207-bd6fcb1739ce429ab|EJERCIDO CUENTAS POR PAGAR|6076|268208|EJERCIDO PARTIDA 51101|NULL|100.0000|1
+6048|7063|7063|16|ReversiÃ³n EJE-20261207-bd6fcb1 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: CLC|7105|268555|ReversiÃ³n: EJERCIDO PARTIDA 51101|.0000|100.0000|1
+6048|7063|7063|16|ReversiÃ³n EJE-20261207-bd6fcb1 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: CLC|7106|268208|ReversiÃ³n: EJERCIDO PARTIDA 51101|100.0000|.0000|1
+6049|7064|6049|PAG-20261207-be1241400a3040839|PAGADO CUENTAS POR PAGAR|6077|268902|PAGADO PARTIDA 51101|100.0000|NULL|1
+6049|7064|6049|PAG-20261207-be1241400a3040839|PAGADO CUENTAS POR PAGAR|6078|268555|PAGADO PARTIDA 51101|NULL|100.0000|1
+6049|7064|7064|17|ReversiÃ³n PAG-20261207-be12414 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Cheque|7107|268902|ReversiÃ³n: PAGADO PARTIDA 51101|.0000|100.0000|1
+6049|7064|7064|17|ReversiÃ³n PAG-20261207-be12414 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Cheque|7108|268555|ReversiÃ³n: PAGADO PARTIDA 51101|100.0000|.0000|1
+6055|7065|6055|LR3014|Liberacion de remanente del contrato HP261207-PAT01|6087|267161|Liberacion de remanente contrato HP261207-PAT01|10.0000|NULL|1
+6055|7065|6055|LR3014|Liberacion de remanente del contrato HP261207-PAT01|6088|267861|Liberacion de remanente contrato HP261207-PAT01|NULL|10.0000|1
+6055|7065|7065|18|ReversiÃ³n LR3014 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Liberacion de remanente|7109|267161|ReversiÃ³n: Liberacion de remanente contrato HP261207-PAT01|.0000|10.0000|1
+6055|7065|7065|18|ReversiÃ³n LR3014 por regreso de cheque 3015 a solicitud de suficiencia. Etapas: Liberacion de remanente|7110|267861|ReversiÃ³n: Liberacion de remanente contrato HP261207-PAT01|10.0000|.0000|1

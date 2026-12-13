@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using EG.Business.Interfaces;
 using EG.Business.Services.Adquisicion;
 using EG.Business.Services;
@@ -126,10 +126,8 @@ namespace EG.Business.Services.Patrimonio
                     UsuarioCreacion = usuarioActual
                 };
 
-                var executionStrategy = _context.Database.CreateExecutionStrategy();
-                await executionStrategy.ExecuteAsync(async () =>
+                await ExecuteTransactionAsync(async () =>
                 {
-                    await using var transaction = await _context.Database.BeginTransactionAsync();
                     _context.ResguardoDetalles.Add(detalle);
                     await _context.SaveChangesAsync();
 
@@ -145,7 +143,6 @@ namespace EG.Business.Services.Patrimonio
 
                     AddMovimiento(detalle.PkidResguardoDetalle, bien.PkidBien, resguardoAnterior, response.FkidResguardoAlma, "ASIGNACION", response.Observaciones, usuarioActual);
                     await _context.SaveChangesAsync();
-                    await transaction.CommitAsync();
                 });
 
                 var refreshed = await GetByIdAsync(detalle.PkidResguardoDetalle);
@@ -229,10 +226,8 @@ namespace EG.Business.Services.Patrimonio
                 var usuarioActual = _userContext.GetCurrentUserId();
                 var bien = await _context.Biens.FirstOrDefaultAsync(x => x.PkidBien == detalle.FkidBienAlma && x.Activo);
                 var resguardoOrigen = detalle.FkidResguardoAlma;
-                var executionStrategy = _context.Database.CreateExecutionStrategy();
-                await executionStrategy.ExecuteAsync(async () =>
+                await ExecuteTransactionAsync(async () =>
                 {
-                    await using var transaction = await _context.Database.BeginTransactionAsync();
                     detalle.Activo = false;
                     detalle.FechaLiberacion = DateTime.Now;
                     detalle.FechaModificacion = DateTime.Now;
@@ -248,9 +243,8 @@ namespace EG.Business.Services.Patrimonio
                         bien.UsuarioModificacion = usuarioActual;
                     }
 
-                    AddMovimiento(detalle.PkidResguardoDetalle, detalle.FkidBienAlma, resguardoOrigen, null, "LIBERACION", detalle.Observaciones, usuarioActual);
+                    AddMovimiento(detalle.PkidResguardoDetalle, detalle.FkidBienAlma, resguardoOrigen, null, "DEVOLUCION", detalle.Observaciones, usuarioActual);
                     await _context.SaveChangesAsync();
-                    await transaction.CommitAsync();
                 });
 
                 return new PagedResult<bool>
@@ -321,6 +315,31 @@ namespace EG.Business.Services.Patrimonio
             catch (Exception ex)
             {
                 return Failure<ResguardoDetalleResponse>($"Error al obtener detalles de resguardo: {ex.Message}");
+            }
+        }
+
+        private Task ExecuteTransactionAsync(Func<Task> action) =>
+            _context.Database.CurrentTransaction is not null
+                ? ExecuteTransactionCoreAsync(action)
+                : _context.Database.CreateExecutionStrategy().ExecuteAsync(() => ExecuteTransactionCoreAsync(action));
+
+        private async Task ExecuteTransactionCoreAsync(Func<Task> action)
+        {
+            var outer = _context.Database.CurrentTransaction;
+            await using var owned = outer is null ? await _context.Database.BeginTransactionAsync() : null;
+            var savepoint = "Resguardo" + Guid.NewGuid().ToString("N")[..16];
+            if (outer is not null) await outer.CreateSavepointAsync(savepoint);
+            try
+            {
+                await action();
+                if (owned is not null) await owned.CommitAsync();
+                else await outer!.ReleaseSavepointAsync(savepoint);
+            }
+            catch
+            {
+                if (owned is not null) await owned.RollbackAsync();
+                else await outer!.RollbackToSavepointAsync(savepoint);
+                throw;
             }
         }
 

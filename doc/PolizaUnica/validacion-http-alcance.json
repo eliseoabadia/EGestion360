@@ -1,0 +1,18 @@
+[
+  {
+    "empresa": 1,
+    "polizas": 5,
+    "polizasEnPagina": 2,
+    "movimientos": 24,
+    "movimientosEnPagina": 2,
+    "aprobado": true
+  },
+  {
+    "empresa": 2,
+    "polizas": 0,
+    "polizasEnPagina": 0,
+    "movimientos": 0,
+    "movimientosEnPagina": 0,
+    "aprobado": true
+  }
+]

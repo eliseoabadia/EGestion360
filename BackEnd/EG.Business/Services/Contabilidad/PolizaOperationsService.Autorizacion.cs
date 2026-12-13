@@ -15,8 +15,19 @@ public partial class PolizaOperationsService
     // whose company can be proven through their source document.
     public async Task<PagedResult<bool>> AutorizarAsync(int id)
     {
+        if (id <= 0)
+            return new() { Code = "VALIDATION", Message = "Selecciona una póliza válida." };
+        if (_userContext.TryGetCurrentEmpresaId() is not > 0)
+            return new() { Code = "VALIDATION", Message = "Selecciona una empresa válida antes de autorizar la póliza." };
+        if (_userContext.TryGetCurrentAnioPresupuestalId() is not > 0)
+            return new() { Code = "VALIDATION", Message = "Selecciona un ejercicio válido antes de autorizar la póliza." };
+        if (_userContext.TryGetCurrentUserId() is not > 0)
+            return new() { Code = "VALIDATION", Message = "No se pudo identificar al usuario que autoriza la póliza. Inicia sesión nuevamente." };
         try
         {
+            var general = await _context.Database.SqlQuery<int>(
+                $"SELECT FKIdPoliza_CONTA AS Value FROM CONTA.PolizaEtapa WHERE PolizaOrigenId={id}").SingleOrDefaultAsync();
+            if (general > 0) id = general;
             return _context.Database.CurrentTransaction != null
                 ? await AutorizarCoreAsync(id)
                 : await _context.Database.CreateExecutionStrategy().ExecuteAsync(() => AutorizarCoreAsync(id));
@@ -51,6 +62,23 @@ public partial class PolizaOperationsService
                     (x.ImporteDebe ?? 0m) < 0 || (x.ImporteHaber ?? 0m) < 0 ||
                     ((x.ImporteDebe ?? 0m) > 0) == ((x.ImporteHaber ?? 0m) > 0)))
                 return Fail("La póliza requiere movimientos válidos, con debe y haber iguales y mayores que cero.", "UNBALANCED");
+            // Dos etapas con diferencias opuestas pueden balancear la cabecera.
+            // Cada lote debe conservar por sí mismo su partida doble y trazabilidad.
+            var invalidStages = await _context.Database.SqlQuery<int>($"""
+                SELECT COUNT(*) AS Value FROM (
+                    SELECT M.FKIdPolizaEtapa_CONTA
+                    FROM CONTA.PolizaDetalle D
+                    LEFT JOIN CONTA.PolizaMovimientoEtapa M ON M.FKIdPolizaDetalle_CONTA=D.PKIdPolizaDetalle
+                    LEFT JOIN CONTA.PolizaEtapa E ON E.PKIdPolizaEtapa=M.FKIdPolizaEtapa_CONTA
+                    WHERE D.FKIdPoliza_CONTA={id} AND D.Activo=1
+                    GROUP BY M.FKIdPolizaEtapa_CONTA,E.FKIdPoliza_CONTA
+                    HAVING E.FKIdPoliza_CONTA IS NULL OR E.FKIdPoliza_CONTA<>{id}
+                        OR SUM(ISNULL(D.ImporteDebe,0)-ISNULL(D.ImporteHaber,0))<>0
+                ) V
+                WHERE EXISTS(SELECT 1 FROM CONTA.PolizaRequisicion R WHERE R.FKIdPoliza_CONTA={id})
+                """).SingleAsync();
+            if (invalidStages > 0)
+                return Fail("Cada etapa de la póliza general debe estar balanceada y todos sus movimientos deben tener una etapa de origen. Revisa los detalles antes de autorizar.", "UNBALANCED_STAGE");
             var now = DateTime.Now;
             await _context.Polizas.Where(x => x.PkidPoliza == id && x.Autorizado != true)
                 .ExecuteUpdateAsync(s => s.SetProperty(x => x.Autorizado, true)
@@ -67,7 +95,12 @@ public partial class PolizaOperationsService
 
     private async Task<PagedResult<PolizaResponse>> UpdateCoreAsync(int id, PolizaResponse response, int usuarioActual)
     {
+        var company = _userContext.TryGetCurrentEmpresaId();
+        if (company is not > 0)
+            return new() { Code = "VALIDATION", Message = "Selecciona una empresa válida antes de modificar la póliza." };
         await using var transaction = _context.Database.CurrentTransaction == null ? await _context.Database.BeginTransactionAsync() : null;
+        if ((await PolizaRequisicionScope.ForeignPolicyIdsAsync(_context, company)).Contains(id))
+            return new() { Code = "NOT_FOUND", Message = "La póliza no pertenece a la empresa activa." };
         var current = await _context.Polizas.FromSqlInterpolated($"SELECT * FROM CONTA.Poliza WITH (UPDLOCK,HOLDLOCK) WHERE PKIdPoliza={id}").AsNoTracking().SingleOrDefaultAsync();
         if (current == null) return new() { Code = "NOT_FOUND", Message = "La póliza no existe." };
         if (current.Autorizado == true || current.PermitirModificar == false || response.Autorizado != current.Autorizado)

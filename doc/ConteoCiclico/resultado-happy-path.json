@@ -1,0 +1,44 @@
+{
+  "rolTemporalRetirado": true,
+  "resguardo": {
+    "activo": true,
+    "historial": [
+      {
+        "movimiento": "ASIGNACION",
+        "bien": 19296,
+        "fecha": "2026-12-07T20:42:43"
+      }
+    ],
+    "totalBienes": 1,
+    "folio": "RES-2026-00004",
+    "id": 1003
+  },
+  "escaneo": {
+    "id": 2,
+    "bien": 14828,
+    "usuario": 38,
+    "conteo": 10,
+    "persona": 1081,
+    "codigo": "43-I150200014-10361"
+  },
+  "licencia": {
+    "serial": 1,
+    "venceMexico": "2026-12-16T19:10:26-06:00",
+    "modulo": "GRP.ALMA"
+  },
+  "plan": {
+    "proximaFecha": "2027-06-07",
+    "ultimaFecha": "2026-12-09"
+  },
+  "conteoHist": "Sin filas para conteo 10; consulta de lecturas usa registros originales",
+  "periodo": {
+    "id": 6,
+    "concluidos": 1,
+    "estado": "Cerrado",
+    "fechaCierre": "2026-12-09T19:13:04.987",
+    "diferencias": 0,
+    "totalArticulos": 1,
+    "codigo": "HP261208-CC01"
+  },
+  "verificacion": "API y consultas SQL de lectura; no se verifico visualmente en navegador"
+}

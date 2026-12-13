@@ -1,0 +1,42 @@
+[
+  {
+    "caso": "ID cero",
+    "empresa": 1,
+    "ejercicio": 2026,
+    "estadoHttp": 400,
+    "codigo": "VALIDATION",
+    "aprobado": true
+  },
+  {
+    "caso": "ID negativo",
+    "empresa": 1,
+    "ejercicio": 2026,
+    "estadoHttp": 400,
+    "codigo": "VALIDATION",
+    "aprobado": true
+  },
+  {
+    "caso": "Póliza inexistente",
+    "empresa": 1,
+    "ejercicio": 2026,
+    "estadoHttp": 400,
+    "codigo": "NOT_FOUND",
+    "aprobado": true
+  },
+  {
+    "caso": "Folio histórico de otra empresa",
+    "empresa": 2,
+    "ejercicio": 2026,
+    "estadoHttp": 400,
+    "codigo": "NOT_FOUND",
+    "aprobado": true
+  },
+  {
+    "caso": "Ejercicio distinto",
+    "empresa": 1,
+    "ejercicio": 2025,
+    "estadoHttp": 400,
+    "codigo": "NOT_FOUND",
+    "aprobado": true
+  }
+]

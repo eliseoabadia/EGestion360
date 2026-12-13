@@ -1,0 +1,13 @@
+{
+  "folio": "PG-2026-3010",
+  "paginas": 11,
+  "movimientos": 24,
+  "importesPorMovimientoVerificados": 24,
+  "reversas": 12,
+  "renglonesDocumentalesVerificados": 9,
+  "debe": "1040.0",
+  "haber": "1040.0",
+  "ordenCronologico": "PASS",
+  "renglonesInactivos": 0,
+  "resultado": "PASS"
+}

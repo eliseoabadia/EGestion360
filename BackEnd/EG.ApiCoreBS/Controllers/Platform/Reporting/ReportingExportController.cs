@@ -43,7 +43,9 @@ public sealed class ReportingExportController : ControllerBase
         }
 
         var enrichedReport = AddRequestContextParameters(report);
-        var document = _reportProvider.GetReport(enrichedReport, null!);
+        using var document = _reportProvider is IAsyncReportProvider asyncProvider
+            ? await asyncProvider.GetReportAsync(enrichedReport, HttpContext.RequestAborted)
+            : _reportProvider.GetReport(enrichedReport, null!);
         using var stream = new MemoryStream();
         document.CreateDocument();
         document.ExportToPdf(stream);

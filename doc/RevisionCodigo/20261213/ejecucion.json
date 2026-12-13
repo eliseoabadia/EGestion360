@@ -1,0 +1,117 @@
+{
+  "estado": "Aplicado y validado en desarrollo",
+  "alcance": "M01-M12 del plan, Nómina al final",
+  "multi_requisicion": "M11 conserva rechazo existente, sin inventar reparto",
+  "nomina": {
+    "fecha": "2026-12-13",
+    "resultado": "PASS",
+    "entorno": "GestionEmpresarial desarrollo",
+    "conexion": "sqlcmd con Encrypt y TrustServerCertificate",
+    "integracionModalidades": {
+      "Usuario": {
+        "personas": 1,
+        "usuarios": 1,
+        "cuentas": 1,
+        "empleados": 0
+      },
+      "UsuarioNomina": {
+        "personas": 1,
+        "usuarios": 1,
+        "cuentas": 1,
+        "empleados": 1
+      },
+      "Nomina": {
+        "personas": 1,
+        "usuarios": 0,
+        "cuentas": 0,
+        "empleados": 1
+      }
+    },
+    "validacionSql": {
+      "casos": 20,
+      "validos": 4,
+      "rechazosControlados": 16,
+      "erroresAdicionalesSinTransaccion": 2,
+      "todosAprobados": true
+    },
+    "pruebasDotNet": {
+      "aprobadas": 28,
+      "fallidas": 0,
+      "omitidas": 0,
+      "alcance": "Validacion contrato y controller; controller usa servicio simulado"
+    },
+    "integridadFinal": {
+      "personas": 17,
+      "usuarios": 16,
+      "cuentas": 16,
+      "registrosTemporalesRevertidos": true,
+      "hashProcedimiento": "7BA0F64121346AFE3E1381DF0660773F5A92A59C5E5C1DF815B329168ECBB707",
+      "hashConservado": true
+    },
+    "limites": "Pruebas SQL reales con rollback; no alta por HTTP, inicio de sesion ni prueba visual. Sin reactivacion de personas, cambios de permisos o aplicacion DDL.",
+    "evidencias": [
+      "nomina-validacion.txt",
+      "nomina-integracion.txt",
+      "nomina-integridad-final.txt",
+      "nomina-pruebas-contrato-controller.txt"
+    ]
+  },
+  "integridad_sql": "PASS final",
+  "dependencias": {
+    "Microsoft.Bcl.Cryptography": "10.0.16",
+    "Microsoft.Extensions.Validation": "10.0.16",
+    "referencias": [
+      "https://github.com/advisories/GHSA-jhxf-6qff-p2jg",
+      "https://github.com/advisories/GHSA-rqwp-67g9-2w53"
+    ]
+  },
+  "integracionFinal": {
+    "casos": 116,
+    "aprobados": 116,
+    "fallidos": 0,
+    "omitidos": 0
+  },
+  "totalDotNetDirigidas": 144,
+  "compilacion": {
+    "API": "Release: 0 errores y 0 advertencias",
+    "Frontend": "Release: 0 errores y 0 advertencias"
+  },
+  "informe": "CIERRE.md",
+  "manual": "MANUAL.md",
+  "planesAplicados": {
+    "M01": "Permisos por acción",
+    "M02": "Remanente atómico y revalidado",
+    "M03": "Pruebas históricas compatibles",
+    "M04": "Repositorio transaccional y modelos separados; extracción acotada",
+    "M05": "Subconsulta de pertenencia SQL",
+    "M06": "Exportación async y cancelación EF",
+    "M07": "Proyección legible y una consulta al diccionario por detalle",
+    "M08": "Codebehind, fallos/respuestas tardías, resumen adaptable y navegador",
+    "M09": "Generador solo Development",
+    "M10": "Conteo/resguardo positivo, negativo, histórico y rollback",
+    "M11": "Rechazo conservado; reparto automático sin regla funcional no implementado",
+    "M12": "Tres modalidades y errores controlados probados al final"
+  },
+  "limites": [
+    "No suite completa del repositorio",
+    "No publicación IIS ni certificación producción",
+    "No prueba de dispositivo/UI del escáner",
+    "Nómina sin alta HTTP/login visual",
+    "Sin benchmark de rendimiento",
+    "Actor real sin permiso no probado por HTTP"
+  ],
+  "pdf": {
+    "folio": "PG-2026-3010",
+    "paginas": 11,
+    "movimientos": 24,
+    "importesPorMovimientoVerificados": 24,
+    "reversas": 12,
+    "renglonesDocumentalesVerificados": 9,
+    "debe": "1040.0",
+    "haber": "1040.0",
+    "ordenCronologico": "PASS",
+    "renglonesInactivos": 0,
+    "resultado": "PASS",
+    "sha256": "81D9B5456223ADD690CF9C3F6A15ABC64E6FB996F56E8BDC5CE53475F96FF474"
+  }
+}

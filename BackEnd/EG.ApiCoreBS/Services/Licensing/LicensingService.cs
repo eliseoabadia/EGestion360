@@ -138,6 +138,14 @@ public sealed class LicensingService : ILicensingService
 
             var previousModules = await LoadCurrentModuleCodesAsync(protectedState.Serial, cancellationToken);
 
+            var usedLicenseId = await _context.Database.SqlQuery<int>($"""
+                SELECT COUNT(*) AS Value FROM LIC.LicenciaImportada WITH(UPDLOCK,HOLDLOCK)
+                WHERE LicenciaId={verification.Payload.LicenseId}
+                """).SingleAsync(cancellationToken);
+            if (usedLicenseId > 0)
+                throw new LicenseOperationException("LIC_LICENSE_ID_REUSED",
+                    "El identificador de esta emisión ya fue utilizado. Solicite una nueva emisión de licencia.");
+
             await ExecuteAsync(
                 """
                 UPDATE [LIC].[LicenciaImportada]

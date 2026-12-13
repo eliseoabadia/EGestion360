@@ -1,4 +1,4 @@
-﻿using EG.Business.Interfaces;
+using EG.Business.Interfaces;
 
 using EG.Business.Services.Adquisicion;
 using EG.Business.Services;
@@ -43,13 +43,26 @@ namespace EG.Business.Services.Contabilidad
 
         public override async Task<PagedResult<PolizaResponse>> GetAllAsync()
         {
-            var result = await base.GetAllAsync();
+            var foreign = PolizaRequisicionScope.ForeignPolicyIdsQuery(_context, _userContext.TryGetCurrentEmpresaId());
+            var items = (await _serviceView.GetQueryWithIncludes(x => !foreign.Contains(x.PkidPoliza)).ToListAsync()).Adapt<List<PolizaResponse>>();
+            var result = new PagedResult<PolizaResponse> { Success=true,Code="SUCCESS",Items=items,TotalCount=items.Count,Message="Pólizas obtenidas correctamente." };
             await PopulateFirmaStateAsync(result.Items);
             return result;
         }
 
         public override async Task<PagedResult<PolizaResponse>> GetByIdAsync(int id)
         {
+            if (id <= 0)
+                return new() { Code = "VALIDATION", Message = "Selecciona una póliza válida." };
+            var company = _userContext.TryGetCurrentEmpresaId();
+            if (company is not > 0)
+                return new() { Code = "VALIDATION", Message = "Selecciona una empresa válida para consultar la póliza." };
+            var general = await _context.Database.SqlQuery<int>(
+                $"SELECT FKIdPoliza_CONTA AS Value FROM CONTA.PolizaEtapa WHERE PolizaOrigenId={id}").SingleOrDefaultAsync();
+            if (general > 0) id = general;
+            if (await _context.Database.SqlQuery<int>(
+                    $"SELECT COUNT(*) AS Value FROM CONTA.PolizaRequisicion WHERE FKIdPoliza_CONTA={id} AND FKIdEmpresa_SIS<>{company}").SingleAsync() > 0)
+                return new() { Code = "NOT_FOUND", Message = "La póliza no pertenece a la empresa activa." };
             var result = await base.GetByIdAsync(id);
             if (result.Success && result.Data != null)
             {
@@ -61,7 +74,8 @@ namespace EG.Business.Services.Contabilidad
 
         public override async Task<PagedResult<PolizaResponse>> GetAllPaginadoAsync(PagedRequest request)
         {
-            var result = await base.GetAllPaginadoAsync(request);
+            var foreign = PolizaRequisicionScope.ForeignPolicyIdsQuery(_context, _userContext.TryGetCurrentEmpresaId());
+            var result = await _serviceView.GetAllPaginadoAsync(request, x => !foreign.Contains(x.PkidPoliza));
             await PopulateFirmaStateAsync(result.Items);
             return result;
         }
@@ -106,9 +120,14 @@ namespace EG.Business.Services.Contabilidad
 
         private async Task<PagedResult<bool>> DeleteCoreAsync(int id, int usuarioActual)
         {
+            var company = _userContext.TryGetCurrentEmpresaId();
+            if (company is not > 0)
+                return new() { Code = "VALIDATION", Message = "Selecciona una empresa válida antes de eliminar la póliza." };
             await using var transaction = _context.Database.CurrentTransaction == null ? await _context.Database.BeginTransactionAsync() : null;
             try
             {
+                if ((await PolizaRequisicionScope.ForeignPolicyIdsAsync(_context, company)).Contains(id))
+                    return new() { Code = "NOT_FOUND", Message = "La póliza no pertenece a la empresa activa." };
                 var poliza = await _context.Polizas.FromSqlInterpolated($"SELECT * FROM CONTA.Poliza WITH (UPDLOCK,HOLDLOCK) WHERE PKIdPoliza={id}")
                     .Include(x => x.PolizaDetalles)
                     .FirstOrDefaultAsync(x => x.PkidPoliza == id && x.Activo);

@@ -1,0 +1,30 @@
+Restriccion|Esquema|Tabla|Columna
+-----------|-------|-----|-------
+FK_Bajas_Poliza|ALMA|Bajas|FKIdPoliza_CONTA
+FK_SolicitudSalida_Poliza_CONTA|ALMA|SolicitudSalida|FKIdPoliza_CONTA
+FK_PolizaDetalle_Poliza|CONTA|PolizaDetalle|FKIdPoliza_CONTA
+FK_OrdenCompra_Poliza|ORCO|OrdenCompra|FKIdPoliza_CONTA
+FK_Cheque_Poliza|PRES|Cheque|FKIdPoliza_CONTA
+FK_CLC_Poliza|PRES|CLC|FKIdPoliza_CONTA
+FK_Contrato_Poliza|PRES|Contrato|FKIdPoliza_CONTA
+FK_Contrato_PolizaLiberacion|PRES|Contrato|FKIdPolizaLiberacion_CONTA
+FK_EgresoAutorizado_Poliza|PRES|EgresoAutorizado|FKIdPoliza_CONTA
+FK_Factura_Poliza|PRES|Factura|FKIdPoliza_CONTA
+FK_IngreAdecuacion_Poliza|PRES|IngreAdecuacion|FKIdPoliza_CONTA
+FK_IngresoAutorizado_Poliza|PRES|IngresoAutorizado|FKIdPoliza_CONTA
+FK_RegresoChequeSuficienciaPoliza_Original|PRES|RegresoChequeSuficienciaPoliza|FKIdPolizaOriginal_CONTA
+FK_RegresoChequeSuficienciaPoliza_Reversion|PRES|RegresoChequeSuficienciaPoliza|FKIdPolizaReversion_CONTA
+PKIdPoliza|ClavePoliza|FechaPoliza|Detalles
+----------|-----------|-----------|--------
+6044|CP3014|2026-12-07 20:25:30.070|2
+6045|EP4015|2026-12-07 00:00:00.000|2
+6047|DEV-20261207-78b5f96adec54e8d9|2026-12-07 00:00:00.000|2
+6048|EJE-20261207-bd6fcb1739ce429ab|2026-12-07 00:00:00.000|2
+6049|PAG-20261207-be1241400a3040839|2026-12-07 00:00:00.000|2
+6055|LR3014|2026-12-07 21:34:04.377|2
+7060|14|2026-12-07 20:25:30.070|2
+7061|16|2026-12-07 00:00:00.000|2
+7062|15|2026-12-07 00:00:00.000|2
+7063|16|2026-12-07 00:00:00.000|2
+7064|17|2026-12-07 00:00:00.000|2
+7065|18|2026-12-07 21:34:04.377|2

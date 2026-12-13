@@ -1,0 +1,366 @@
+{
+  "fecha": "2026-12-12",
+  "entorno": "GestionEmpresarial desarrollo",
+  "pruebasDirigidas": 58,
+  "fallidas": 0,
+  "rechazosReversa": [
+    {
+      "caso": "invalid-id",
+      "codigo": 51000,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "invalid-user",
+      "codigo": 51000,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "short-reason",
+      "codigo": 51001,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "foreign-company",
+      "codigo": 51002,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "inactive-payment",
+      "codigo": 51002,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "unapproved-payment",
+      "codigo": 51002,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "inactive-request",
+      "codigo": 51015,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "missing-chain",
+      "codigo": 51003,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "multiple-orders",
+      "codigo": 51014,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "shared-payment",
+      "codigo": 51005,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "shared-clc",
+      "codigo": 51006,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "shared-contract",
+      "codigo": 2601,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "shared-authorization",
+      "codigo": 51008,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "closed-stock",
+      "codigo": 51015,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "no-movements",
+      "codigo": 51009,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "unbalanced-stage",
+      "codigo": 51010,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "missing-year",
+      "codigo": 51012,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "assigned-asset",
+      "codigo": 51016,
+      "resultado": "PASS"
+    },
+    {
+      "caso": "signature-pending",
+      "codigo": 51116,
+      "resultado": "PASS"
+    }
+  ],
+  "importesYReferencias": [
+    "Debe negativo",
+    "Haber negativo",
+    "Sin importe",
+    "Debe y haber simultáneos",
+    "Sin póliza",
+    "Póliza inexistente",
+    "Sin cuenta",
+    "Cuenta inexistente",
+    "Tipo de movimiento inexistente"
+  ],
+  "otrosControles": [
+    "Consolidación sin transacción",
+    "Empresa ajena",
+    "Póliza compartida entre requisiciones",
+    "Etapas con diferencias compensadas",
+    "Movimiento sin origen",
+    "Edición y baja de póliza protegida",
+    "Autorización concurrente",
+    "Surtido incompleto",
+    "Firma en curso",
+    "Fecha y referencia de cobro inválidas",
+    "Reintentos de cobro, recepción, baja y reversa"
+  ],
+  "observaciones": [
+    "El contrato duplicado es rechazado por el índice único antes de alcanzar la protección redundante de la reversa.",
+    "La baja directa de requisición avanzada es rechazada por su trigger antes de dejar un origen inactivo."
+  ],
+  "httpReporte": [
+    {
+      "caso": "Sin autenticación",
+      "esperado": 401,
+      "obtenido": 401,
+      "aprobado": true
+    },
+    {
+      "caso": "Reporte desconocido",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "Reporte vacío",
+      "esperado": 400,
+      "obtenido": 400,
+      "aprobado": true
+    },
+    {
+      "caso": "Identificador inválido",
+      "esperado": 400,
+      "obtenido": 400,
+      "aprobado": true
+    },
+    {
+      "caso": "Póliza inexistente",
+      "esperado": 409,
+      "obtenido": 409,
+      "aprobado": true
+    },
+    {
+      "caso": "Póliza de otra empresa",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    }
+  ],
+  "integridad": "74 movimientos originales, 5 pólizas generales, 32 etapas; pruebas con rollback sin documentos temporales",
+  "httpLicencia": [
+    {
+      "caso": "Licencia vacía",
+      "estadoHttp": 400,
+      "codigo": "LIC_FILE_EMPTY",
+      "aprobado": true
+    },
+    {
+      "caso": "Formato o firma inválidos",
+      "estadoHttp": 400,
+      "codigo": "LIC_FORMAT_INVALID",
+      "aprobado": true
+    },
+    {
+      "caso": "Repetición de serial aceptado",
+      "estadoHttp": 400,
+      "codigo": "LIC_SERIAL_INVALID",
+      "aprobado": true
+    },
+    {
+      "caso": "Identificador de emisión reutilizado",
+      "estadoHttp": 400,
+      "codigo": "LIC_LICENSE_ID_REUSED",
+      "aprobado": true
+    }
+  ],
+  "alcanceEmpresaPolizasGenerales": {
+    "resultado": "PASS",
+    "casos": [
+      "Listado de cabeceras de otra empresa excluido",
+      "Detalle individual de otra empresa no encontrado",
+      "Filtros del cliente no permiten solicitar IDs ajenos",
+      "Conteo y paginacion de la empresa propietaria conservados",
+      "Empresa ausente no entrega registros en listados y detalles"
+    ],
+    "http": "validacion-http-alcance.json"
+  },
+  "httpConsultaIndividual": [
+    {
+      "caso": "Póliza cero",
+      "empresa": 1,
+      "estadoHttp": 400,
+      "codigo": "VALIDATION",
+      "poliza": null,
+      "aprobado": true
+    },
+    {
+      "caso": "Póliza negativa",
+      "empresa": 1,
+      "estadoHttp": 400,
+      "codigo": "VALIDATION",
+      "poliza": null,
+      "aprobado": true
+    },
+    {
+      "caso": "Movimiento cero",
+      "empresa": 1,
+      "estadoHttp": 400,
+      "codigo": "VALIDATION",
+      "poliza": null,
+      "aprobado": true
+    },
+    {
+      "caso": "Movimiento negativo",
+      "empresa": 1,
+      "estadoHttp": 400,
+      "codigo": "VALIDATION",
+      "poliza": null,
+      "aprobado": true
+    },
+    {
+      "caso": "Folio histórico propio",
+      "empresa": 1,
+      "estadoHttp": 200,
+      "codigo": "SUCCESS",
+      "poliza": 11051,
+      "aprobado": true
+    },
+    {
+      "caso": "Folio histórico ajeno",
+      "empresa": 2,
+      "estadoHttp": 404,
+      "codigo": "NOT_FOUND",
+      "poliza": null,
+      "aprobado": true
+    },
+    {
+      "caso": "Póliza inexistente",
+      "empresa": 1,
+      "estadoHttp": 404,
+      "codigo": "NOT_FOUND",
+      "poliza": null,
+      "aprobado": true
+    }
+  ],
+  "consultaSinEmpresa": "VALIDATION sin excepcion: cabecera y movimiento; comprobado con el servicio real en la prueba SQL dirigida.",
+  "httpAutorizacion": [
+    {
+      "caso": "ID cero",
+      "empresa": 1,
+      "ejercicio": 2026,
+      "estadoHttp": 400,
+      "codigo": "VALIDATION",
+      "aprobado": true
+    },
+    {
+      "caso": "ID negativo",
+      "empresa": 1,
+      "ejercicio": 2026,
+      "estadoHttp": 400,
+      "codigo": "VALIDATION",
+      "aprobado": true
+    },
+    {
+      "caso": "Póliza inexistente",
+      "empresa": 1,
+      "ejercicio": 2026,
+      "estadoHttp": 400,
+      "codigo": "NOT_FOUND",
+      "aprobado": true
+    },
+    {
+      "caso": "Folio histórico de otra empresa",
+      "empresa": 2,
+      "ejercicio": 2026,
+      "estadoHttp": 400,
+      "codigo": "NOT_FOUND",
+      "aprobado": true
+    },
+    {
+      "caso": "Ejercicio distinto",
+      "empresa": 1,
+      "ejercicio": 2025,
+      "estadoHttp": 400,
+      "codigo": "NOT_FOUND",
+      "aprobado": true
+    }
+  ],
+  "autorizacionContexto": {
+    "resultado": "PASS",
+    "contextosInvalidos": 9,
+    "idsInvalidos": 2,
+    "sinCambiosPersistidos": true,
+    "folioHistoricoYReintento": "PASS: misma cabecera, misma fecha de autorizacion, mismos movimientos"
+  },
+  "operacionesManuales": {
+    "resultado": "PASS",
+    "acciones": 6,
+    "escenariosEmpresa": 3,
+    "intentosYReintentos": 36,
+    "respuestas": {
+      "propietaria": "LOCKED",
+      "ajena": "NOT_FOUND",
+      "sinEmpresa": "VALIDATION"
+    },
+    "comparacionCompletaSinCambios": [
+      "Poliza",
+      "PolizaDetalle",
+      "PolizaEtapa",
+      "PolizaMovimientoEtapa"
+    ],
+    "rollback": true
+  },
+  "impresionCronologiaEInactivos": {
+    "resultado": "PASS",
+    "fechaContablePrevaleceSobreId": true,
+    "todosLosRenglonesVisibles": true,
+    "inactivosFueraDeTotales": true,
+    "reversasConReferenciaOriginal": true,
+    "prueba": "PolizaHistoryRenderingTests.PrintedHistoryUsesAccountingDatesAndKeepsInactiveLinesOutsideTotals"
+  },
+  "polizaSinMovimientos": {
+    "resultado": "PASS",
+    "casosConstruidos": 2,
+    "casoRealConTresCotizaciones": true,
+    "sinPrimeraPaginaVacia": true,
+    "sinTotalesContables": true,
+    "documentosPreservados": true,
+    "datosPruebaRevertidos": true,
+    "evidencia": "validacion-pdf-inicial.json"
+  },
+  "compromisoConcurrente": {
+    "resultado": "PASS",
+    "conexiones": 2,
+    "copiaLocalDesactualizada": true,
+    "esperaDeBloqueoVerificada": true,
+    "codigo": "LOCKED",
+    "sinNuevasCabecerasMovimientosNiEtapas": true,
+    "rollback": true
+  },
+  "reintentosCompromisoYRemanente": {
+    "resultado": "PASS",
+    "movimientosSinDuplicados": true,
+    "auditoriaDelRemanenteConservada": true,
+    "flujoHastaReversaCompleta": true
+  }
+}

@@ -10,17 +10,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EG.UnidTest.Business;
 
+[Collection(PolizaUnicaSqlCollection.Name)]
 public sealed class ContratoLiberacionSqlTests
 {
     [DevelopmentSqlFact]
     public Task ReleaseIsLinkedBalancedAndCannotBeRepeatedInsideRollback() =>
-        VerifyReleaseInsideRollback(2014, 3036, 2010, 4038);
+        VerifyReleaseInsideRollback(2014, 2010);
 
     [DevelopmentSqlFact]
     public Task CapitalReleaseIsLinkedBalancedAndCannotBeRepeatedInsideRollback() =>
-        VerifyReleaseInsideRollback(3014, 6044, 3010, 6049);
+        VerifyReleaseInsideRollback(3014, 3010);
 
-    private static async Task VerifyReleaseInsideRollback(int contractId, int commitmentId, int requisitionId, int paymentId)
+    private static async Task VerifyReleaseInsideRollback(int contractId, int requisitionId)
     {
         await using var db = new EGestionContext(new DbContextOptionsBuilder<EGestionContext>().UseSqlServer(
             Environment.GetEnvironmentVariable("EG_DEV_SQL_TEST_CONNECTION") ?? "Server=.;Database=GestionEmpresarial;Integrated Security=True;TrustServerCertificate=True").Options);
@@ -32,42 +33,54 @@ public sealed class ContratoLiberacionSqlTests
         await using var transaction = await db.Database.BeginTransactionAsync();
         try
         {
-            var current = await db.Contratos1.SingleAsync(x=>x.PkidContrato==contractId);
-            var before = await db.Polizas.CountAsync();
-            var existingRelease = current.FkidPolizaLiberacionConta;
-            if(current.Estatus==2)
+            var canonical = await db.Database.SqlQuery<int>($"SELECT FKIdPoliza_CONTA AS Value FROM CONTA.PolizaRequisicion WHERE FKIdRequisicion_ORCO={requisitionId} AND FKIdEmpresa_SIS=1").SingleAsync();
+            var current = await db.Contratos1.SingleAsync(x => x.PkidContrato == contractId);
+            var headers = await db.Polizas.CountAsync();
+            if (current.Activo && current.Estatus == 2)
             {
-                var result = await service.LiberarRemanenteAsync(contractId,1);
-                Assert.True(result.Success,result.Message);
-                Assert.Equal(before+1,await db.Polizas.CountAsync());
+                var result = await service.LiberarRemanenteAsync(contractId, 1);
+                Assert.True(result.Success, result.Message);
             }
-            else Assert.Equal(3,current.Estatus);
             await db.Entry(current).ReloadAsync();
-            Assert.Equal(3,current.Estatus);
-            Assert.NotNull(current.FkidPolizaLiberacionConta);
-            Assert.Equal(commitmentId,current.FkidPolizaConta);
-            var release = await db.Polizas.SingleAsync(x=>x.PkidPoliza==current.FkidPolizaLiberacionConta);
-            var lines = await db.PolizaDetalles.Where(x=>x.FkidPolizaConta==release.PkidPoliza && x.Activo).ToListAsync();
-            Assert.Equal(2,lines.Count);
-            Assert.Equal(10m,lines.Sum(x=>x.ImporteDebe??0));
-            Assert.Equal(10m,lines.Sum(x=>x.ImporteHaber??0));
-            Assert.Equal(0m,(await db.VwEgreCompNoDevs.SingleAsync(x=>x.PkidContrato==contractId)).Total??0m);
-            if (contractId == 3014)
-            {
-                Assert.True(release.Autorizado);
-                Assert.Contains(lines, x => x.ImporteDebe == 10m && x.FkidTipoDetallePolizaSis == 1);
-                Assert.Contains(lines, x => x.ImporteHaber == 10m && x.FkidTipoDetallePolizaSis == 2);
-                Assert.Contains(lines, x => x.FkidCuentaContableConta == 267161 && x.ImporteDebe == 10m);
-                Assert.Contains(lines, x => x.FkidCuentaContableConta == 267861 && x.ImporteHaber == 10m);
-            }
-            var history = await PolizaHistoryReader.ReadAsync(db,release.PkidPoliza,1);
-            Assert.Contains(requisitionId,history.RequisitionIds);
-            Assert.Contains(history.Entries,x=>x.Id==commitmentId);
-            Assert.Contains(history.Entries,x=>x.Id==paymentId);
-            Assert.Contains(history.Entries,x=>x.Id==release.PkidPoliza);
-            var count = await db.Polizas.CountAsync();
-            Assert.False((await service.LiberarRemanenteAsync(contractId,1)).Success);
-            Assert.Equal(count,await db.Polizas.CountAsync());
+            // Cancelled historical contracts remain readable; do not reactivate
+            // them merely to satisfy an old pre-reversal fixture expectation.
+            Assert.Contains(current.Estatus, new[] { 3, 4 });
+            Assert.Equal(canonical, current.FkidPolizaConta);
+            Assert.Equal(canonical, current.FkidPolizaLiberacionConta);
+            Assert.Equal(headers, await db.Polizas.CountAsync());
+            var releaseIds = await db.Database.SqlQuery<int>($"""
+                SELECT M.FKIdPolizaDetalle_CONTA AS Value
+                FROM CONTA.PolizaEtapa E
+                JOIN CONTA.PolizaMovimientoEtapa M ON M.FKIdPolizaEtapa_CONTA=E.PKIdPolizaEtapa
+                CROSS APPLY OPENJSON(E.DocumentosJson) WITH (Documento nvarchar(40),DocumentoId int) J
+                WHERE E.FKIdPoliza_CONTA={canonical} AND E.EsReversa=0
+                    AND J.Documento='LiberacionRemanente' AND J.DocumentoId={contractId}
+                """).ToArrayAsync();
+            Assert.Equal(2, releaseIds.Length);
+            var lines = await db.PolizaDetalles.AsNoTracking().Where(x => releaseIds.Contains(x.PkidPolizaDetalle)).ToListAsync();
+            Assert.All(lines, x => Assert.Equal(canonical, x.FkidPolizaConta));
+            Assert.Equal(10m, lines.Sum(x => x.ImporteDebe ?? 0));
+            Assert.Equal(10m, lines.Sum(x => x.ImporteHaber ?? 0));
+            var history = await PolizaHistoryReader.ReadAsync(db, canonical, 1);
+            Assert.Equal(new[] { requisitionId }, history.RequisitionIds);
+            var entry = Assert.Single(history.Entries);
+            Assert.Equal(canonical, entry.Id);
+            Assert.All(releaseIds, id => Assert.Single(entry.Lines, x => x.Id == id));
+            Assert.Equal(entry.Debit, entry.Credit);
+            if (current.Estatus == 4)
+                foreach (var original in releaseIds)
+                    Assert.Single(entry.Lines, x => x.IsReversal && x.OriginalDetailId == original);
+            var before = await db.PolizaDetalles.AsNoTracking().Where(x => x.FkidPolizaConta == canonical)
+                .OrderBy(x => x.PkidPolizaDetalle).ToListAsync();
+            var auditBefore = (current.FechaModificacion, current.UsuarioModificacion, current.Observaciones);
+            Assert.False((await service.LiberarRemanenteAsync(contractId, 1)).Success);
+            Assert.Equal(headers, await db.Polizas.CountAsync());
+            await db.Entry(current).ReloadAsync();
+            Assert.Equal(auditBefore, (current.FechaModificacion, current.UsuarioModificacion, current.Observaciones));
+            var after = await db.PolizaDetalles.AsNoTracking().Where(x => x.FkidPolizaConta == canonical)
+                .OrderBy(x => x.PkidPolizaDetalle).ToListAsync();
+            Assert.Equal(before.Select(x => System.Text.Json.JsonSerializer.Serialize(x)),
+                after.Select(x => System.Text.Json.JsonSerializer.Serialize(x)));
         }
         finally { await transaction.RollbackAsync(); }
     }

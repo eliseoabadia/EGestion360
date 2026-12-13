@@ -1,4 +1,4 @@
-﻿using EG.ApiCoreBS.Services;
+using EG.ApiCoreBS.Services;
 using EG.ApiCoreBS.Services.Catalogos.ClavePrograma;
 using EG.ApiCoreBS.Services.Configuracion.Catalogo.Almacen;
 using EG.ApiCoreBS.Services.Configuracion.Catalogo.Tesoreria;
@@ -129,6 +129,7 @@ namespace EG.ApiCoreBS.Extensions
             services.AddScoped<IRhIncidenciaQueries, RhIncidenciaQueries>();
             services.AddScoped<INominaRhIncidenciaListadoAppService, NominaRhIncidenciaListadoAppService>();
             services.AddScoped<IMatrizConversionReferences, MatrizConversionReferences>();
+            services.AddScoped<IContratoRemanenteQueries, ContratoRemanenteQueries>();
             services.AddScoped<IMatrizConversionValidationService, EG.Application.Services.Contabilidad.MatrizConversionValidationService>();
             services.AddScoped<EG.Business.Interfaces.IUsuarioAreaOperations, EG.Business.Services.General.UsuarioAreaOperationsService>();
             services.AddScoped<IUsuarioAreaAppService, UsuarioAreaAppService>();

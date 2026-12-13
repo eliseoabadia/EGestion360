@@ -23,6 +23,7 @@ namespace EG.ApiCoreBS.Controllers.Contabilidad
         }
 
         [HttpGet]
+        [Authorize(Policy = "Contabilidad|Polizas|view")]
         public async Task<ActionResult<PagedResult<PolizaDetalleResponse>>> GetAll()
         {
             var result = await _service.GetAllAsync();
@@ -30,13 +31,16 @@ namespace EG.ApiCoreBS.Controllers.Contabilidad
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = "Contabilidad|Polizas|view")]
         public async Task<ActionResult<PagedResult<PolizaDetalleResponse>>> GetById(int id)
         {
             var result = await _service.GetByIdAsync(id);
-            return result.Success ? Ok(result) : NotFound(result);
+            return result.Success ? Ok(result)
+                : result.Code == "NOT_FOUND" ? NotFound(result) : BadRequest(result);
         }
 
         [HttpPost]
+        [Authorize(Policy = "Contabilidad|Polizas|new")]
         public async Task<ActionResult<PagedResult<PolizaDetalleResponse>>> Create([FromBody] PolizaDetalleResponse response)
         {
             var result = await _service.CreateAsync(response, _userContext.GetCurrentUserId());
@@ -49,6 +53,7 @@ namespace EG.ApiCoreBS.Controllers.Contabilidad
         }
 
         [HttpPut("{id}")]
+        [Authorize(Policy = "Contabilidad|Polizas|update")]
         public async Task<ActionResult<PagedResult<PolizaDetalleResponse>>> Update(int id, [FromBody] PolizaDetalleResponse response)
         {
             var result = await _service.UpdateAsync(id, response, _userContext.GetCurrentUserId());
@@ -61,6 +66,7 @@ namespace EG.ApiCoreBS.Controllers.Contabilidad
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = "Contabilidad|Polizas|delete")]
         public async Task<ActionResult<PagedResult<bool>>> Delete(int id)
         {
             var result = await _service.DeleteAsync(id, _userContext.GetCurrentUserId());
@@ -73,6 +79,7 @@ namespace EG.ApiCoreBS.Controllers.Contabilidad
         }
 
         [HttpPost("GetAllPaginado")]
+        [Authorize(Policy = "Contabilidad|Polizas|view")]
         public async Task<ActionResult<PagedResult<PolizaDetalleResponse>>> GetAllPaginado([FromBody] PagedRequest request)
         {
             var result = await _service.GetAllPaginadoAsync(request);
@@ -80,6 +87,7 @@ namespace EG.ApiCoreBS.Controllers.Contabilidad
         }
 
         [HttpPost("buscar")]
+        [Authorize(Policy = "Contabilidad|Polizas|view")]
         public async Task<ActionResult<PagedResult<PolizaDetalleResponse>>> Buscar([FromBody] BusquedaRequest request)
         {
             var pagedRequest = new PagedRequest

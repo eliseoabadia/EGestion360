@@ -1,10 +1,11 @@
 using EG.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+EG.Builder.Commons.DevelopmentToolGuard.EnsureAllowed(builder.Environment.EnvironmentName);
 
 
 
-var environmentName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Development";
+var environmentName = builder.Environment.EnvironmentName;
 
 var configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)

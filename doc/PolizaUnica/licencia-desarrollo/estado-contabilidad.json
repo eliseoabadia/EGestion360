@@ -1,0 +1,13 @@
+{
+  "Code": "GRP.CONTA",
+  "Name": "Contabilidad",
+  "Group": "GRP",
+  "Contracted": true,
+  "ActiveLocally": true,
+  "Effective": true,
+  "StateCode": "LIC_ALLOWED",
+  "Message": "Módulo autorizado.",
+  "StartsAtUtc": "2026-12-09T19:05:26.7192582-06:00",
+  "EndsAtUtc": "2026-12-16T19:10:26.7192582-06:00",
+  "RemainingDays": 5
+}

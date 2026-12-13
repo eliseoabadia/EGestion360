@@ -10,6 +10,7 @@ using System.Drawing.Imaging;
 
 namespace EG.UnidTest.Business;
 
+[Collection(PolizaUnicaSqlCollection.Name)]
 public sealed class PolizaHistorySqlTests
 {
     private static EGestionContext Open() => new(new DbContextOptionsBuilder<EGestionContext>()
@@ -20,14 +21,14 @@ public sealed class PolizaHistorySqlTests
     public async Task CommitmentAndExitResolveTheSamePurchaseWithoutOtherFixtures()
     {
         await using var db=Open();
-        var expected=new List<int>{3036,3038,4036,4037,4038};
-        var release=await db.Contratos1.Where(x=>x.PkidContrato==2014).Select(x=>x.FkidPolizaLiberacionConta).SingleAsync();
-        if(release.HasValue) expected.Add(release.Value);
-        foreach(var id in expected)
+        var canonical=await db.Database.SqlQuery<int>($"SELECT FKIdPoliza_CONTA AS Value FROM CONTA.PolizaRequisicion WHERE FKIdRequisicion_ORCO=2010").SingleAsync();
+        var expected=await db.Database.SqlQuery<int>($"SELECT PolizaOrigenId AS Value FROM CONTA.PolizaEtapa WHERE FKIdPoliza_CONTA={canonical}").ToListAsync();
+        foreach(var id in expected.Append(canonical))
         {
             var result=await PolizaHistoryReader.ReadAsync(db,id,1);
             Assert.Equal(new[]{2010},result.RequisitionIds);
-            Assert.Equal(expected.Order(),result.Entries.Select(x=>x.Id).Order());
+            Assert.Equal(canonical,Assert.Single(result.Entries).Id);
+            Assert.Equal(expected.Count,result.Entries.Single().Lines.Select(x=>x.StageId).Distinct().Count());
             Assert.Contains(result.Documents,x=>x.Reference=="OC-2026-0001");
             Assert.Contains(result.Documents,x=>x.Reference=="SAL-2026-00003");
             Assert.DoesNotContain(result.Documents,x=>x.Reference=="RES-2026-00003"); // Independent chair test.
@@ -43,8 +44,9 @@ public sealed class PolizaHistorySqlTests
     {
         await using var db=Open();
         var payable=await PolizaHistoryReader.ReadAsync(db,2036,1);
-        Assert.Contains(payable.Entries,x=>x.Id==2037);
-        Assert.DoesNotContain(payable.Entries,x=>x.Id is 3036 or 3038 or 2038);
+        Assert.Single(payable.Entries);
+        Assert.DoesNotContain(2010,payable.RequisitionIds);
+        Assert.DoesNotContain(payable.Entries,x=>x.Id==2038);
         var exercised=await PolizaHistoryReader.ReadAsync(db,2037,1);
         Assert.Equal(payable.Entries.Select(x=>x.Id),exercised.Entries.Select(x=>x.Id));
         var amendment=await PolizaHistoryReader.ReadAsync(db,2038,1);
@@ -100,7 +102,7 @@ public sealed class PolizaHistorySqlTests
     }
 
     [DevelopmentSqlFact]
-    public async Task RendersHistoryWithIndividualLedgerTotals()
+    public async Task RendersGeneralPolizaWithDetailedStageTotals()
     {
         await using var db=Open();
         var history=await PolizaHistoryReader.ReadAsync(db,3036,1);
@@ -116,7 +118,7 @@ public sealed class PolizaHistorySqlTests
     }
 
     [DevelopmentSqlFact]
-    public async Task ExistingPolizaLayoutExportsOriginalAndHistoryTogether()
+    public async Task ExistingPolizaLayoutIsReplacedBySingleGeneralHeader()
     {
         await using var db=Open();
         var root=new DirectoryInfo(Directory.GetCurrentDirectory());
@@ -133,6 +135,14 @@ public sealed class PolizaHistorySqlTests
         new PolizaHistoryReportConfigurator(db,new FixedUserContext(1,1)).Apply(report,ReportRequest.Parse("Report_Polizas?pk=3036"));
         report.CreateDocument();
         Assert.True(report.Pages.Count>=2);
+        Assert.Contains(report.Bands.OfType<ReportHeaderBand>().Single().Controls.OfType<XRLabel>(),
+            x=>x.Text=="Póliza general de requisición");
+        Assert.Empty(report.Bands.OfType<ReportFooterBand>());
+        Assert.Equal(100,report.Dpi);
+        Assert.Equal(850,report.PageWidth);
+        var detailReports=report.Bands.OfType<DetailReportBand>().OrderBy(x=>x.Level).ToList();
+        Assert.IsAssignableFrom<IEnumerable<PolizaHistoryReportConfigurator.LedgerRow>>(detailReports[0].DataSource);
+        Assert.IsAssignableFrom<IEnumerable<PolizaHistoryReportConfigurator.SourceRow>>(detailReports[1].DataSource);
         var output=Environment.GetEnvironmentVariable("EG_REPORT_EVIDENCE_DIR");
         if(!string.IsNullOrWhiteSpace(output))
         {

@@ -1,4 +1,5 @@
 using EG.Business.Services.Adquisicion;
+using EG.Business.Services.Contabilidad;
 using EG.Business.Services.PresupuestoModificado;
 using EG.Business.Services;
 using EG.Common.Exceptions;
@@ -120,7 +121,7 @@ namespace EG.Business.Services.CuentasXPagar
             var strategy = _context.Database.CreateExecutionStrategy();
             return await strategy.ExecuteAsync(async () =>
             {
-                await using var transaction = await _context.Database.BeginTransactionAsync();
+                await using var transaction = _context.Database.CurrentTransaction is null ? await _context.Database.BeginTransactionAsync() : null;
                 try
                 {
                     var poliza = await CuentasXPagarBudgetPosting.CreateAsync(_context, response.FkidContratoPres, response.FechaEmision, CuentasXPagarBudgetStage.Devengado, response.Detalles.Select(x => (x.FkidPartidaConta, x.MontoAplicado)), usuarioActual);
@@ -129,7 +130,7 @@ namespace EG.Business.Services.CuentasXPagar
                     response.PkidFactura = result.Data?.PkidFactura ?? result.Items?.FirstOrDefault()?.PkidFactura ?? response.PkidFactura;
                     if (!result.Success || response.PkidFactura <= 0)
                     {
-                        await transaction.RollbackAsync();
+                        if (transaction is not null) await transaction.RollbackAsync();
                         return result;
                     }
 
@@ -138,12 +139,13 @@ namespace EG.Business.Services.CuentasXPagar
                         await StoredProcedureExecutor.ExecuteResultAsync(_context, "[PRES].[SP_MantenimientoFactura]", StoredProcedureExecutor.Param("@Action", 5), StoredProcedureExecutor.Param("@PKIdFactura", response.PkidFactura), StoredProcedureExecutor.Param("@FKIdEmpresa_SIS", response.FkidEmpresaSis), StoredProcedureExecutor.Param("@FKIdContratoDetalle_PRES", detalle.FkidContratoDetallePres), StoredProcedureExecutor.Param("@FKIdPartida_CONTA", detalle.FkidPartidaConta), StoredProcedureExecutor.Param("@MontoAplicado", detalle.MontoAplicado), StoredProcedureExecutor.Param("@Observaciones", detalle.Observaciones), StoredProcedureExecutor.Param("@IdUser", usuarioActual));
                     }
 
-                    await transaction.CommitAsync();
+                    await PolizaRequisicionCoordinator.ConsolidatePostingAsync(_context, poliza.PkidPoliza, usuarioActual);
+                    if (transaction is not null) await transaction.CommitAsync();
                     return await GetByIdAsync(response.PkidFactura);
                 }
                 catch (Exception ex)
                 {
-                    await transaction.RollbackAsync();
+                    if (transaction is not null) await transaction.RollbackAsync();
                     return Failure<FacturaResponse>($"No fue posible registrar la factura completa: {ex.GetBaseException().Message}", "TRANSACTION_FAILED");
                 }
             });
@@ -373,7 +375,7 @@ namespace EG.Business.Services.CuentasXPagar
             var strategy = _context.Database.CreateExecutionStrategy();
             return await strategy.ExecuteAsync(async () =>
             {
-                await using var transaction = await _context.Database.BeginTransactionAsync();
+                await using var transaction = _context.Database.CurrentTransaction is null ? await _context.Database.BeginTransactionAsync() : null;
                 try
                 {
                     var poliza = await CuentasXPagarBudgetPosting.CreateAsync(_context, response.FkidContratoPres, response.FechaSolicitud, CuentasXPagarBudgetStage.Ejercido, response.Detalles.Select(x => (x.FkidPartidaConta, MonthlyTotal(x))), usuarioActual);
@@ -382,7 +384,7 @@ namespace EG.Business.Services.CuentasXPagar
                     response.PkidClc = result.Data?.PkidClc ?? result.Items?.FirstOrDefault()?.PkidClc ?? response.PkidClc;
                     if (!result.Success || response.PkidClc <= 0)
                     {
-                        await transaction.RollbackAsync();
+                        if (transaction is not null) await transaction.RollbackAsync();
                         return result;
                     }
 
@@ -406,12 +408,13 @@ namespace EG.Business.Services.CuentasXPagar
                     }
 
                     await _context.SaveChangesAsync();
-                    await transaction.CommitAsync();
+                    await PolizaRequisicionCoordinator.ConsolidatePostingAsync(_context, poliza.PkidPoliza, usuarioActual);
+                    if (transaction is not null) await transaction.CommitAsync();
                     return await GetByIdAsync(response.PkidClc);
                 }
                 catch (Exception ex)
                 {
-                    await transaction.RollbackAsync();
+                    if (transaction is not null) await transaction.RollbackAsync();
                     return Failure<CLCResponse>($"No fue posible registrar la CLC completa: {ex.GetBaseException().Message}", "TRANSACTION_FAILED");
                 }
             });
@@ -695,7 +698,7 @@ namespace EG.Business.Services.CuentasXPagar
                         .AsNoTracking().SingleOrDefaultAsync();
                     if (payable is null || !payable.Activo || payable.Estatus != 3)
                     {
-                        if (transaction != null) await transaction.RollbackAsync();
+                        if (transaction is not null) await transaction.RollbackAsync();
                         return Failure<ChequeResponse>("La CLC ya cambió o ya tiene su pago registrado. Recarga antes de continuar.", "INVALID_STATUS");
                     }
                     var clcContratoId = await _context.Clcs.AsNoTracking().Where(x => x.PkidClc == response.FkidClcPres).Select(x => x.FkidContratoPres).FirstAsync();
@@ -705,7 +708,7 @@ namespace EG.Business.Services.CuentasXPagar
                     response.PkidCheque = result.Data?.PkidCheque ?? result.Items?.FirstOrDefault()?.PkidCheque ?? response.PkidCheque;
                     if (!result.Success || response.PkidCheque <= 0)
                     {
-                        if (transaction != null) await transaction.RollbackAsync();
+                        if (transaction is not null) await transaction.RollbackAsync();
                         return result;
                     }
 
@@ -720,12 +723,13 @@ namespace EG.Business.Services.CuentasXPagar
                     clc.FechaModificacion = DateTime.Now;
                     clc.UsuarioModificacion = usuarioActual;
                     await _context.SaveChangesAsync();
-                    if (transaction != null) await transaction.CommitAsync();
+                    await PolizaRequisicionCoordinator.ConsolidatePostingAsync(_context, poliza.PkidPoliza, usuarioActual);
+                    if (transaction is not null) await transaction.CommitAsync();
                     return await GetByIdAsync(response.PkidCheque);
                 }
                 catch (Exception ex)
                 {
-                    if (transaction != null) await transaction.RollbackAsync();
+                    if (transaction is not null) await transaction.RollbackAsync();
                     return Failure<ChequeResponse>($"No fue posible registrar la provision completa: {ex.GetBaseException().Message}", "TRANSACTION_FAILED");
                 }
             });
@@ -789,14 +793,14 @@ namespace EG.Business.Services.CuentasXPagar
                 {
                     Success = true,
                     Code = "SUCCESS",
-                    Message = "Cheque regresado hasta la requisición. Se canceló la cadena posterior, se reabrió el origen y se generaron las pólizas de reversión.",
+                    Message = "Cheque regresado hasta la requisición. Se canceló la cadena posterior y las contrapartidas quedaron en la misma póliza general, conservando el historial.",
                     TotalCount = 0
                 };
             }
             catch (SqlException ex)
             {
                 var message = ex.Message.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "No fue posible regresar el cheque hasta la requisición.";
-                return Failure<ChequeResponse>(message, "BUSINESS_RULE");
+                return Failure<ChequeResponse>(EG.Common.Util.LegacyTextDisplay.Normalize(message), "BUSINESS_RULE");
             }
             catch (Exception ex)
             {

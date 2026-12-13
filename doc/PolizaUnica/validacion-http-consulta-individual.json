@@ -1,0 +1,58 @@
+[
+  {
+    "caso": "Póliza cero",
+    "empresa": 1,
+    "estadoHttp": 400,
+    "codigo": "VALIDATION",
+    "poliza": null,
+    "aprobado": true
+  },
+  {
+    "caso": "Póliza negativa",
+    "empresa": 1,
+    "estadoHttp": 400,
+    "codigo": "VALIDATION",
+    "poliza": null,
+    "aprobado": true
+  },
+  {
+    "caso": "Movimiento cero",
+    "empresa": 1,
+    "estadoHttp": 400,
+    "codigo": "VALIDATION",
+    "poliza": null,
+    "aprobado": true
+  },
+  {
+    "caso": "Movimiento negativo",
+    "empresa": 1,
+    "estadoHttp": 400,
+    "codigo": "VALIDATION",
+    "poliza": null,
+    "aprobado": true
+  },
+  {
+    "caso": "Folio histórico propio",
+    "empresa": 1,
+    "estadoHttp": 200,
+    "codigo": "SUCCESS",
+    "poliza": 11051,
+    "aprobado": true
+  },
+  {
+    "caso": "Folio histórico ajeno",
+    "empresa": 2,
+    "estadoHttp": 404,
+    "codigo": "NOT_FOUND",
+    "poliza": null,
+    "aprobado": true
+  },
+  {
+    "caso": "Póliza inexistente",
+    "empresa": 1,
+    "estadoHttp": 404,
+    "codigo": "NOT_FOUND",
+    "poliza": null,
+    "aprobado": true
+  }
+]

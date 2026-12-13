@@ -1,4 +1,4 @@
-﻿using EG.Business.Interfaces;
+using EG.Business.Interfaces;
 using EG.Business.Services.Adquisicion;
 using EG.Business.Services;
 using EG.Common.GenericModel;
@@ -7,6 +7,7 @@ using EG.Domain.DTOs.Responses.Contabilidad;
 using EG.Infraestructure.Models;
 using Mapster;
 using Microsoft.EntityFrameworkCore;
+using EG.Domain.Interfaces;
 
 namespace EG.Business.Services.Contabilidad
 {
@@ -15,11 +16,13 @@ namespace EG.Business.Services.Contabilidad
             IPolizaDetalleOperations
     {
         private readonly EGestionContext _context;
+        private readonly IUserContextService _userContext;
 
         public PolizaDetalleOperationsService(
             GenericService<PolizaDetalle, PolizaDetalleDto, PolizaDetalleResponse> service,
             GenericService<VwPolizaDetalle, PolizaDetalleDto, PolizaDetalleResponse> serviceView,
-            EGestionContext context)
+            EGestionContext context,
+            IUserContextService userContext)
             : base(
                 service,
                 serviceView,
@@ -28,6 +31,61 @@ namespace EG.Business.Services.Contabilidad
                 (dto, id) => dto.PkidPolizaDetalle = id)
         {
             _context = context;
+            _userContext = userContext;
+        }
+
+        public override async Task<PagedResult<PolizaDetalleResponse>> GetAllAsync()
+        {
+            var foreign = PolizaRequisicionScope.ForeignPolicyIdsQuery(_context, _userContext.TryGetCurrentEmpresaId());
+            var items = (await _serviceView.GetQueryWithIncludes(x => !foreign.Contains(x.FkidPolizaConta)).ToListAsync()).Adapt<List<PolizaDetalleResponse>>();
+            var result = new PagedResult<PolizaDetalleResponse> { Success=true,Code="SUCCESS",Items=items,TotalCount=items.Count,Message="Movimientos obtenidos correctamente." };
+            await PopulateStageAsync(result);
+            return result;
+        }
+
+        public override async Task<PagedResult<PolizaDetalleResponse>> GetByIdAsync(int id)
+        {
+            if (id <= 0)
+                return new() { Code = "VALIDATION", Message = "Selecciona un movimiento válido." };
+            if (_userContext.TryGetCurrentEmpresaId() is not > 0)
+                return new() { Code = "VALIDATION", Message = "Selecciona una empresa válida para consultar el movimiento." };
+            var foreign = PolizaRequisicionScope.ForeignPolicyIdsQuery(_context, _userContext.TryGetCurrentEmpresaId());
+            if (await _context.PolizaDetalles.AnyAsync(x => x.PkidPolizaDetalle==id && foreign.Contains(x.FkidPolizaConta)))
+                return new() { Code="NOT_FOUND",Message="El movimiento no pertenece a la empresa activa." };
+            var result = await base.GetByIdAsync(id);
+            await PopulateStageAsync(result);
+            return result;
+        }
+
+        public override async Task<PagedResult<PolizaDetalleResponse>> GetAllPaginadoAsync(PagedRequest request)
+        {
+            var foreign = PolizaRequisicionScope.ForeignPolicyIdsQuery(_context, _userContext.TryGetCurrentEmpresaId());
+            var result = await _serviceView.GetAllPaginadoAsync(request, x => !foreign.Contains(x.FkidPolizaConta));
+            await PopulateStageAsync(result);
+            return result;
+        }
+
+        private async Task PopulateStageAsync(PagedResult<PolizaDetalleResponse> result)
+        {
+            if (!result.Success) return;
+            var rows = (result.Items ?? []).ToList();
+            if (result.Data is not null) rows.Add(result.Data);
+            var ids = rows.Select(x => x.PkidPolizaDetalle).Distinct().ToArray();
+            if (ids.Length == 0) return;
+            var stages = (await PolizaStageMetadata.Query(_context).Where(x => ids.Contains(x.Id)).ToListAsync())
+                .ToDictionary(x => x.Id);
+            foreach (var row in rows)
+            {
+                if (!stages.TryGetValue(row.PkidPolizaDetalle, out var stage)) continue;
+                row.EtapaId = stage.StageId;
+                row.Etapa = stage.StageConcept;
+                row.FechaContable = stage.AccountingDate;
+                row.DocumentoOrigen = PolizaHistoryReader.FormatSourceDocuments(stage.SourceDocument);
+                row.FolioAnterior = stage.PreviousKey;
+                row.EsReversa = stage.IsReversal;
+                row.DetalleOriginalId = stage.OriginalDetailId;
+                row.EtapaAutorizada = stage.Authorized;
+            }
         }
 
         public override Task<PagedResult<PolizaDetalleResponse>> CreateAsync(PolizaDetalleResponse response, int usuarioActual) =>
@@ -48,10 +106,16 @@ namespace EG.Business.Services.Contabilidad
 
         private async Task<PagedResult<T>> WithParentLockCoreAsync<T>(int targetId, int? detailId, Func<Task<PagedResult<T>>> action)
         {
+            var company = _userContext.TryGetCurrentEmpresaId();
+            if (company is not > 0)
+                return new() { Code = "VALIDATION", Message = "Selecciona una empresa válida antes de modificar los movimientos." };
             await using var transaction = _context.Database.CurrentTransaction == null ? await _context.Database.BeginTransactionAsync() : null;
             var ids = new List<int> { targetId };
             if (detailId.HasValue)
                 ids.Add(await _context.PolizaDetalles.AsNoTracking().Where(x => x.PkidPolizaDetalle == detailId).Select(x => x.FkidPolizaConta).SingleOrDefaultAsync());
+            var foreign = await PolizaRequisicionScope.ForeignPolicyIdsAsync(_context, company);
+            if (ids.Any(x => foreign.Contains(x)))
+                return new() { Code = "NOT_FOUND", Message = "La póliza no pertenece a la empresa activa." };
             foreach (var id in ids.Where(x => x > 0).Distinct().OrderBy(x => x))
             {
                 var parent = await _context.Polizas.FromSqlInterpolated($"SELECT * FROM CONTA.Poliza WITH (UPDLOCK,HOLDLOCK) WHERE PKIdPoliza={id}").AsNoTracking().SingleOrDefaultAsync();

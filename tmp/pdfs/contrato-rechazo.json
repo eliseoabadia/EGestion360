@@ -1,0 +1,16 @@
+{
+  "modules": [
+    {
+      "code": "GRP.ALMA",
+      "endsAtUtc": "2026-12-16T19:10:26.7192582-06:00",
+      "startsAtUtc": "2026-12-09T19:05:26.7192582-06:00"
+    },
+    {
+      "startsAtUtc": "2026-12-09T19:05:26.7192582-06:00",
+      "endsAtUtc": "2026-12-16T19:10:26.7192582-06:00",
+      "code": "GRP.CONTA"
+    }
+  ],
+  "licenseId": "add738fd-b064-4a1a-93aa-7fbabe6e3771",
+  "serial": 3
+}

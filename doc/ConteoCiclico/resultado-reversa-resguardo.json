@@ -1,0 +1,25 @@
+{
+  "validacion": "API SUCCESS y SQL de solo lectura",
+  "movimientos": [
+    {
+      "id": 1003,
+      "fecha": "2026-12-07T20:42:43",
+      "tipo": "ASIGNACION"
+    },
+    {
+      "id": 2004,
+      "fecha": "2026-12-09T19:27:24",
+      "tipo": "DEVOLUCION"
+    }
+  ],
+  "resguardoActual": null,
+  "correccion": "Usar DEVOLUCION en lugar de LIBERACION conforme a CK_ResguardoMovimiento_Tipo",
+  "resguardoAnterior": 1003,
+  "compilacion": "Release: 0 errores, 0 advertencias",
+  "estado": "Liberado",
+  "asignacionActiva": false,
+  "bien": 19296,
+  "alcance": "Reversa de resguardo; no revierte compra, ingreso a almacen ni polizas",
+  "detalle": 1003,
+  "resguardo": "RES-2026-00004"
+}

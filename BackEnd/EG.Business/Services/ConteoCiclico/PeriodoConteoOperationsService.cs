@@ -1,4 +1,4 @@
-﻿using EG.Domain.Rules;
+using EG.Domain.Rules;
 using EG.Business.Interfaces;
 using EG.Business.Services;
 using EG.Common.GenericModel;
@@ -185,10 +185,8 @@ namespace EG.Business.Services.ConteoCiclico
 
         public async Task<PeriodoConteoResponse> IniciarAsync(int id, int usuarioActual)
         {
-            var strategy = _context.Database.CreateExecutionStrategy();
-            await strategy.ExecuteAsync(async () =>
+            await ExecuteTransactionAsync(async () =>
             {
-                await using var transaction = await _context.Database.BeginTransactionAsync();
                 var periodo = await GetPeriodoEntityAsync(id);
                 await EnsureCurrentStatusAsync(periodo, "Pendiente");
 
@@ -248,7 +246,6 @@ namespace EG.Business.Services.ConteoCiclico
                 periodo.FechaModificacion = DateTime.Now;
 
                 await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
             });
 
             return await GetRequiredResponseAsync(id);
@@ -256,10 +253,8 @@ namespace EG.Business.Services.ConteoCiclico
 
         public async Task<PeriodoConteoResponse> CompletarAsync(int id, int usuarioActual)
         {
-            var strategy = _context.Database.CreateExecutionStrategy();
-            await strategy.ExecuteAsync(async () =>
+            await ExecuteTransactionAsync(async () =>
             {
-                await using var transaction = await _context.Database.BeginTransactionAsync();
                 var periodo = await GetPeriodoEntityAsync(id);
                 await EnsureCurrentStatusAsync(periodo, "En Proceso");
 
@@ -310,7 +305,6 @@ namespace EG.Business.Services.ConteoCiclico
                 periodo.FechaModificacion = DateTime.Now;
 
                 await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
             });
 
             return await GetRequiredResponseAsync(id);
@@ -318,48 +312,53 @@ namespace EG.Business.Services.ConteoCiclico
 
         public async Task<PeriodoConteoResponse> CerrarAsync(int id, int usuarioActual)
         {
-            var periodo = await GetPeriodoEntityAsync(id);
-            await EnsureCurrentStatusAsync(periodo, "Completado");
-
-            if (periodo.RequiereAprobacionSupervisor && periodo.FkidSupervisorSis != usuarioActual)
-                throw new InvalidOperationException("Este periodo debe ser cerrado por el supervisor asignado.");
-
-            if (periodo.ArticulosConDiferencia.GetValueOrDefault() > 0)
+            await ExecuteTransactionAsync(async () =>
             {
-                var puedeRevisarDiferencias = periodo.FkidSupervisorSis == usuarioActual ||
-                    await _context.Usuarios.AsNoTracking().AnyAsync(u =>
-                        u.PkIdUsuario == usuarioActual && u.Activo && u.EsAdministrador) ||
-                    await _context.UsuarioSucursals.AsNoTracking().AnyAsync(us =>
-                        us.FkidUsuarioSis == usuarioActual &&
-                        us.FkidSucursalSis == periodo.FkidSucursalSis &&
-                        us.Activo && us.PuedeAcceder && us.EsSupervisor);
+                var periodo = await GetPeriodoEntityAsync(id);
+                await EnsureCurrentStatusAsync(periodo, "Completado");
 
-                if (!puedeRevisarDiferencias)
-                    throw new InvalidOperationException("El periodo tiene diferencias y debe ser revisado por un supervisor antes de cerrar.");
-            }
+                if (periodo.RequiereAprobacionSupervisor && periodo.FkidSupervisorSis != usuarioActual)
+                    throw new InvalidOperationException("Este periodo debe ser cerrado por el supervisor asignado.");
 
-            periodo.FkidEstatusAlma = await GetStatusIdAsync("Cerrado");
-            periodo.FechaCierre = DateTime.Now;
-            periodo.UsuarioModificacion = usuarioActual;
-            periodo.FechaModificacion = DateTime.Now;
-            await _context.SaveChangesAsync();
+                if (periodo.ArticulosConDiferencia.GetValueOrDefault() > 0)
+                {
+                    var puedeRevisarDiferencias = periodo.FkidSupervisorSis == usuarioActual ||
+                        await _context.Usuarios.AsNoTracking().AnyAsync(u =>
+                            u.PkIdUsuario == usuarioActual && u.Activo && u.EsAdministrador) ||
+                        await _context.UsuarioSucursals.AsNoTracking().AnyAsync(us =>
+                            us.FkidUsuarioSis == usuarioActual &&
+                            us.FkidSucursalSis == periodo.FkidSucursalSis &&
+                            us.Activo && us.PuedeAcceder && us.EsSupervisor);
 
-            await _context.Database.ExecuteSqlInterpolatedAsync($@"
-                UPDATE P
-                   SET UltimaFechaConteo = CONVERT(date, GETDATE()),
-                       ProximaFechaConteo = DATEADD(day, P.FrecuenciaDias, CONVERT(date, GETDATE())),
-                       RequiereConteoPorUmbral = 0,
-                       FechaModificacion = SYSDATETIME(),
-                       UsuarioModificacion = {usuarioActual}
-                FROM ALMA.PlanConteoCiclico P
-                WHERE EXISTS
-                (
-                    SELECT 1
-                    FROM ALMA.Conteo C
-                    WHERE C.FKIdPeriodoConteo_ALMA = {id}
-                      AND C.FKIdTipoBien_ALMA = P.FKIdTipoBien_ALMA
-                      AND C.Activo = 1
-                );");
+                    if (!puedeRevisarDiferencias)
+                        throw new InvalidOperationException("El periodo tiene diferencias y debe ser revisado por un supervisor antes de cerrar.");
+                }
+
+                var ahora = DateTime.Now;
+                periodo.FkidEstatusAlma = await GetStatusIdAsync("Cerrado");
+                periodo.FechaCierre = ahora;
+                periodo.UsuarioModificacion = usuarioActual;
+                periodo.FechaModificacion = ahora;
+                await _context.SaveChangesAsync();
+
+                await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                    UPDATE P
+                       SET UltimaFechaConteo = CONVERT(date, GETDATE()),
+                           ProximaFechaConteo = DATEADD(day, P.FrecuenciaDias, CONVERT(date, GETDATE())),
+                           RequiereConteoPorUmbral = 0,
+                           FechaModificacion = SYSDATETIME(),
+                           UsuarioModificacion = {usuarioActual}
+                    FROM ALMA.PlanConteoCiclico P
+                    WHERE EXISTS
+                    (
+                        SELECT 1
+                        FROM ALMA.Conteo C
+                        WHERE C.FKIdPeriodoConteo_ALMA = {id}
+                          AND C.FKIdTipoBien_ALMA = P.FKIdTipoBien_ALMA
+                          AND C.Activo = 1
+                    );");
+
+            }, IsolationLevel.Serializable);
 
             return await GetRequiredResponseAsync(id);
         }
@@ -521,6 +520,31 @@ namespace EG.Business.Services.ConteoCiclico
 
             if (duplicate)
                 throw new ArgumentException("Ya existe un periodo activo con ese codigo en la sucursal seleccionada.");
+        }
+
+        private Task ExecuteTransactionAsync(Func<Task> action, IsolationLevel isolationLevel = IsolationLevel.ReadCommitted) =>
+            _context.Database.CurrentTransaction is not null
+                ? ExecuteTransactionCoreAsync(action, isolationLevel)
+                : _context.Database.CreateExecutionStrategy().ExecuteAsync(() => ExecuteTransactionCoreAsync(action, isolationLevel));
+
+        private async Task ExecuteTransactionCoreAsync(Func<Task> action, IsolationLevel isolationLevel)
+        {
+            var outer = _context.Database.CurrentTransaction;
+            await using var owned = outer is null ? await _context.Database.BeginTransactionAsync(isolationLevel) : null;
+            var savepoint = "Conteo" + Guid.NewGuid().ToString("N")[..16];
+            if (outer is not null) await outer.CreateSavepointAsync(savepoint);
+            try
+            {
+                await action();
+                if (owned is not null) await owned.CommitAsync();
+                else await outer!.ReleaseSavepointAsync(savepoint);
+            }
+            catch
+            {
+                if (owned is not null) await owned.RollbackAsync();
+                else await outer!.RollbackToSavepointAsync(savepoint);
+                throw;
+            }
         }
 
         private async Task<PeriodoConteo> GetPeriodoEntityAsync(int id)

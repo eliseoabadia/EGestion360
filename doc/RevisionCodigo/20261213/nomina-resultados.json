@@ -1,0 +1,54 @@
+{
+  "fecha": "2026-12-13",
+  "resultado": "PASS",
+  "entorno": "GestionEmpresarial desarrollo",
+  "conexion": "sqlcmd con Encrypt y TrustServerCertificate",
+  "integracionModalidades": {
+    "Usuario": {
+      "personas": 1,
+      "usuarios": 1,
+      "cuentas": 1,
+      "empleados": 0
+    },
+    "UsuarioNomina": {
+      "personas": 1,
+      "usuarios": 1,
+      "cuentas": 1,
+      "empleados": 1
+    },
+    "Nomina": {
+      "personas": 1,
+      "usuarios": 0,
+      "cuentas": 0,
+      "empleados": 1
+    }
+  },
+  "validacionSql": {
+    "casos": 20,
+    "validos": 4,
+    "rechazosControlados": 16,
+    "erroresAdicionalesSinTransaccion": 2,
+    "todosAprobados": true
+  },
+  "pruebasDotNet": {
+    "aprobadas": 28,
+    "fallidas": 0,
+    "omitidas": 0,
+    "alcance": "Validacion contrato y controller; controller usa servicio simulado"
+  },
+  "integridadFinal": {
+    "personas": 17,
+    "usuarios": 16,
+    "cuentas": 16,
+    "registrosTemporalesRevertidos": true,
+    "hashProcedimiento": "7BA0F64121346AFE3E1381DF0660773F5A92A59C5E5C1DF815B329168ECBB707",
+    "hashConservado": true
+  },
+  "limites": "Pruebas SQL reales con rollback; no alta por HTTP, inicio de sesion ni prueba visual. Sin reactivacion de personas, cambios de permisos o aplicacion DDL.",
+  "evidencias": [
+    "nomina-validacion.txt",
+    "nomina-integracion.txt",
+    "nomina-integridad-final.txt",
+    "nomina-pruebas-contrato-controller.txt"
+  ]
+}

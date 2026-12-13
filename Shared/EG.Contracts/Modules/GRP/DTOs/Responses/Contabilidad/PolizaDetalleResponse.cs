@@ -21,6 +21,14 @@ namespace EG.Domain.DTOs.Responses.Contabilidad
         public decimal? ImporteDebe { get; set; }
         public decimal? ImporteHaber { get; set; }
         public int? FkidReferencia { get; set; }
+        public int? EtapaId { get; set; }
+        public string? Etapa { get; set; }
+        public DateTime? FechaContable { get; set; }
+        public string? DocumentoOrigen { get; set; }
+        public string? FolioAnterior { get; set; }
+        public bool EsReversa { get; set; }
+        public int? DetalleOriginalId { get; set; }
+        public bool? EtapaAutorizada { get; set; }
         public bool Activo { get; set; }
         public DateTime? FechaCreacion { get; set; }
         public int UsuarioCreacion { get; set; }

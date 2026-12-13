@@ -1,0 +1,40 @@
+Serie de pruebas para C:\Desarrollo\Desarrollo\FullStack\EGestion360\Tests\EG.UnidTest\bin\Release\net10.0\EG.UnidTest.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.12]   Discovering: EG.UnidTest
+[xUnit.net 00:00:00.24]   Discovered:  EG.UnidTest
+[xUnit.net 00:00:00.27]   Starting:    EG.UnidTest
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.DatesRejectUnrepresentableFutureBirthAndInvertedRange(field: "Nacimiento", date: "9999-12-31") [11 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.DatesRejectUnrepresentableFutureBirthAndInvertedRange(field: "Inicio", date: "1989-12-31") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.DatesRejectUnrepresentableFutureBirthAndInvertedRange(field: "Nacimiento", date: "0001-01-01") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.AccessRequiresPassword(modalidad: "Usuario", password: null) [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.AccessRequiresPassword(modalidad: "Usuario", password: "        ") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.AccessRequiresPassword(modalidad: "UsuarioNomina", password: "corta") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.AccessRequiresValidEmail(email: null) [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.AccessRequiresValidEmail(email: "   ") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.AccessRequiresValidEmail(email: "incorrecto") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.RequiredFieldsAndLengthsAreEnforced(field: "Nombre", value: "   ") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.RequiredFieldsAndLengthsAreEnforced(field: "Clave", value: "1234567890123456") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.RequiredFieldsAndLengthsAreEnforced(field: "Clave", value: "   ") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.RequiredFieldsAndLengthsAreEnforced(field: "Modalidad", value: "Otra") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.RequiredFieldsAndLengthsAreEnforced(field: "Paterno", value: "   ") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.ValidRequestAcceptsEachModality(modalidad: "Usuario") [1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.ValidRequestAcceptsEachModality(modalidad: "Nomina") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.ValidRequestAcceptsEachModality(modalidad: "UsuarioNomina") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.DatesAreRequired(field: "Inicio") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.DatesAreRequired(field: "Nacimiento") [< 1 ms]
+  Correctas EG.UnidTest.Application.AltaPersonaValidationTests.SameDayBirthAndStartIsAllowed [< 1 ms]
+  Correctas EG.UnidTest.ApiCoreBS.AltaPersonaControllerTests.InvalidContextCannotCreatePerson(actor: 0, empresa: 7) [60 ms]
+  Correctas EG.UnidTest.ApiCoreBS.AltaPersonaControllerTests.InvalidContextCannotCreatePerson(actor: 42, empresa: 0) [< 1 ms]
+  Correctas EG.UnidTest.ApiCoreBS.AltaPersonaControllerTests.BusinessValidationBecomesBadRequest [2 ms]
+  Correctas EG.UnidTest.ApiCoreBS.AltaPersonaControllerTests.AuthorizedRequestDelegatesAuthenticatedCompanyAndActor(modalidad: "Usuario", nominaAllowed: False) [2 ms]
+  Correctas EG.UnidTest.ApiCoreBS.AltaPersonaControllerTests.AuthorizedRequestDelegatesAuthenticatedCompanyAndActor(modalidad: "UsuarioNomina", nominaAllowed: True) [1 ms]
+  Correctas EG.UnidTest.ApiCoreBS.AltaPersonaControllerTests.AuthorizedRequestDelegatesAuthenticatedCompanyAndActor(modalidad: "Nomina", nominaAllowed: True) [< 1 ms]
+[xUnit.net 00:00:00.37]   Finished:    EG.UnidTest
+  Correctas EG.UnidTest.ApiCoreBS.AltaPersonaControllerTests.PayrollPermissionIsRequiredBeforeCallingService(modalidad: "UsuarioNomina") [< 1 ms]
+  Correctas EG.UnidTest.ApiCoreBS.AltaPersonaControllerTests.PayrollPermissionIsRequiredBeforeCallingService(modalidad: "Nomina") [< 1 ms]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 28
+     Correcto: 28
+ Tiempo total: 0.8184 Segundos

@@ -1,0 +1,262 @@
+{
+  "fechaUsuario": "2026-12-10",
+  "ultimaRevision": "2026-12-13",
+  "entorno": "Desarrollo / GestionEmpresarial",
+  "migracionHistorica": {
+    "aplicada": true,
+    "requisiciones": 5,
+    "movimientosConservadosEnPolizasGenerales": 64,
+    "movimientosTotalesConservadosEnBase": 74,
+    "cabecerasOrigenArchivadasComoEtapas": 32,
+    "conservacion": "Identificadores de detalle, importes, conceptos, referencias, fechas y periodos originales; cabeceras anteriores completas y referencias migradas archivadas. Los folios anteriores resuelven a la poliza general.",
+    "polizas": [
+      {
+        "requisicion": 1001,
+        "id": 11047,
+        "clave": "PG-2026-1001",
+        "movimientos": 4
+      },
+      {
+        "requisicion": 1002,
+        "id": 11048,
+        "clave": "PG-2026-1002",
+        "movimientos": 8
+      },
+      {
+        "requisicion": 1003,
+        "id": 11049,
+        "clave": "PG-2026-1003",
+        "movimientos": 16
+      },
+      {
+        "requisicion": 2010,
+        "id": 11050,
+        "clave": "PG-2026-2010",
+        "movimientos": 12
+      },
+      {
+        "requisicion": 3010,
+        "id": 11051,
+        "clave": "PG-2026-3010",
+        "movimientos": 24
+      }
+    ]
+  },
+  "validacion": {
+    "sql": "PASS: una cabecera por requisicion, etapas balanceadas, historial y periodos completos, reversas exactas y autorizacion vigente",
+    "pruebasDirigidas": {
+      "aprobadas": 116,
+      "fallidas": 0,
+      "omitidas": 0
+    },
+    "cierrePdfYErroresControlados": {
+      "licencia": "GRP.CONTA habilitado con autorización explícita del usuario hasta el 16/12/2026 19:10:26, hora de Ciudad de Mexico. Se conserva GRP.ALMA y no se habilitan otros modulos.",
+      "pdf": "output/pdf/Poliza_PG-2026-3010_Historial.pdf",
+      "paginas": 11,
+      "auditoria": "PASS: 24 movimientos con sus IDs e importes verificados individualmente contra SQL; 12 contrapartidas con referencia exacta a su original; nueve renglones documentales de cotizaciones, suficiencia, autorizacion, contrato, orden y factura verificados en el PDF.",
+      "correcciones": [
+        "Se conserva el orden de las secciones al sustituir el diseño del reporte, eliminando la página inicial casi vacía",
+        "Los documentos inactivos se leen de sus tablas históricas y no de vistas operativas que los ocultan",
+        "Se incorporan cabeceras y renglones particulares, incluyendo distribución mensual, remanente, resguardo, asignacion y devolucion",
+        "Se corrige texto histórico mal codificado solo para mostrar, sin modificarlo en base"
+      ],
+      "revisionVisual": "Todas las páginas renderizadas y revisadas; sin recortes fuera de página. También se inspeccionaron a tamaño completo las páginas con observaciones y tablas extensas.",
+      "errores": "44 pruebas dirigidas aprobadas: 19 escenarios negativos de reversa, nueve variantes de importes y referencias y controles de autorización, empresa, origen, concurrencia e idempotencia. Diez rechazos HTTP verificados: seis del exportador y cuatro de licencia. Todos devolvieron errores controlados esperados; licencia activa serial 2 conservada.",
+      "matriz": "doc/PolizaUnica/matriz-errores-controlados.json",
+      "integridad": "Se conservan 74 movimientos, cinco polizas generales y 32 etapas. Cero requisiciones o polizas temporales.",
+      "licenciaIdReutilizado": "Se corrigió un error no controlado por reutilizar el ID de emisión: ahora responde HTTP 400 LIC_LICENSE_ID_REUSED antes de sustituir la licencia anterior. Verificación HTTP de rechazo y serial activo sin cambios.",
+      "sha256Pdf": "81D9B5456223ADD690CF9C3F6A15ABC64E6FB996F56E8BDC5CE53475F96FF474"
+    },
+    "historialResguardos": {
+      "faltanteCorregido": "Ademas del estado actual del resguardo se incluyen individualmente sus movimientos historicos de asignacion y devolucion, sin filtrar los registros inactivos.",
+      "detalle": "Fecha, tipo de movimiento, observaciones, registro activo, folio de origen, folio de destino y usuario que registro el evento.",
+      "alcance": "Solo bienes de las ordenes de la requisicion y de la empresa activa; los resguardos de origen y destino tambien deben pertenecer a esa empresa.",
+      "codigo": "El historial y el detalle documental reutilizan una sola lectura de los movimientos de resguardo.",
+      "prueba": "Los 12 folios archivados y el folio general de la requisicion 3010 incluyen todos los IDs de asignacion y devolucion del bien 19296 y conservan los mismos 24 movimientos contables.",
+      "resultado": "21 pruebas dirigidas aprobadas; API Release sin advertencias ni errores."
+    },
+    "bajaPatrimonial": {
+      "faltanteCorregido": "El expediente de la poliza ahora incluye la cabecera de baja patrimonial y sus campos particulares, ademas de los movimientos contables que ya existian.",
+      "detalle": "Documento asociado al bien y requisicion exactos; incluye folio, estado, fecha y campos de negocio como motivo, dictamen, cantidad, referencias y observaciones.",
+      "prueba": "Alta de bien temporal vinculado a la OC de la requisicion, solicitud y aplicacion de baja mediante los procedimientos reales, contabilizacion de dos movimientos en la poliza general existente y reintento sin duplicados.",
+      "resultado": "21 pruebas dirigidas aprobadas; API Release sin advertencias ni errores. Todos los cambios de la nueva prueba se revierten."
+    },
+    "cobroYReversa": {
+      "flujoAmpliado": "Confirmacion de cobro y reintento sobre el cheque nuevo, rechazo de referencia distinta y de empresa ajena, liberacion del remanente y reversa integral posterior.",
+      "integridad": "Confirmar cobro conserva exactamente los IDs, importes y estado de todos los movimientos. La reversa mantiene fecha de cobro, referencia bancaria, fecha de confirmacion y usuario responsable; las contrapartidas siguen en la misma poliza general.",
+      "historialCorregido": "Autorizacion de suficiencia, compromiso, orden de compra, factura, CLC y cheque muestran explicitamente su condicion inactiva despues de revertirse. El cheque conserva ademas la evidencia de cobro confirmado.",
+      "codigo": "Se centralizo la presentacion del estado activo y se eliminaron condiciones duplicadas de rollback y referencias extensas repetidas al coordinador contable.",
+      "resultado": "20 pruebas dirigidas aprobadas; API Release sin advertencias ni errores. Datos temporales revertidos."
+    },
+    "revisionPeriodosYAutorizacion": {
+      "compromisoYRemanente": "El mes de las nuevas etapas coincide con su FechaPoliza. Antes se tomaba el mes del contrato o de su fin de vigencia aunque la fecha contable era la de generacion.",
+      "libros": "La fecha de autorizacion de una etapa toma FechaAutorizacionActual cuando existe y conserva su precision datetime2. La cabecera original archivada no se modifica.",
+      "casoIntegralAmpliado": "Solicitud, autorizacion y contrato en noviembre; compromiso, recepcion, factura, CLC, cheque, remanente y reversas en diciembre. Los 24 movimientos aparecen en diciembre y en la misma poliza general.",
+      "historico": "Las 32 etapas persistidas no presentaron diferencias entre mes/ejercicio y fecha contable; no se reclasificaron movimientos historicos.",
+      "aislamientoPruebas": "Las clases SQL que modifican los mismos expedientes se ejecutan en una coleccion sin paralelismo. Se mantiene la prueba explicita de autorizaciones concurrentes con dos conexiones.",
+      "resultado": "20 pruebas dirigidas aprobadas; API Release compila con 0 advertencias y 0 errores."
+    },
+    "autorizacionPorEtapa": {
+      "regla": "Ademas del balance general, cada etapa activa debe cuadrar y cada movimiento debe pertenecer a una etapa de la misma poliza.",
+      "casosVerificados": [
+        "Dos diferencias opuestas no permiten autorizar",
+        "Un movimiento sin etapa no permite autorizar",
+        "Al restaurar la integridad se permite autorizar",
+        "Repetir la autorizacion conserva la original",
+        "Una segunda autorizacion espera el bloqueo de la misma cabecera",
+        "Empresa o ejercicio ajenos se rechazan"
+      ],
+      "pruebasActualizadas": "Los casos de autorizacion resuelven la poliza general por requisicion; ya no dependen de cabeceras absorbidas durante la migracion.",
+      "compilacionApi": "Release correcta, 0 advertencias, 0 errores"
+    },
+    "almacenAdicional": {
+      "surtidoCompleto": "Genera dos movimientos en la poliza general existente; el reintento conserva los mismos detalles y no crea cabeceras.",
+      "surtidoIncompleto": "Se conserva el rechazo de negocio hasta surtir todos los bienes; el error original ya no queda oculto por un desbalance de transacciones.",
+      "correccionAplicada": "El procedimiento participa en la transaccion del llamador con savepoint, bloquea la solicitud antes de leer entregas y propaga la excepcion original. Solo confirma o revierte la transaccion completa si es su propietario.",
+      "datosPrueba": "Las dos pruebas revierten todos sus cambios."
+    },
+    "flujoDentroDeRollback": [
+      "Requisicion",
+      "Tres cotizaciones",
+      "Suficiencia y autorizacion",
+      "Compromiso",
+      "Orden de compra",
+      "Recepcion patrimonial e intento repetido",
+      "Autorizacion contable",
+      "Factura",
+      "CLC",
+      "Cheque",
+      "Liberacion de remanente",
+      "Reversa completa",
+      "Reintento sin duplicados"
+    ],
+    "controles": [
+      "Una cabecera persistida",
+      "Reversa ligada al detalle original",
+      "Periodos contables por etapa",
+      "Aislamiento por empresa",
+      "Bloqueo de edicion manual",
+      "Bloqueo de nuevas etapas con firma enviada"
+    ],
+    "compilacionBackend": "Correcta",
+    "compilacionFrontend": "Correcta",
+    "revisionPantalla": "PG-2026-3010 muestra 24 movimientos; debe y haber 1040.00, diferencia 0.00. Etapas, documentos, fechas, cuentas, conceptos y referencia al movimiento revertido visibles. Texto historico normalizado solo para mostrar.",
+    "reporte": "PDF oficial exportado y validado visualmente en sus 11 paginas. Auditoria contra SQL: 24 movimientos e importes, 12 reversas y documentos historicos completos. Ver validacion-pdf.json.",
+    "alcance": "Pruebas dirigidas del cambio; no equivale a ejecutar toda la suite del repositorio.",
+    "limiteSalidaAlmacen": "Una salida compartida entre varias requisiciones se rechaza para evitar mezclar polizas. No se implemento particion automatica de esa salida.",
+    "revisionDiagnosticoYCompletitud": {
+      "cadenaIncompleta": "Se validan CLC, contrato, autorizacion y solicitud antes de consultar la requisicion. Una cadena rota devuelve 51003 y no se confunde con requisicion inactiva.",
+      "mensajeUsuario": "El servicio conserva BUSINESS_RULE y normaliza el texto para mostrarlo sin errores de codificacion, manteniendo el dato original.",
+      "completitud": "Las cinco requisiciones conservan exactamente una vez cada movimiento contable, cotizacion y detalle de resguardo.",
+      "pruebas": "46 aprobadas, 0 fallidas, 0 omitidas; API Release con 0 advertencias y 0 errores.",
+      "instalacion": "Scripts/20261211_PolizaUnica_CorreccionValidacion.sql",
+      "respaldo": "doc/PolizaUnica/respaldo-procedimientos/PRES.SP_RegresarCheque_AntesDiagnostico.sql",
+      "datos": "74 movimientos, 5 polizas generales, 32 etapas; pruebas revertidas."
+    },
+    "revisionAlcanceEmpresa": {
+      "correccion": "Los listados, consultas individuales y paginas de polizas generales y movimientos respetan la empresa propietaria de la requisicion.",
+      "paginacion": "El filtro obligatorio se aplica antes de los filtros del cliente, conteo y paginacion. Solicitar IDs ajenos no lo sustituye.",
+      "sinEmpresa": "Los listados y detalles no entregan registros cuando falta una empresa valida.",
+      "pruebas": "Dos pruebas SQL adicionales y cuatro solicitudes HTTP reales aprobadas: empresa 1 obtiene cinco polizas generales y 24 movimientos de la requisicion 3010; empresa 2 obtiene cero para los mismos IDs.",
+      "limite": "Este ajuste usa la propiedad registrada en PolizaRequisicion. Las polizas manuales o independientes anteriores conservan su comportamiento existente.",
+      "resultado": "48 pruebas dirigidas aprobadas, 0 fallidas, 0 omitidas. Integridad SQL y auditoria del PDF aprobadas.",
+      "evidencia": "validacion-http-alcance.json"
+    },
+    "consultaIndividualYFoliosHistoricos": {
+      "correccion": "Consultar sin empresa seleccionada devuelve VALIDATION en lugar de lanzar una excepcion. IDs cero o negativos se rechazan antes de consultar la base.",
+      "http": "Las consultas invalidas devuelven HTTP 400; los registros inexistentes o ajenos devuelven HTTP 404.",
+      "foliosHistoricos": "Todos los folios archivados de la requisicion 3010 y su folio general resuelven a la misma cabecera; ninguno permite acceder desde otra empresa.",
+      "pruebas": "49 pruebas dirigidas aprobadas. Siete casos HTTP reales aprobados: cuatro IDs invalidos, un folio historico propio, el mismo ajeno y un ID inexistente.",
+      "compilacion": "API Release: 0 advertencias, 0 errores.",
+      "datos": "No se modifican movimientos ni documentos historicos. Los escenarios de escritura de la regresion se revierten.",
+      "evidencia": "validacion-http-consulta-individual.json"
+    },
+    "autorizacionContextoYFolioAnterior": {
+      "correccion": "Antes de abrir una transaccion se validan ID de poliza, empresa, ejercicio e identidad del usuario. Contextos ausentes, cero o negativos devuelven VALIDATION con un mensaje concreto.",
+      "contextosComprobados": 9,
+      "idsInvalidosComprobados": 2,
+      "folioAnterior": "La autorizacion por un folio archivado actualiza la cabecera general. Reintentar desde ambos folios devuelve ALREADY_AUTHORIZED, conserva fecha y usuario de autorizacion y no duplica ni modifica los movimientos.",
+      "empresaAjena": "El folio archivado tampoco permite autorizar desde otra empresa.",
+      "pruebas": "51 pruebas dirigidas aprobadas; cinco rechazos HTTP adicionales verificados contra la API real.",
+      "compilacion": "API Release: 0 advertencias, 0 errores.",
+      "datos": "Prueba de autorizacion en transaccion revertida; estado inicial restaurado. Validacion SQL final aprobada.",
+      "evidencia": "validacion-http-autorizacion.json"
+    },
+    "proteccionOperacionesManuales": {
+      "correccion": "Las operaciones manuales de cabecera y detalle comprueban la empresa propietaria de la poliza general antes de evaluar el bloqueo de edicion. Un traslado comprueba tanto la poliza de origen como la de destino.",
+      "respuestas": {
+        "empresaPropietaria": "LOCKED",
+        "empresaAjena": "NOT_FOUND",
+        "sinEmpresa": "VALIDATION"
+      },
+      "acciones": [
+        "Editar cabecera",
+        "Eliminar cabecera",
+        "Crear detalle",
+        "Trasladar detalle de la general a una manual",
+        "Trasladar detalle de una manual a la general",
+        "Eliminar detalle"
+      ],
+      "escenariosEmpresa": 3,
+      "intentosYReintentosVerificados": 36,
+      "integridad": "Comparacion completa de las filas de Poliza, PolizaDetalle, PolizaEtapa y PolizaMovimientoEtapa antes y despues de cada grupo de rechazos; sin cambios.",
+      "datos": "La cabecera y detalle manuales temporales se revierten junto con toda la transaccion. No se realizan bajas reales de datos existentes.",
+      "alcance": "La pertenencia se acredita mediante PolizaRequisicion. No se redefine la propiedad de polizas manuales historicas.",
+      "resultado": "54 pruebas dirigidas aprobadas, 0 fallidas, 0 omitidas; API Release con 0 advertencias y 0 errores."
+    },
+    "ordenCronologicoReporte": {
+      "falloReproducido": "El motor de impresion ordenaba las etapas por identificador al agruparlas, aunque la lista de origen estuviera ordenada por fecha contable.",
+      "correccion": "Agrupar y ordenar primero por fecha contable y despues por etapa. Los IDs asignados durante una migracion ya no cambian la cronologia del reporte.",
+      "prueba": "Caso construido con etapas cuyos IDs contradicen sus fechas. Se comprueba el texto realmente exportado por el motor: orden enero-febrero-marzo, todos los detalles, marcas de inactivo y referencias exactas de reversa.",
+      "inactivos": "Los dos renglones inactivos de prueba se imprimen con su importe original de 999.99 y se excluyen de los totales. Los movimientos activos y sus reversas suman 246.90 en debe y haber.",
+      "pdfOficial": "Exportado nuevamente mediante la API. 11 paginas, 24 movimientos, 12 reversas, nueve renglones documentales y 1040.00 en debe y haber verificados contra SQL. El expediente persistido contiene cero renglones contables inactivos; ese caso se cubre en la prueba construida.",
+      "auditoriaAmpliada": "La consulta independiente incluye fecha contable y estado activo. El validador verifica tambien la cronologia impresa y suma solo movimientos activos.",
+      "revisionVisual": "Las once paginas nuevas se renderizaron y revisaron; sin recortes visibles. Verificacion automatica de limites de texto aprobada.",
+      "resultado": "55 pruebas dirigidas aprobadas; integridad SQL final aprobada.",
+      "sha256Pdf": "5B7047DDA05E670728E6C9A73972FF3A61544C8C31621DFC326CE9A6E6DED68B"
+    },
+    "reporteInicialSinMovimientos": {
+      "correccion": "La poliza inicial explica que aun no tiene movimientos contables. No imprime totales vacios y comienza el desglose documental en la misma pagina del encabezado.",
+      "detalleConservado": "Requisicion y tres cotizaciones con todas sus cabeceras y renglones, antes de generar compromiso u otros asientos.",
+      "pruebasConstruidas": "Dos casos de impresion sin movimientos: con y sin documentos. Ambos caben en una pagina y muestran el mensaje de estado.",
+      "flujoReal": "La prueba integral ahora valida y exporta la poliza despues de crear la requisicion y las tres cotizaciones, antes de registrar suficiencia. Despues continua hasta pago y reversa, usando la misma cabecera.",
+      "pdfPrueba": "Dos paginas; la primera incluye el mensaje y el desglose. Se reviso visualmente y se comprobaron los limites del texto. Archivo de prueba temporal en tmp/pdfs/inicial/Poliza_Inicial_Prueba_Revertida.pdf; los registros que contiene fueron revertidos.",
+      "resultado": "57 pruebas dirigidas aprobadas; API Release con 0 advertencias y 0 errores. Integridad SQL y auditoria del PDF persistido PG-2026-3010 aprobadas.",
+      "evidencia": "validacion-pdf-inicial.json"
+    },
+    "concurrenciaCompromisoYReintentos": {
+      "fecha": "2026-12-12",
+      "riesgoCorregido": "La autorizacion del compromiso comprobaba el borrador antes de abrir la transaccion, sin volver a leer el estado persistido bajo bloqueo. Una solicitud con la copia anterior podia generar otro asiento.",
+      "correccion": "Dentro de la transaccion se bloquea el contrato con UPDLOCK,HOLDLOCK y se comprueba que siga activo y en borrador antes de crear cabeceras o movimientos.",
+      "pruebaDosConexiones": "Una conexion mantiene el bloqueo del contrato. La segunda usa una copia local desactualizada en borrador de un contrato que ya esta autorizado. Un interceptor confirma que alcanza la consulta bloqueante; se verifica que espera y, al liberarse el bloqueo, devuelve LOCKED.",
+      "sinDuplicados": "Se conservan los conteos de cabeceras, movimientos y etapas, asi como el estado autorizado del contrato. Las transacciones de prueba se revierten.",
+      "reintentosFlujoIntegral": "Repetir la autorizacion del compromiso no agrega movimientos. Repetir la liberacion del remanente conserva sus movimientos, poliza vinculada, fecha y observaciones. El mismo flujo continua hasta la reversa completa.",
+      "resultado": "58 pruebas dirigidas aprobadas; API Release con 0 advertencias y 0 errores; integridad SQL final aprobada.",
+      "prueba": "ContratoPolizaConcurrencySqlTests.StaleTrackedContractWaitsForLockAndCannotCreateSecondCommitment"
+    },
+    "aplicacionPlanCompleto": {
+      "informe": "doc/RevisionCodigo/20261213/CIERRE.md",
+      "nominaDotNet": 28,
+      "modalidadesSql": 3,
+      "rechazosSqlNomina": 18,
+      "integridad": "PASS",
+      "sha256Pdf": "81D9B5456223ADD690CF9C3F6A15ABC64E6FB996F56E8BDC5CE53475F96FF474"
+    }
+  },
+  "evidencias": [
+    "migracion-aplicada.txt",
+    "validacion-sql-final.txt",
+    "pruebas-dirigidas.txt",
+    "validacion-pdf.json",
+    "matriz-errores-controlados.json",
+    "errores-http-reporte.json",
+    "errores-http-licencia.json",
+    "respaldo-procedimientos",
+    "validacion-http-alcance.json",
+    "validacion-http-consulta-individual.json",
+    "validacion-http-autorizacion.json",
+    "validacion-pdf-inicial.json"
+  ],
+  "scriptAplicacion": "Scripts/20261210_PolizaUnica_Migracion.sql",
+  "scriptValidacionLectura": "Scripts/Tests/20261210_ValidarPolizaUnica.sql"
+}

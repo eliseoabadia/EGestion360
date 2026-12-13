@@ -1,4 +1,5 @@
 using EG.Business.Services.Adquisicion;
+using EG.Business.Services.Contabilidad;
 using EG.Business.Services.PresupuestoModificado;
 using EG.Business.Services;
 using EG.Common;
@@ -378,7 +379,7 @@ namespace EG.Business.Services.Contratos
         }
     }
 
-    public class EstadoContratoOperationsService(GenericService<Contrato1, EstadoContratoDto, EstadoContratoResponse> service, GenericService<VwContrato2, EstadoContratoDto, EstadoContratoResponse> serviceView, EGestionContext context, IUserContextService userContext) : StoredProcedureCrudOperationsService<Contrato1, VwContrato2, EstadoContratoDto, EstadoContratoResponse>(service, serviceView, context, "PkidContrato", "Estado de contrato", (dto, id) => dto.PkidContrato = id, "PRES.SP_MantenimientoContrato", response => response.PkidContrato, BuildParameters), global::EG.Business.Interfaces.Operations.IEstadoContratoOperations
+    public class EstadoContratoOperationsService(GenericService<Contrato1, EstadoContratoDto, EstadoContratoResponse> service, GenericService<VwContrato2, EstadoContratoDto, EstadoContratoResponse> serviceView, EGestionContext context, IUserContextService userContext, IContratoRemanenteQueries? remanenteQueries = null) : StoredProcedureCrudOperationsService<Contrato1, VwContrato2, EstadoContratoDto, EstadoContratoResponse>(service, serviceView, context, "PkidContrato", "Estado de contrato", (dto, id) => dto.PkidContrato = id, "PRES.SP_MantenimientoContrato", response => response.PkidContrato, BuildParameters), global::EG.Business.Interfaces.Operations.IEstadoContratoOperations
     {
         private const int EstatusBorrador = 1;
         private const int EstatusVigente = 2;
@@ -388,6 +389,7 @@ namespace EG.Business.Services.Contratos
         private const int TipoDetalleAbonoPresupuestal = 2;
         private readonly EGestionContext _context = context;
         private readonly IUserContextService _userContext = userContext;
+        private readonly IContratoRemanenteQueries _remanenteQueries = remanenteQueries ?? new EG.Infrastructure.ContratoRemanenteQueries(context);
         public override async Task<PagedResult<EstadoContratoResponse>> GetAllPaginadoAsync(PagedRequest request)
         {
             if (_userContext.TryGetCurrentEmpresaId()is not > 0)
@@ -610,9 +612,17 @@ namespace EG.Business.Services.Contratos
                     await using var transaction = _context.Database.CurrentTransaction is null
                         ? await _context.Database.BeginTransactionAsync()
                         : null;
+                    // A second request can have loaded the draft before the first
+                    // approval committed. Recheck persisted state under the same
+                    // contract lock held until the accounting changes commit.
+                    var lockedContract = await _context.Contratos1.FromSqlInterpolated($"SELECT * FROM PRES.Contrato WITH (UPDLOCK, HOLDLOCK) WHERE PKIdContrato={current.PkidContrato} AND FKIdEmpresa_SIS={current.FkidEmpresaSis}")
+                        .AsNoTracking().SingleOrDefaultAsync();
+                    if (lockedContract is null || !lockedContract.Activo || lockedContract.Estatus != EstatusBorrador)
+                        return Failure<EstadoContratoResponse>("El contrato ya cambió o fue autorizado. Recarga la información; no se generó otro compromiso.", "LOCKED");
                     var now = DateTime.Now;
                     Poliza poliza;
-                    if (current.FkidPolizaConta.HasValue && current.FkidPolizaConta.Value > 0)
+                    if (current.FkidPolizaConta.HasValue && current.FkidPolizaConta.Value > 0 &&
+                        await _context.Database.SqlQuery<int>($"SELECT COUNT(*) AS Value FROM CONTA.PolizaRequisicion WHERE FKIdPoliza_CONTA={current.FkidPolizaConta.Value}").SingleAsync() == 0)
                     {
                         poliza = await _context.Polizas.FirstOrDefaultAsync(x => x.PkidPoliza == current.FkidPolizaConta.Value && x.Activo) ?? throw new UserVisibleException("La poliza seleccionada no existe o esta inactiva.", "POLICY_NOT_FOUND");
                         if (poliza.Autorizado == true || poliza.PermitirModificar == false)
@@ -631,7 +641,7 @@ namespace EG.Business.Services.Contratos
                         poliza = new Poliza
                         {
                             FkidAnioSis = anioId,
-                            FkidMesSis = current.FechaContrato.Month,
+                            FkidMesSis = now.Month,
                             FkidTipoPolizaSis = TipoPolizaPresupuestal,
                             ClavePoliza = await BuildCommitmentPolizaClaveAsync(current.PkidContrato),
                             NombrePoliza = BuildCommitmentPolizaName(current),
@@ -672,9 +682,10 @@ namespace EG.Business.Services.Contratos
                     current.FechaModificacion = now;
                     current.UsuarioModificacion = usuarioActual;
                     await _context.SaveChangesAsync();
+                    await PolizaRequisicionCoordinator.ConsolidatePostingAsync(_context, poliza.PkidPoliza, usuarioActual);
                     if (transaction is not null)
                         await transaction.CommitAsync();
-                    return await RefreshedAsync(current.PkidContrato, $"Contrato autorizado y poliza {poliza.ClavePoliza} generada correctamente.");
+                    return await RefreshedAsync(current.PkidContrato, "Contrato autorizado y movimientos registrados en la póliza general.");
                 });
             }
             catch (UserVisibleException ex)
@@ -695,66 +706,6 @@ namespace EG.Business.Services.Contratos
                 return Failure<EstadoContratoResponse>("Selecciona una empresa antes de liberar el remanente.", "COMPANY_REQUIRED");
             }
 
-            var current = await _context.Contratos1.Include(x => x.ContratoDetalles).FirstOrDefaultAsync(x => x.PkidContrato == id && x.FkidEmpresaSis == empresaActual.Value && x.Activo);
-            if (current == null)
-            {
-                return Failure<EstadoContratoResponse>($"Estado de contrato no encontrado.", "NOT_FOUND");
-            }
-
-            if (current.Estatus < EstatusVigente)
-            {
-                return Failure<EstadoContratoResponse>("Primero autoriza el contrato antes de liberar remanentes.");
-            }
-
-            if (current.Estatus >= EstatusConcluido)
-            {
-                return Failure<EstadoContratoResponse>("El contrato ya esta cerrado.");
-            }
-
-            var saldo = await _context.VwEgreCompNoDevs.AsNoTracking().FirstOrDefaultAsync(x => x.PkidContrato == id && x.FkidEmpresaSis == empresaActual.Value);
-            if (saldo == null)
-            {
-                return Failure<EstadoContratoResponse>("No se encontro informacion de remanente para este contrato.");
-            }
-
-            var remanente = decimal.Round(saldo.Total.GetValueOrDefault(), 2);
-            if (remanente <= 0m)
-            {
-                current.Estatus = EstatusConcluido;
-                current.FechaModificacion = DateTime.Now;
-                current.UsuarioModificacion = usuarioActual;
-                await _context.SaveChangesAsync();
-                return await RefreshedAsync(id, "Contrato cerrado. No habia remanente pendiente por liberar.");
-            }
-
-            if (!saldo.FkidAnioSis.HasValue || saldo.FkidAnioSis.Value <= 0)
-            {
-                return Failure<EstadoContratoResponse>("No se pudo resolver el anio presupuestal del contrato.");
-            }
-
-            var positiveDetails = current.ContratoDetalles.Where(x => x.Activo && DetailTotal(x) > 0m).ToList();
-            if (positiveDetails.Count == 0)
-            {
-                return Failure<EstadoContratoResponse>("El contrato no tiene partidas positivas para calcular remanente.");
-            }
-
-            var releaseDetails = BuildReleaseDetails(current, positiveDetails, remanente, usuarioActual);
-            var tipoGastoId = await (
-                from authorization in _context.AutorizacionSuficiencia.AsNoTracking()join request in _context.SolicitudSuficiencia.AsNoTracking()on authorization.FkidSolicitudSuficienciaPres equals request.PkidSolicitudSuficiencia
-                join requisition in _context.Requisicions.AsNoTracking()on request.FkidRequisicionOrco equals requisition.PkidRequisicion
-                where authorization.PkidAutorizacionSuficiencia == current.FkidAutorizacionSuficienciaPres
-                select requisition.FkidTipoGastoPres).FirstOrDefaultAsync();
-            if (!tipoGastoId.HasValue || tipoGastoId.Value <= 0)
-            {
-                return Failure<EstadoContratoResponse>("No se pudo resolver el Tipo de Gasto del contrato.");
-            }
-
-            var matrizValidation = await ValidateMatrizAsync(saldo.FkidAnioSis.Value, saldo.FkidProgramaPres, tipoGastoId.Value, releaseDetails);
-            if (matrizValidation != null)
-            {
-                return matrizValidation;
-            }
-
             var strategy = _context.Database.CreateExecutionStrategy();
             try
             {
@@ -763,15 +714,79 @@ namespace EG.Business.Services.Contratos
                     await using var transaction = _context.Database.CurrentTransaction is null
                         ? await _context.Database.BeginTransactionAsync()
                         : null;
-                    var lockedContract = await _context.Contratos1.FromSqlInterpolated($"SELECT * FROM PRES.Contrato WITH (UPDLOCK, HOLDLOCK) WHERE PKIdContrato={id} AND FKIdEmpresa_SIS={empresaActual.Value}")
-                        .AsNoTracking().SingleOrDefaultAsync();
-                    if (lockedContract is null || lockedContract.Estatus != EstatusVigente || lockedContract.FkidPolizaLiberacionConta.HasValue)
+                    var releaseSnapshot = await _remanenteQueries.ReadLockedAsync(id,empresaActual.Value);
+                    if (releaseSnapshot is null || !releaseSnapshot.Activo)
+                        return Failure<EstadoContratoResponse>("Estado de contrato no encontrado.", "NOT_FOUND");
+                    if (releaseSnapshot.Estatus != EstatusVigente || releaseSnapshot.PolizaLiberacionId.HasValue)
                         return Failure<EstadoContratoResponse>("El contrato ya cambió o fue cerrado. No se generó otra póliza.", "LOCKED");
+                    var current = await _context.Contratos1.FirstOrDefaultAsync(x => x.PkidContrato == id && x.FkidEmpresaSis == empresaActual.Value && x.Activo);
+                    if (current == null)
+                    {
+                        return Failure<EstadoContratoResponse>($"Estado de contrato no encontrado.", "NOT_FOUND");
+                    }
+
+                    await _context.Entry(current).ReloadAsync();
+
+                    if (current.Estatus < EstatusVigente)
+                    {
+                        return Failure<EstadoContratoResponse>("Primero autoriza el contrato antes de liberar remanentes.");
+                    }
+
+                    if (current.Estatus >= EstatusConcluido)
+                    {
+                        return Failure<EstadoContratoResponse>("El contrato ya esta cerrado.");
+                    }
+
+                    var saldo = releaseSnapshot.Saldo;
+                    if (saldo == null)
+                    {
+                        return Failure<EstadoContratoResponse>("No se encontro informacion de remanente para este contrato.");
+                    }
+
+                    var remanente = decimal.Round(saldo.Total.GetValueOrDefault(), 2);
+                    if (remanente <= 0m)
+                    {
+                        current.Estatus = EstatusConcluido;
+                        current.FechaModificacion = DateTime.Now;
+                        current.UsuarioModificacion = usuarioActual;
+                        await _context.SaveChangesAsync();
+                        if (transaction is not null) await transaction.CommitAsync();
+                        return await RefreshedAsync(id, "Contrato cerrado. No habia remanente pendiente por liberar.");
+                    }
+
+                    if (!saldo.FkidAnioSis.HasValue || saldo.FkidAnioSis.Value <= 0)
+                    {
+                        return Failure<EstadoContratoResponse>("No se pudo resolver el anio presupuestal del contrato.");
+                    }
+
+                    var positiveDetails = releaseSnapshot.Detalles.Select(ToReleaseDetail).Where(x => DetailTotal(x) > 0m).ToList();
+                    if (positiveDetails.Count == 0)
+                    {
+                        return Failure<EstadoContratoResponse>("El contrato no tiene partidas positivas para calcular remanente.");
+                    }
+
+                    var releaseDetails = BuildReleaseDetails(current, positiveDetails, remanente, usuarioActual);
+                    var tipoGastoId = await (
+                        from authorization in _context.AutorizacionSuficiencia.AsNoTracking()join request in _context.SolicitudSuficiencia.AsNoTracking()on authorization.FkidSolicitudSuficienciaPres equals request.PkidSolicitudSuficiencia
+                        join requisition in _context.Requisicions.AsNoTracking()on request.FkidRequisicionOrco equals requisition.PkidRequisicion
+                        where authorization.PkidAutorizacionSuficiencia == current.FkidAutorizacionSuficienciaPres
+                        select requisition.FkidTipoGastoPres).FirstOrDefaultAsync();
+                    if (!tipoGastoId.HasValue || tipoGastoId.Value <= 0)
+                    {
+                        return Failure<EstadoContratoResponse>("No se pudo resolver el Tipo de Gasto del contrato.");
+                    }
+
+                    var matrizValidation = await ValidateMatrizAsync(saldo.FkidAnioSis.Value, saldo.FkidProgramaPres, tipoGastoId.Value, releaseDetails);
+                    if (matrizValidation != null)
+                    {
+                        return matrizValidation;
+                    }
+
                     var now = DateTime.Now;
                     var poliza = new Poliza
                     {
                         FkidAnioSis = saldo.FkidAnioSis.Value,
-                        FkidMesSis = current.FechaFinVigencia?.Month ?? DateTime.Today.Month,
+                        FkidMesSis = now.Month,
                         FkidTipoPolizaSis = TipoPolizaPresupuestal,
                         ClavePoliza = await BuildPolizaClaveAsync(id),
                         NombrePoliza = BuildPolizaNombre(current),
@@ -814,9 +829,10 @@ namespace EG.Business.Services.Contratos
                     current.FechaModificacion = now;
                     current.UsuarioModificacion = usuarioActual;
                     await _context.SaveChangesAsync();
+                    await PolizaRequisicionCoordinator.ConsolidatePostingAsync(_context, poliza.PkidPoliza, usuarioActual);
                     if (transaction is not null)
                         await transaction.CommitAsync();
-                    return await RefreshedAsync(id, $"Remanente liberado por {remanente:0.00}. Poliza {poliza.ClavePoliza} generada y balanceada.");
+                    return await RefreshedAsync(id, $"Remanente liberado por {remanente:0.00}. Movimientos registrados en la póliza general.");
                 });
             }
             catch (UserVisibleException ex)
@@ -829,6 +845,18 @@ namespace EG.Business.Services.Contratos
                 return Failure<EstadoContratoResponse>("No fue posible liberar el remanente del contrato.", "ERROR");
             }
         }
+
+        private static ContratoDetalle ToReleaseDetail(ContratoRemanenteDetalle detail) => new()
+        {
+            FkidEmpresaSis = detail.EmpresaId,
+            FkidContratoPres = detail.ContratoId,
+            FkidAutorizacionSuficienciaDetallePres = detail.AutorizacionDetalleId,
+            FkidPartidaConta = detail.PartidaId,
+            Enero = detail.Enero, Febrero = detail.Febrero, Marzo = detail.Marzo, Abril = detail.Abril,
+            Mayo = detail.Mayo, Junio = detail.Junio, Julio = detail.Julio, Agosto = detail.Agosto,
+            Septiembre = detail.Septiembre, Octubre = detail.Octubre, Noviembre = detail.Noviembre, Diciembre = detail.Diciembre,
+            Activo = true
+        };
 
         private async Task<PagedResult<EstadoContratoResponse>?> EnsureDetailsFromAutorizacionAsync(int contratoId, int autorizacionId, int usuarioActual)
         {
